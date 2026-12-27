@@ -51,6 +51,9 @@ h2{font-size:21px;margin:4px 2px 14px}
 .frow.one{grid-template-columns:minmax(0,1fr)}
 label{font-size:14.5px;color:var(--mut);display:block;margin-bottom:6px;line-height:1.35}
 .field>label{min-height:40px;display:flex;align-items:flex-end;overflow-wrap:anywhere}
+.field>label.flabel{min-height:58px;flex-direction:column;align-items:flex-start;justify-content:flex-end;gap:1px}
+.lname{display:block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.35}
+.autotag{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;min-height:14px;font-size:10.5px;line-height:1.3;font-weight:700;color:var(--green);white-space:nowrap}
 .inp{width:100%;max-width:100%;min-width:0;height:56px;display:flex;align-items:center;background:var(--field);border:1.5px solid var(--line);border-radius:12px;padding:0 12px}
 .inp input,.inp select{border:0;outline:0;background:transparent;flex:1;min-width:0;width:100%;height:100%;padding:0;font:inherit;font-size:18px;font-weight:700;color:var(--ink)}
 .inp span{color:var(--mut);font-size:14px;flex:none}
@@ -393,9 +396,9 @@ function applyCalc(){var r=calcEval(CALC_EXPR);if(r===null||!CALC_TARGET){closeC
 function setZone(z){ZONE_MANUAL=false;ZONE_MANUAL_NAME="";ZONE=+z;try{localStorage.setItem("site-estimator-division",String(ZONE))}catch(e){}render()}
 function zoneTyped(v){v=trRev(v);ZONE_MANUAL_NAME=v;ZONE_MANUAL=!!v.trim()&&v.trim()!==ZONES[ZONE];
  filterCsel("f_zoneSel",v);if(current)recalc()}
-function zoneHtml(){
+function zoneHtml(plain){
  var zopts=ZONES.map(function(z,i){return [String(i),z,z]});
- return '<div class="field"><label>এলাকা (বিভাগ)</label><div class="inp">'
+ return '<div class="field">'+(plain?'<label>এলাকা (বিভাগ)</label>':labelHtml("এলাকা (বিভাগ)",false))+'<div class="inp">'
   +cselHtml("f_zoneSel",zopts,ZONE_MANUAL?ZONE_MANUAL_NAME:ZONES[ZONE],"setZone","","zoneTyped(this.value)",false)
   +'</div></div>';
 }
@@ -425,7 +428,7 @@ function unitHtml(mid){
  var opts=[["sqft","স্কয়ার ফুট","স্কয়ার ফুট"],["m","মিটার","মিটার"]];
  if(mid==="road")opts.push(["km","কিলোমিটার","কিলোমিটার"]);
  var cur=effUnit(mid),disp=cur==="km"?"কিলোমিটার":cur==="m"?"মিটার":"স্কয়ার ফুট";
- return '<div class="field"><label>একক</label><div class="inp">'
+ return '<div class="field">'+labelHtml("একক",false)+'<div class="inp">'
   +cselHtml("f_unitSel",opts,disp,"setUnit","","filterCsel('f_unitSel',this.value)",false)+'</div></div>';
 }
 function setUnit(v){if(["sqft","m","km"].indexOf(v)<0)v="sqft";
@@ -499,7 +502,7 @@ function landShapeTyped(v){v=trRev(v);filterCsel("f_landShape",v);
   if(LAND_SHAPE!=="poly")setLandShape("poly");else recalc()}}}
 function landShapeHtml(){
  var opts=Object.keys(LAND_SHAPE_LABELS).map(function(k){return [k,LAND_SHAPE_LABELS[k],LAND_SHAPE_LABELS[k]]});
- return '<div class="field"><label>জমির আকার</label><div class="inp">'
+ return '<div class="field">'+labelHtml("জমির আকার",false)+'<div class="inp">'
   +cselHtml("f_landShape",opts,landShapeLabel(),"setLandShape","","landShapeTyped(this.value)",false)+'</div></div>';
 }
 function landFieldEdit(id){if(["f_L","f_W","f_base","f_triH","f_sideA","f_sideB","f_sideC","f_sidePoly","f_dia","f_radius"].indexOf(id)>=0){LAND_MANUAL_SQFT=null;PERFLOOR_MANUAL=null}if(id==="f_cov")PERFLOOR_MANUAL=null}
@@ -531,7 +534,7 @@ function landSqft(){if(LAND_MANUAL_SQFT!=null)return LAND_MANUAL_SQFT;
 }
 function qualityHtml(){
  var qopts=Object.keys(QUALITY_RATES).map(function(k){return [k,QUALITY_LABELS[k]+' ('+fmt(landRate(k))+' টাকা)',QUALITY_LABELS[k]]});
- return '<div class="field"><label>বাড়ির মান</label><div class="inp">'
+ return '<div class="field">'+labelHtml("বাড়ির মান",false)+'<div class="inp">'
   +cselHtml("f_quality",qopts,QUALITY_MANUAL?QUALITY_MANUAL_NAME:QUALITY_LABELS[QUALITY],"setQuality","","qualityTyped(this.value)",false)
   +'</div></div>';
 }
@@ -565,15 +568,15 @@ function openMod(id,noPush){if(!BYID[id]){go("home",noPush);return}
    (অটো-আপডেটে নতুন index পেলে) WebView back হোমে নেবে; নতুন APK native
    handleAppBack ডাকে। */
 try{history.replaceState({se:"home",mod:null},"")}catch(e){}
-window.addEventListener("popstate",function(e){var st=e.state||{};
+window.addEventListener("popstate",function(e){try{var st=e.state||{};
  if(st.se==="module"&&st.mod&&BYID[st.mod])openMod(st.mod,true);
- else go(st.se||"home",true)});
-window.handleAppBack=function(){
+ else go(st.se||"home",true)}catch(err){try{go("home",true)}catch(e2){}}});
+window.handleAppBack=function(){try{
  var cb=document.getElementById("calcback");
  if(cb&&cb.classList.contains("open")){closeCalc();return true}
  if(document.querySelector(".csel.open")){closeCsels();return true}
  if(view!=="home"){go("home",true);return true}
- return false};
+ return false}catch(err){return false}};
 
 function renderGrid(){
  var el=document.getElementById("grid");if(!el)return;
@@ -582,6 +585,13 @@ function renderGrid(){
   return '<button class="mod" onclick="openMod(\''+m.id+'\')"><div class="ic" style="background:'+m.bg+'">'+m.icon+'</div><div class="nm">'+esc(m.name)+'</div></button>'}).join("")
   :'<div class="empty" style="grid-column:1/-1">এই নামে কোনো হিসাব পাওয়া যায়নি।</div>';
 }
+/* অটো বসা field (Emon 27 Dec রাত ৯টা ৪১): label-এর নিচে ছোট করে
+   "অটো — চাইলে বদলানো যাবে"; সব label-এ একই জায়গা রাখা, যাতে box সমান থাকে */
+var AUTO_KEYS={rate:1,rate2:1,truck:1,steel:1,waste:1,wood:1,coverage:1,pipe:1,wire:1,bitumen:1,cov:1,perBox:1,
+ mainW:1,mainH:1,roomW:1,roomH:1,bathW:1,bathH:1,winW:1,winH:1,winSmallW:1,winSmallH:1};
+function labelHtml(name,auto){
+ return '<label class="flabel"><span class="lname">'+esc(name)+'</span><span class="autotag">'
+  +(auto?"অটো — চাইলে বদলানো যাবে":"")+'</span></label>'}
 var NUM_OPTS={thick:1,sides:1,tile:1,dia:1};
 function fieldHtml(f,val){
  var id="f_"+f[0];
@@ -590,13 +600,13 @@ function fieldHtml(f,val){
   if(f[0]==="woodType"&&WOOD_TYPED_NAME)disp=WOOD_TYPED_NAME;
   if(f[0]==="dwType"&&DW_TYPED_NAME)disp=DW_TYPED_NAME;
   var typed=f[0]==="woodType"?"woodTyped(this.value)":f[0]==="dwType"?"dwTyped(this.value)":"filterCsel('"+id+"',this.value);recalc()";
-  return '<div class="field"><label>'+esc(f[1])+'</label><div class="inp">'
+  return '<div class="field">'+labelHtml(f[1],AUTO_KEYS[f[0]])+'<div class="inp">'
   +cselHtml(id,opts,disp,f[0]==="woodType"?"setWoodType":f[0]==="dwType"?"setDwType":"recalc",f[0],typed,!!NUM_OPTS[f[0]])
   +(f[3]?'<span>'+esc(f[3])+'</span>':"")+'</div></div>'}
  var isText=f[5]==="text",isMoney=f[0]==="rate"||f[0]==="rate2";
  var kind=fieldKind(f),uLabel=f[3],uVal=val;
  if(kind&&isFinite(parseFloat(val))){uVal=dispNum(parseFloat(val)/unitFactor(current,f[0],kind));uLabel=unitLabel(current,f[0],kind)}
- return '<div class="field" id="field_'+f[0]+'"><label>'+esc(f[1])+'</label><div class="inp"><input id="'+id+'" type="'+(isText?"text":"number")+'"'+(isText?"":' inputmode="decimal" min="0"')+' value="'+esc(uVal)+'" oninput="landFieldEdit(\''+id+'\');recalc()"><span>'+esc(uLabel)+'</span>'
+ return '<div class="field" id="field_'+f[0]+'">'+labelHtml(f[1],AUTO_KEYS[f[0]])+'<div class="inp"><input id="'+id+'" type="'+(isText?"text":"number")+'"'+(isText?"":' inputmode="decimal" min="0"')+' value="'+esc(uVal)+'" oninput="landFieldEdit(\''+id+'\');recalc()"><span>'+esc(uLabel)+'</span>'
   +(isMoney?'<button type="button" class="calcbtn" aria-label="ক্যালকুলেটর" onclick="openCalc(\''+id+'\')">🧮</button>':"")
   +'</div></div>';
 }
@@ -672,7 +682,7 @@ function render(){
  var app=document.getElementById("app");
  if(view==="home"){
   header("সাইট এস্টিমেটর","মাপ দিলেই হিসাব বের হবে","🏗️",false);
-  app.innerHTML=homeBanners()+'<div class="card"><div class="frow one">'+zoneHtml()+'</div>'+zoneNoteHtml()+'</div>'
+  app.innerHTML=homeBanners()+'<div class="card"><div class="frow one">'+zoneHtml(true)+'</div>'+zoneNoteHtml()+'</div>'
    +'<h2>সব মডিউল</h2><div class="grid" id="grid"></div>'
    +'';
   renderGrid();return;
@@ -690,7 +700,7 @@ function render(){
         +fieldHtml(["sideC","বাহু ৩ (থাকলে)",0,"ফুট"],0)
         +'<div class="note" style="grid-column:1/-1">তিন বাহুর মাপ দিলে ওইটা দিয়েই হিসাব হবে; না দিলে ভূমি × উচ্চতা ÷ ২।</div>'
       : ["penta","hexa","hepta","octa","nona","deca","poly"].indexOf(LAND_SHAPE)>=0
-      ? (LAND_SHAPE==="poly"?'<div class="field"><label>কয় কোনা</label><div class="inp"><input id="f_corners" type="number" inputmode="numeric" min="3" max="20" value="'+LAND_CORNERS+'" oninput="LAND_MANUAL_SQFT=null;PERFLOOR_MANUAL=null;LAND_CORNERS=Math.max(3,Math.min(20,Math.round(num(this.value,7))||7));try{localStorage.setItem(\'site-estimator-landcorners\',LAND_CORNERS)}catch(e){};recalc()"><span>কোনা</span></div></div>':"")
+      ? (LAND_SHAPE==="poly"?'<div class="field">'+labelHtml("কয় কোনা",false)+'<div class="inp"><input id="f_corners" type="number" inputmode="numeric" min="3" max="20" value="'+LAND_CORNERS+'" oninput="LAND_MANUAL_SQFT=null;PERFLOOR_MANUAL=null;LAND_CORNERS=Math.max(3,Math.min(20,Math.round(num(this.value,7))||7));try{localStorage.setItem(\'site-estimator-landcorners\',LAND_CORNERS)}catch(e){};recalc()"><span>কোনা</span></div></div>':"")
         +fieldHtml(["sidePoly","এক বাহুর মাপ",40,"ফুট"],40)
         +'<div class="note" style="grid-column:1/-1">সব বাহু সমান ধরে হিসাব হবে — এক বাহুর মাপ দিলেই ক্ষেত্রফল অটো।</div>'
       : LAND_SHAPE==="circle"
@@ -701,10 +711,10 @@ function render(){
     +'<div class="card"><h3>২. জমি কতটুকু? (অটো)</h3><div class="auto3" id="landAuto"></div>'
     +'<div class="note">মাপ দিলেই অটো বসবে — সরাসরি স্কয়ার ফুট, শতাংশ বা কাঠা লিখলেও বাকিগুলো অটো বদলে যাবে</div></div>'
     +'<div class="card"><h3>৩. বাড়ি কয় তলা?</h3><div class="frow">'
-    +'<div class="field"><label>তলার সংখ্যা</label><div class="inp"><input id="f_floors" type="number" inputmode="numeric" min="0" value="5" oninput="recalc()"><span>তলা</span></div></div>'
-    +'<div class="field"><label>প্রতি তলা</label><div class="inp" style="background:var(--soft);border-color:var(--green)"><input id="perFloor" type="number" inputmode="decimal" min="0" value="" oninput="perFloorDirect(this.value)"><span>'+(effUnit("land")==="sqft"?"স্কয়ার ফুট":"বর্গমিটার")+'</span></div></div></div>'
+    +'<div class="field">'+labelHtml("তলার সংখ্যা",false)+'<div class="inp"><input id="f_floors" type="number" inputmode="numeric" min="0" value="5" oninput="recalc()"><span>তলা</span></div></div>'
+    +'<div class="field">'+labelHtml("প্রতি তলা",true)+'<div class="inp" style="background:var(--soft);border-color:var(--green)"><input id="perFloor" type="number" inputmode="decimal" min="0" value="" oninput="perFloorDirect(this.value)"><span>'+(effUnit("land")==="sqft"?"স্কয়ার ফুট":"বর্গমিটার")+'</span></div></div></div>'
     +'<div class="frow">'+fieldHtml(["cov","জমির কত %",80,"%"],80)+qualityHtml()+'</div>'
-    +'<div class="frow"><div class="field"><label>ফাউন্ডেশন কয় তলা</label><div class="inp" style="background:var(--soft);border-color:var(--green)"><input id="f_foundationFloors" type="number" inputmode="numeric" min="0" value="5" oninput="recalc()"><span>তলা</span></div></div>'
+    +'<div class="frow"><div class="field">'+labelHtml("ফাউন্ডেশন কয় তলা",false)+'<div class="inp" style="background:var(--soft);border-color:var(--green)"><input id="f_foundationFloors" type="number" inputmode="numeric" min="0" value="5" oninput="recalc()"><span>তলা</span></div></div>'
     +fieldHtml(["rate","প্রতি স্কয়ার ফুট রেট",QUALITY_MANUAL&&QUALITY_MANUAL_RATE!=null?QUALITY_MANUAL_RATE:landRate(),"টাকা"],QUALITY_MANUAL&&QUALITY_MANUAL_RATE!=null?QUALITY_MANUAL_RATE:landRate())+'</div>'
     +'<div class="note">'+rateNote(BYID.land)+'</div><div class="note" id="landNote"></div></div><div id="result"></div>';
    /* land fields use f_L/f_W/f_cov/f_rate ids expected by recalcLand */
@@ -970,6 +980,7 @@ function setTheme(t){if(["green","blue","black","sky","white"].indexOf(t)<0)t="g
 function setLang(l){LANG=l==="en"?"en":"bn";try{localStorage.setItem("site-estimator-lang",LANG)}catch(e){}
  document.documentElement.lang=LANG;render()}
 var TR={
+"অটো — চাইলে বদলানো যাবে":"Auto — editable",
 "এক ট্রাকে মাটি":"Earth per truck","প্রতি ফুটে রড":"Rebar per foot","প্রতি ঘনফুটে রড":"Rebar per cft","বাড়তি/ভাঙা ইট":"Extra/broken bricks","প্রতি ইটের দাম":"Price per brick","বাড়তি মসলা":"Extra mortar","বাড়তি/ভাঙা টাইলস":"Extra/broken tiles","মেইন দরজা (৩.৫×৭)":"Main doors (3.5x7)","রুমের দরজা (৩×৭)":"Room doors (3x7)","বাথরুম দরজা (২.৫×৭)":"Bathroom doors (2.5x7)","জানালা (৪×৪.৫)":"Windows (4x4.5)","ছোট জানালা (৩×৪)":"Small windows (3x4)","প্রতি বর্গফুটে কাঠ":"Wood per sq ft","১ লিটারে ১ কোট":"1 coat per litre","প্রতি বাথরুমে পাইপ":"Pipe per bathroom","প্রতি পয়েন্টে তার":"Wire per point","বাড়তি/কাটা রড":"Extra/cut rebar","প্রতি বর্গফুটে বিটুমিন":"Bitumen per sq ft",
 "সাইট এস্টিমেটর অ্যাপটা ব্যবহার করে দেখো":"Try the Site Estimator app",
 "সাইট এস্টিমেটর":"Site Estimator","বাড়ি নির্মাণ খরচ ও জমির হিসাব":"Building cost and land calculation",
