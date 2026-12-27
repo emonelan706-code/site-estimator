@@ -77,6 +77,12 @@ label{font-size:14.5px;color:var(--mut);display:block;margin-bottom:6px}
 .btn{display:block;width:100%;border:0;border-radius:14px;background:var(--green);color:#fff;font:inherit;font-size:18px;font-weight:800;padding:16px;cursor:pointer;margin-top:6px}
 .btn.ghost{background:#fff;color:var(--teal);border:1.5px solid var(--teal2)}
 .btn.small{padding:12px;font-size:16px}
+.shareRow{display:flex;align-items:center;gap:14px;width:100%;border:0;border-radius:14px;background:#e8f5ef;color:var(--teal);font:inherit;text-align:left;padding:14px 16px;cursor:pointer;margin-top:10px}
+.shareRow .sico{flex:0 0 auto;width:44px;height:44px;border-radius:50%;background:var(--green);color:#fff;display:flex;align-items:center;justify-content:center}
+.shareRow .stxt{flex:1 1 auto;min-width:0}
+.shareRow .stxt b{display:block;font-size:18px;font-weight:800}
+.shareRow .stxt span{display:block;font-size:14px;color:#4c6a63;margin-top:2px}
+.shareRow .schev{flex:0 0 auto;font-size:24px;font-weight:700;color:var(--green)}
 .back{background:#fff;color:var(--teal);border:0;border-radius:999px;font:inherit;font-weight:700;padding:8px 16px;cursor:pointer;margin-top:14px}
 .total{font-size:31px;font-weight:900;color:var(--green);line-height:1.2;overflow-wrap:anywhere}
 .rline{display:flex;justify-content:space-between;gap:12px;min-width:0;padding:9px 0;border-bottom:1px dashed var(--line);font-size:16px}
@@ -575,7 +581,7 @@ function render(){
   +'<div class="rline"><span>যোগ করা হিসাব</span><b>'+fmt(saved.length)+' টা</b></div>'
   +'<div class="note">শুধু মাপ দিলেই হিসাব বের হয়।</div>'
   +'<div class="warn">rate সরকারি PWD Schedule of Rates 2022 (2nd Revised) অনুযায়ী, এলাকা অনুযায়ী কম-বেশি হতে পারে; যেখানে যাচাই হয়নি সেখানে আনুমানিক। নিজের এলাকার rate edit করে বসাতে পারো, না বসালে সরকারিটাই থাকবে। এই হিসাব দিয়ে কাঠামোর নকশা (structural design) হয় না।</div>'
-  +'<button class="btn" onclick="shareApp()">📤 অ্যাপ শেয়ার করো</button>'
+  +'<button class="shareRow" onclick="shareApp()" aria-label="শেয়ার করো"><span class="sico"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3" fill="currentColor" stroke="none"></circle><circle cx="6" cy="12" r="3" fill="currentColor" stroke="none"></circle><circle cx="18" cy="19" r="3" fill="currentColor" stroke="none"></circle><line x1="8.6" y1="10.6" x2="15.4" y2="6.4"></line><line x1="8.6" y1="13.4" x2="15.4" y2="17.6"></line></svg></span><span class="stxt"><b>শেয়ার করো</b><span>বন্ধুদের কাছে অ্যাপটা পাঠাও</span></span><span class="schev">›</span></button>'
   +'<button class="btn" onclick="go(\'support\')">Support</button>'
   +'<button class="btn ghost small" onclick="clearSaved()">সব হিসাব মুছে ফেলো</button></div>';
 }
