@@ -39,22 +39,27 @@ h1{margin:0;font-size:27px;line-height:1.15;overflow-wrap:anywhere}
 .search input{border:0;outline:0;flex:1;min-width:0;width:100%;padding:14px 0;font:inherit;font-size:16px;background:transparent;color:var(--ink)}
 main{width:100%;max-width:min(640px,100%);margin:0 auto;padding:18px 14px}
 h2{font-size:21px;margin:4px 2px 14px}
-.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
-.mod{min-width:0;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px 6px 14px;text-align:center;cursor:pointer;font:inherit;color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:stretch}
+.mod{min-width:0;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px 6px 14px;text-align:center;cursor:pointer;font:inherit;color:var(--ink)}
 .mod:active{transform:scale(.98)}
 .mod .ic{width:56px;height:56px;margin:0 auto 10px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:28px}
 .mod .nm{font-weight:700;font-size:15.5px;line-height:1.3;overflow-wrap:anywhere}
 .card{width:100%;max-width:100%;min-width:0;background:var(--card);border-radius:20px;padding:18px;margin-bottom:14px;box-shadow:0 1px 4px rgba(10,40,50,.06)}
 .card h3{margin:0 0 14px;font-size:19px}
-.frow{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.frow{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start;margin-bottom:12px}
+.frow:last-child{margin-bottom:0}
 .frow.one{grid-template-columns:minmax(0,1fr)}
-label{font-size:14.5px;color:var(--mut);display:block;margin-bottom:6px}
-.inp{width:100%;max-width:100%;min-width:0;display:flex;align-items:center;background:var(--field);border:1.5px solid var(--line);border-radius:12px;padding:0 12px}
-.inp input,.inp select{border:0;outline:0;background:transparent;flex:1;min-width:0;width:100%;padding:13px 0;font:inherit;font-size:18px;font-weight:700;color:var(--ink)}
+label{font-size:14.5px;color:var(--mut);display:block;margin-bottom:6px;line-height:1.35}
+.field>label{min-height:40px;display:flex;align-items:flex-end}
+.inp{width:100%;max-width:100%;min-width:0;height:56px;display:flex;align-items:center;background:var(--field);border:1.5px solid var(--line);border-radius:12px;padding:0 12px}
+.inp input,.inp select{border:0;outline:0;background:transparent;flex:1;min-width:0;width:100%;height:100%;padding:0;font:inherit;font-size:18px;font-weight:700;color:var(--ink)}
 .inp span{color:var(--mut);font-size:14px;flex:none}
 .field{min-width:0;margin-bottom:12px}
+.frow>.field{margin-bottom:0}
+.frow>.note{margin-top:0}
 .csel{position:relative;flex:1;min-width:0;display:flex;align-items:center}
-.csel input{border:0;outline:0;background:transparent;flex:1;min-width:0;width:100%;padding:13px 0;font:inherit;font-size:18px;font-weight:700;color:var(--ink)}
+.csel{height:100%}
+.csel input{border:0;outline:0;background:transparent;flex:1;min-width:0;width:100%;height:100%;padding:0;font:inherit;font-size:18px;font-weight:700;color:var(--ink)}
 .csel .car{flex:none;border:0;background:transparent;color:var(--mut);font:inherit;font-size:15px;padding:10px 2px 10px 8px;cursor:pointer}
 .calcbtn{flex:none;border:0;background:var(--soft);color:var(--teal);border-radius:9px;font:inherit;font-size:17px;padding:6px 9px;margin-left:8px;cursor:pointer}
 .calcback{display:none;position:fixed;inset:0;background:rgba(10,35,45,.45);z-index:80}
@@ -74,8 +79,8 @@ label{font-size:14.5px;color:var(--mut);display:block;margin-bottom:6px}
 .csel-opt:active{background:var(--soft)}
 .csel-opt.sel{font-weight:800;color:var(--teal)}
 .csel-opt .ck{color:var(--green);font-weight:900;flex:none}
-.auto3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-.auto3 .box,.autobox{min-width:0;background:var(--soft);border-radius:14px;padding:14px 4px;text-align:center}
+.auto3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:stretch}
+.auto3 .box,.autobox{min-width:0;min-height:78px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:var(--soft);border-radius:14px;padding:12px 4px;text-align:center}
 .auto3 .v{font-size:21px;font-weight:800;color:var(--green);overflow-wrap:anywhere}
 .auto3 .u{color:var(--green);font-size:14px;font-weight:600}
 .auto3 input{width:100%;border:0;background:transparent;text-align:center;font:inherit;font-size:21px;font-weight:800;color:var(--green);outline:none;padding:0}
@@ -122,8 +127,8 @@ textarea.inp2{width:100%;max-width:100%;border:1.5px solid var(--line);border-ra
 .chatlist{display:flex;flex-direction:column;gap:9px;margin-bottom:12px}.msg{max-width:86%;padding:10px 13px;border-radius:16px;line-height:1.5;overflow-wrap:anywhere;white-space:pre-wrap}.msg.user{align-self:flex-end;background:var(--green);color:#fff}.msg.support{align-self:flex-start;background:var(--field)}.msg small{display:block;opacity:.75;font-size:12px;margin-top:4px}
 .thread{width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:9px;font:inherit;color:var(--ink);cursor:pointer}.thread b,.thread small{display:block;overflow-wrap:anywhere}.thread small{color:var(--mut);margin-top:3px;line-height:1.45}
 .err{background:#fdecec;color:#9b1c1c;border-radius:12px;padding:11px 13px;line-height:1.55;margin-bottom:12px;overflow-wrap:anywhere}
-.pills{display:flex;flex-wrap:wrap;gap:9px;margin:2px 0 4px}
-.pill{border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:16px;font-weight:700;border-radius:999px;padding:10px 18px;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.pills{display:flex;flex-wrap:wrap;gap:10px;margin:2px 0 4px}
+.pill{min-height:46px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:16px;font-weight:700;border-radius:999px;padding:10px 18px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px}
 .pill.on{background:var(--green);border-color:var(--green);color:#fff}
 .pill .dot{width:16px;height:16px;border-radius:50%;flex:none;border:1px solid rgba(0,0,0,.18)}
 .setrow{padding:4px 0 10px;border-bottom:1px dashed var(--line);margin-bottom:10px}
@@ -153,9 +158,15 @@ function num(v,d){var x=parseFloat(v);return isFinite(x)&&x>=0?x:(d||0)}
 
 /* ---- সূত্র (ভেতরে অটো বসানো) ---- */
 var CALC={
- land:function(v){var sqft=v.sqft!=null?v.sqft:v.L*v.W,per=sqft*v.cov/100,tot=per*v.floors,cost=tot*v.rate;
+ land:function(v){var sqft=v.sqft!=null?v.sqft:v.L*v.W,per=v.perFloor!=null?v.perFloor:sqft*v.cov/100,tot=per*v.floors;
+  var ff=Math.max(v.floors,v.foundationFloors||v.floors);
+  var foundation=per*ff*v.rate*.20,upper=per*v.rate*.80;
+  var cost=v.floors>0?foundation+upper*v.floors:0;
+  var rest=Math.max(0,cost-foundation);
   return{sqft:sqft,decimal:sqft/435.6,katha:sqft/720,perFloor:per,totalFloor:tot,cost:cost,
-   foundation:cost*.20,structure:cost*.45,finishing:cost*.35}},
+   foundationFloors:ff,foundation:foundation,groundFloor:v.floors>0?foundation+upper:0,upperFloor:upper,
+   effRate:tot>0?cost/tot:0,equivArea:per*(.80*v.floors+.20*ff),
+   structure:rest*(45/80),finishing:rest*(35/80)}},
  earth:function(v){var cft=v.L*v.W*v.D;return{cft:cft,cum:cft/35.315,cost:cft*v.rate}},
  piling:function(v){var rft=v.depth*v.count,vol=Math.PI*Math.pow(v.dia/24,2)*v.depth*v.count;
   return{rft:rft,vol:vol,cost:rft*v.rate}},
@@ -225,11 +236,11 @@ var MODULES=[
    ["টাইলস লাগবে (বাড়তি সহ)",fmt(r.tiles)+" টা"],["বাক্স লাগবে",fmt(r.boxes)+" বাক্স"],["বিছানার সিমেন্ট (আনুমানিক)",fmt(r.cementBags,1)+" ব্যাগ"],["বিছানার বালু (আনুমানিক)",fmt(r.sand,1)+" ঘনফুট"]],
   formula:"ক্ষেত্রফল = দৈর্ঘ্য × প্রস্থ<br>টাইলস = ক্ষেত্রফল × ১.১০ ÷ এক টাইলসের ক্ষেত্রফল"}}},
 {id:"doorwin",icon:"🚪",bg:"#efe6da",name:"দরজা-জানালা",sub:"কয়টা করে দিলেই খরচ বের হবে",
- fields:[["mainCount","মেইন দরজা কয়টা (আদর্শ ৩.৫ × ৭ ফুট)",1,"টা",null,"wide"],["mainW","মেইন দরজা প্রস্থ",3.5,"ফুট"],["mainH","মেইন দরজা উচ্চতা",7,"ফুট"],
-  ["roomCount","রুমের দরজা কয়টা (আদর্শ ৩ × ৭ ফুট)",1,"টা",null,"wide"],["roomW","রুমের দরজা প্রস্থ",3,"ফুট"],["roomH","রুমের দরজা উচ্চতা",7,"ফুট"],
-  ["bathCount","বাথরুমের দরজা কয়টা (আদর্শ ২.৫ × ৭ ফুট)",1,"টা",null,"wide"],["bathW","বাথরুমের দরজা প্রস্থ",2.5,"ফুট"],["bathH","বাথরুমের দরজা উচ্চতা",7,"ফুট"],
-  ["winCount","জানালা কয়টা (আদর্শ ৪ × ৪.৫ ফুট)",1,"টা",null,"wide"],["winW","জানালা প্রস্থ",4,"ফুট"],["winH","জানালা উচ্চতা",4.5,"ফুট"],
-  ["winSmallCount","ছোট জানালা কয়টা (আদর্শ ৩ × ৪ ফুট)",1,"টা",null,"wide"],["winSmallW","ছোট জানালা প্রস্থ",3,"ফুট"],["winSmallH","ছোট জানালা উচ্চতা",4,"ফুট"],
+ fields:[["mainCount","মেইন দরজা কয়টা (আদর্শ ৩.৫ × ৭ ফুট)",1,"টা"],["mainW","মেইন দরজা প্রস্থ",3.5,"ফুট"],["mainH","মেইন দরজা উচ্চতা",7,"ফুট"],
+  ["roomCount","রুমের দরজা কয়টা (আদর্শ ৩ × ৭ ফুট)",1,"টা"],["roomW","রুমের দরজা প্রস্থ",3,"ফুট"],["roomH","রুমের দরজা উচ্চতা",7,"ফুট"],
+  ["bathCount","বাথরুমের দরজা কয়টা (আদর্শ ২.৫ × ৭ ফুট)",1,"টা"],["bathW","বাথরুমের দরজা প্রস্থ",2.5,"ফুট"],["bathH","বাথরুমের দরজা উচ্চতা",7,"ফুট"],
+  ["winCount","জানালা কয়টা (আদর্শ ৪ × ৪.৫ ফুট)",1,"টা"],["winW","জানালা প্রস্থ",4,"ফুট"],["winH","জানালা উচ্চতা",4.5,"ফুট"],
+  ["winSmallCount","ছোট জানালা কয়টা (আদর্শ ৩ × ৪ ফুট)",1,"টা"],["winSmallW","ছোট জানালা প্রস্থ",3,"ফুট"],["winSmallH","ছোট জানালা উচ্চতা",4,"ফুট"],
   ["woodType","কাঠের ধরন","মেহগনি","",[["segun","সেগুন (৩,৫০০ টাকা/ঘনফুট)","সেগুন"],["chittagongSegun","চিটাগাং সেগুন (৩,৫০০ টাকা/ঘনফুট)","চিটাগাং সেগুন"],["gorjon","গর্জন (২,২০০ টাকা/ঘনফুট)","গর্জন"],["shilKoroi","শীল কড়ই (১,৮০০ টাকা/ঘনফুট)","শীল কড়ই"],["gamari","গামারি (১,৩৫০ টাকা/ঘনফুট)","গামারি"],["mehogoni","মেহগনি (১,০০০ টাকা/ঘনফুট)","মেহগনি"],["kerosin","কেরোসিন (১,২০০ টাকা/ঘনফুট)","কেরোসিন"],["aam","আম (৭০০ টাকা/ঘনফুট)","আম"]]],
   ["wood","প্রতি বর্গফুটে কাঠ (অটো, বদলানো যাবে)",0.15,"ঘনফুট"],["rate","প্রতি ঘনফুট কাঠের দাম",1000,"টাকা"]],
  calc:function(v){var items=[["মেইন দরজা",v.mainCount,v.mainW,v.mainH],["রুমের দরজা",v.roomCount,v.roomW,v.roomH],
@@ -384,9 +395,9 @@ function zoneTyped(v){v=trRev(v);ZONE_MANUAL_NAME=v;ZONE_MANUAL=!!v.trim()&&v.tr
  filterCsel("f_zoneSel",v);if(current)recalc()}
 function zoneHtml(){
  var zopts=ZONES.map(function(z,i){return [String(i),z,z]});
- return '<div class="field" style="grid-column:1/-1"><label>এলাকা (বিভাগ)</label><div class="inp">'
+ return '<div class="field"><label>এলাকা (বিভাগ)</label><div class="inp">'
   +cselHtml("f_zoneSel",zopts,ZONE_MANUAL?ZONE_MANUAL_NAME:ZONES[ZONE],"setZone","","zoneTyped(this.value)",false)
-  +'</div><div class="note">সরকারি PWD rate 2026 — এলাকা অনুযায়ী কম-বেশি হতে পারে। নিজের এলাকার নাম লিখলে rate নিচে edit করে বসাও; না বসালে আগের অটো rate-ই থাকবে।</div></div>';
+  +'</div></div><div class="note" style="grid-column:1/-1">সরকারি PWD rate 2026 — এলাকা অনুযায়ী কম-বেশি হতে পারে। নিজের এলাকার নাম লিখলে rate নিচে edit করে বসাও; না বসালে আগের অটো rate-ই থাকবে।</div>';
 }
 /* একক বাছা (Emon 27 Dec রাত ৮টা ৫৭): স্কয়ার ফুট (default) / মিটার,
    রাস্তা module-এ কিলোমিটারও। মাপ বাছা এককে লেখা যায়, হিসাব ভিতরে
@@ -440,7 +451,7 @@ function rateNote(m){
    বিভাগ গুণক (খোঁজ অনুযায়ী): ঢাকা +9%, চট্টগ্রাম +8%, খুলনা 0%, বরিশাল -1%,
    রাজশাহী -2%, রংপুর -3%, সিলেট +6%, ময়মনসিংহ 0% */
 var QUALITY_RATES={normal:2200,medium:2400,good:2800,premium:3500};
-var QUALITY_LABELS={normal:"সাধারণ মানের",medium:"মিডিয়াম মানের",good:"ভালো মানের",premium:"অসাধারণ মানের"};
+var QUALITY_LABELS={normal:"সাধারণ",medium:"মিডিয়াম",good:"ভালো",premium:"অসাধারণ"};
 var ZONE_FACTORS=[1.09,1.08,1,0.99,0.98,0.97,1.06,1];
 function landRate(q){return Math.round(QUALITY_RATES[q||QUALITY]*ZONE_FACTORS[ZONE])}
 var QUALITY="medium";try{var q0=localStorage.getItem("site-estimator-quality");if(QUALITY_RATES[q0])QUALITY=q0}catch(e){}
@@ -481,7 +492,7 @@ function landShapeTyped(v){v=trRev(v);filterCsel("f_landShape",v);
   if(LAND_SHAPE!=="poly")setLandShape("poly");else recalc()}}}
 function landShapeHtml(){
  var opts=Object.keys(LAND_SHAPE_LABELS).map(function(k){return [k,LAND_SHAPE_LABELS[k],LAND_SHAPE_LABELS[k]]});
- return '<div class="field" style="grid-column:1/-1"><label>জমির আকার</label><div class="inp">'
+ return '<div class="field"><label>জমির আকার</label><div class="inp">'
   +cselHtml("f_landShape",opts,landShapeLabel(),"setLandShape","","landShapeTyped(this.value)",false)+'</div></div>';
 }
 function landFieldEdit(id){if(["f_L","f_W","f_base","f_triH","f_sideA","f_sideB","f_sideC","f_sidePoly","f_dia","f_radius"].indexOf(id)>=0){LAND_MANUAL_SQFT=null;PERFLOOR_MANUAL=null}if(id==="f_cov")PERFLOOR_MANUAL=null}
@@ -513,7 +524,7 @@ function landSqft(){if(LAND_MANUAL_SQFT!=null)return LAND_MANUAL_SQFT;
 }
 function qualityHtml(){
  var qopts=Object.keys(QUALITY_RATES).map(function(k){return [k,QUALITY_LABELS[k]+' ('+fmt(landRate(k))+' টাকা)',QUALITY_LABELS[k]]});
- return '<div class="field"><label>বাড়ি কিরকম বানাবে? (মান)</label><div class="inp">'
+ return '<div class="field"><label>বাড়ির মান</label><div class="inp">'
   +cselHtml("f_quality",qopts,QUALITY_MANUAL?QUALITY_MANUAL_NAME:QUALITY_LABELS[QUALITY],"setQuality","","qualityTyped(this.value)",false)
   +'</div></div>';
 }
@@ -562,7 +573,7 @@ function fieldHtml(f,val){
  var isText=f[5]==="text",isMoney=f[0]==="rate"||f[0]==="rate2";
  var kind=fieldKind(f),uLabel=f[3],uVal=val;
  if(kind&&isFinite(parseFloat(val))){uVal=dispNum(parseFloat(val)/unitFactor(current,f[0],kind));uLabel=unitLabel(current,f[0],kind)}
- return '<div class="field" id="field_'+f[0]+'"'+(f[5]==="wide"?' style="grid-column:1/-1"':"")+'><label>'+esc(f[1])+'</label><div class="inp"><input id="'+id+'" type="'+(isText?"text":"number")+'"'+(isText?"":' inputmode="decimal" min="0"')+' value="'+esc(uVal)+'" oninput="landFieldEdit(\''+id+'\');recalc()"><span>'+esc(uLabel)+'</span>'
+ return '<div class="field" id="field_'+f[0]+'"><label>'+esc(f[1])+'</label><div class="inp"><input id="'+id+'" type="'+(isText?"text":"number")+'"'+(isText?"":' inputmode="decimal" min="0"')+' value="'+esc(uVal)+'" oninput="landFieldEdit(\''+id+'\');recalc()"><span>'+esc(uLabel)+'</span>'
   +(isMoney?'<button type="button" class="calcbtn" aria-label="ক্যালকুলেটর" onclick="openCalc(\''+id+'\')">🧮</button>':"")
   +'</div>'+note+'</div>';
 }
@@ -595,11 +606,13 @@ function recalc(){
  setResult(m,r);
 }
 function recalcLand(keep){
+ var ffEl=document.getElementById("f_foundationFloors");
  var v={sqft:landSqft(),
-  floors:Math.max(0,num(document.getElementById("f_floors").value,5)),
+  floors:Math.max(0,Math.round(num(document.getElementById("f_floors").value,5))),
+  foundationFloors:Math.max(0,Math.round(num(ffEl?ffEl.value:5,5))),
   cov:num(document.getElementById("f_cov").value,80),rate:num(document.getElementById("f_rate").value,landRate())};
+ if(PERFLOOR_MANUAL!=null)v.perFloor=PERFLOOR_MANUAL;
  var r=CALC.land(v);if(QUALITY_MANUAL)QUALITY_MANUAL_RATE=v.rate;
- if(PERFLOOR_MANUAL!=null){r.perFloor=PERFLOOR_MANUAL;r.totalFloor=PERFLOOR_MANUAL*v.floors;r.cost=r.totalFloor*v.rate;r.foundation=r.cost*.20;r.structure=r.cost*.45;r.finishing=r.cost*.35}
  var la=document.getElementById("landAuto");
  if(!la.querySelector("input")){la.innerHTML=
   '<div class="box"><input id="landSqftIn" type="number" inputmode="decimal" min="0" oninput="landDirect(\'sqft\',this.value)"><div class="u">'+(effUnit("land")==="sqft"?"স্কয়ার ফুট":"বর্গমিটার")+'</div></div>'
@@ -609,11 +622,16 @@ function recalcLand(keep){
  if(keep!=="decimal")document.getElementById("landDecIn").value=Math.round(r.decimal*100)/100;
  if(keep!=="katha")document.getElementById("landKathaIn").value=Math.round(r.katha*100)/100;
  if(keep!=="perFloor")document.getElementById("perFloor").value=dispNum(r.perFloor/unitFactor("land","perFloor","area"));
- document.getElementById("landNote").textContent="ছাড় বাদ দিয়ে জমির "+fmt(v.cov)+"% ধরে অটো বসেছে। মোট ফ্লোর: "+fmt(r.totalFloor)+" স্কয়ার ফুট";
+ document.getElementById("landNote").textContent="তলার সংখ্যাই এখন কয় তলা বানাবে। ফাউন্ডেশন বেশি তলার হইলে খরচ ওইভাবে আসবে, পরে তলা তুললে ফাউন্ডেশন আবার লাগবে না।";
+ var floorLines=[];
+ if(v.floors>0)floorLines.push(["নিচতলা (ফাউন্ডেশনসহ)",taka(r.groundFloor)]);
+ if(v.floors>1)floorLines.push(["প্রতি উপরের তলা",taka(r.upperFloor)]);
  var lines=[["জমির আকার",landShapeLabel()],["জমি",fmt(r.sqft)+" স্কয়ার ফুট = "+fmt(r.decimal,2)+" শতাংশ = "+fmt(r.katha,2)+" কাঠা"],
   ["প্রতি তলা",fmt(r.perFloor)+" স্কয়ার ফুট"],["মোট ফ্লোর",fmt(r.totalFloor)+" স্কয়ার ফুট"],
   ["বাড়ির মান",(QUALITY_MANUAL?QUALITY_MANUAL_NAME.trim():QUALITY_LABELS[QUALITY])+" ("+(ZONE_MANUAL?ZONE_MANUAL_NAME.trim():ZONES[ZONE])+") — প্রতি স্কয়ার ফুট "+fmt(v.rate)+" টাকা"],
-  ["ফাউন্ডেশন (২০%)",taka(r.foundation)],["কাঠামো (৪৫%)",taka(r.structure)],["ফিনিশিং (৩৫%)",taka(r.finishing)],["সিমেন্ট (আনুমানিক)",fmt(r.totalFloor*0.4)+" ব্যাগ"],["রড (আনুমানিক)",fmt(r.totalFloor*3.5)+" কেজি = "+fmt(r.totalFloor*3.5/1000,1)+" টন"],["ইট (আনুমানিক)",fmt(r.totalFloor*8)+" টা"],["বালু (আনুমানিক)",fmt(r.totalFloor*1.0)+" ঘনফুট"],["পাথর/খোয়া (আনুমানিক)",fmt(r.totalFloor*0.8)+" ঘনফুট"]];
+  ["ফাউন্ডেশন কয় তলা",fmt(r.foundationFloors)+" তলা"],["কার্যকর রেট","প্রতি স্কয়ার ফুট "+fmt(r.effRate)+" টাকা"]]
+  .concat(floorLines)
+  .concat([["ফাউন্ডেশন",taka(r.foundation)],["কাঠামো",taka(r.structure)],["ফিনিশিং",taka(r.finishing)],["সিমেন্ট (আনুমানিক)",fmt(r.equivArea*0.4)+" ব্যাগ"],["রড (আনুমানিক)",fmt(r.equivArea*3.5)+" কেজি = "+fmt(r.equivArea*3.5/1000,1)+" টন"],["ইট (আনুমানিক)",fmt(r.equivArea*8)+" টা"],["বালু (আনুমানিক)",fmt(r.equivArea*1.0)+" ঘনফুট"],["পাথর/খোয়া (আনুমানিক)",fmt(r.equivArea*0.8)+" ঘনফুট"]]);
  lastResult={name:"জমি ও বাড়ির খরচ ("+fmt(v.floors)+" তলা)",cost:r.cost,lines:lines};
  setResult(BYID.land,{cost:r.cost,lines:lines,
   formula:"জমি (স্কয়ার ফুট) = দৈর্ঘ্য × প্রস্থ<br>শতাংশ = স্কয়ার ফুট ÷ ৪৩৫.৬ &nbsp;|&nbsp; কাঠা = স্কয়ার ফুট ÷ ৭২০<br>প্রতি তলা = জমি × "+fmt(v.cov)+"% (ছাড় বাদে)<br>মোট খরচ = প্রতি তলা × তলা × প্রতি স্কয়ার ফুট rate"});
@@ -631,7 +649,7 @@ function render(){
  var app=document.getElementById("app");
  if(view==="home"){
   header("সাইট এস্টিমেটর","মাপ দিলেই হিসাব বের হবে","🏗️",false);
-  app.innerHTML=homeBanners()+'<div class="card"><div class="frow">'+zoneHtml()+'</div></div>'
+  app.innerHTML=homeBanners()+'<div class="card"><div class="frow one">'+zoneHtml()+'</div></div>'
    +'<h2>সব মডিউল</h2><div class="grid" id="grid"></div>'
    +'';
   renderGrid();return;
@@ -661,9 +679,10 @@ function render(){
     +'<div class="note">মাপ দিলেই অটো বসবে — সরাসরি স্কয়ার ফুট, শতাংশ বা কাঠা লিখলেও বাকিগুলো অটো বদলে যাবে</div></div>'
     +'<div class="card"><h3>৩. বাড়ি কয় তলা?</h3><div class="frow">'
     +'<div class="field"><label>তলার সংখ্যা</label><div class="inp"><input id="f_floors" type="number" inputmode="numeric" min="0" value="5" oninput="recalc()"><span>তলা</span></div></div>'
-    +'<div class="field"><label>প্রতি তলা (অটো, বদলানো যাবে)</label><div class="inp" style="background:var(--soft);border-color:var(--green)"><input id="perFloor" type="number" inputmode="decimal" min="0" value="" oninput="perFloorDirect(this.value)"><span>'+(effUnit("land")==="sqft"?"স্কয়ার ফুট":"বর্গমিটার")+'</span></div></div></div>'
-    +'<div class="frow">'+fieldHtml(["cov","জমির কত % জুড়ে বাড়ি",80,"%"],80)+qualityHtml()+'</div>'
-    +'<div class="frow">'+fieldHtml(["rate","প্রতি স্কয়ার ফুট rate",QUALITY_MANUAL&&QUALITY_MANUAL_RATE!=null?QUALITY_MANUAL_RATE:landRate(),"টাকা"],QUALITY_MANUAL&&QUALITY_MANUAL_RATE!=null?QUALITY_MANUAL_RATE:landRate())+'</div>'
+    +'<div class="field"><label>প্রতি তলা</label><div class="inp" style="background:var(--soft);border-color:var(--green)"><input id="perFloor" type="number" inputmode="decimal" min="0" value="" oninput="perFloorDirect(this.value)"><span>'+(effUnit("land")==="sqft"?"স্কয়ার ফুট":"বর্গমিটার")+'</span></div></div></div>'
+    +'<div class="frow">'+fieldHtml(["cov","জমির কত %",80,"%"],80)+qualityHtml()+'</div>'
+    +'<div class="frow"><div class="field"><label>ফাউন্ডেশন কয় তলা</label><div class="inp" style="background:var(--soft);border-color:var(--green)"><input id="f_foundationFloors" type="number" inputmode="numeric" min="0" value="5" oninput="recalc()"><span>তলা</span></div></div>'
+    +fieldHtml(["rate","প্রতি স্কয়ার ফুট রেট",QUALITY_MANUAL&&QUALITY_MANUAL_RATE!=null?QUALITY_MANUAL_RATE:landRate(),"টাকা"],QUALITY_MANUAL&&QUALITY_MANUAL_RATE!=null?QUALITY_MANUAL_RATE:landRate())+'</div>'
     +'<div class="note" id="landNote"></div></div><div id="result"></div>';
    /* land fields use f_L/f_W/f_cov/f_rate ids expected by recalcLand */
    recalcLand();return;
@@ -1015,6 +1034,7 @@ var TR={
 "তলার সংখ্যা":"Number of floors","প্রতি তলা (অটো, বদলানো যাবে)":"Per floor (auto, editable)","প্রতি তলা":"Per floor","মোট ফ্লোর":"Total floor area",
 "জমির কত % জুড়ে বাড়ি":"House coverage % of land","বাড়ি কিরকম বানাবে? (মান)":"House quality","বাড়ির মান":"House quality",
 "সাধারণ মানের":"Standard quality","মিডিয়াম মানের":"Medium quality","ভালো মানের":"Good quality","অসাধারণ মানের":"Premium quality",
+"ফাউন্ডেশন কয় তলা":"Foundation for how many floors","নিচতলা (ফাউন্ডেশনসহ)":"Ground floor (with foundation)","প্রতি উপরের তলা":"Each upper floor","কার্যকর রেট":"Effective rate","ফাউন্ডেশন":"Foundation","কাঠামো":"Structure","ফিনিশিং":"Finishing","জমির কত %":"Land coverage %","প্রতি স্কয়ার ফুট রেট":"Rate per square foot","সাধারণ":"Standard","মিডিয়াম":"Medium","ভালো":"Good","অসাধারণ":"Premium","তলার সংখ্যাই এখন কয় তলা বানাবে। ফাউন্ডেশন বেশি তলার হইলে খরচ ওইভাবে আসবে, পরে তলা তুললে ফাউন্ডেশন আবার লাগবে না।":"The number of floors is how many you build now. A foundation for more floors costs accordingly, and later floors will not need the foundation again.",
 "ছাড় বাদ দিয়ে জমির":"After setback,","% ধরে অটো বসেছে। মোট ফ্লোর:":"% of the land is used automatically. Total floor area:",
 "জমি":"Land","ফাউন্ডেশন (২০%)":"Foundation (20%)","কাঠামো (৪৫%)":"Structure (45%)","ফিনিশিং (৩৫%)":"Finishing (35%)",
 "যোগ করা সব হিসাব":"All added estimates","এখনো কোনো হিসাব যোগ হয়নি।":"No estimate added yet.",
