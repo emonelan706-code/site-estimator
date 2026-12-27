@@ -23,15 +23,19 @@
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 html,body{width:100%;max-width:100%;overflow-x:hidden;overflow-x:clip}
 img,svg,input,select,button,textarea{max-width:100%}
-:root{--teal:#074f47;--teal2:#0a6b5e;--green:#0a7a45;--bg:#e8eff2;--ink:#12303c;--mut:#5c7180;--card:#fff;--soft:#dff2e6;--line:#cfdde3}
+:root{--teal:#074f47;--teal2:#0a6b5e;--green:#0a7a45;--bg:#e8eff2;--ink:#12303c;--mut:#5c7180;--card:#fff;--soft:#dff2e6;--line:#cfdde3;--field:#f2f7f8;--toastbg:#12303c;--toastink:#fff}
+body[data-theme="blue"]{--teal:#0b3d91;--teal2:#1565c0;--green:#1565c0;--bg:#e8eff8;--ink:#10243e;--mut:#5a6f8a;--card:#fff;--soft:#dbeafe;--line:#c3d4ea;--field:#f2f6fb;--toastbg:#10243e}
+body[data-theme="black"]{--teal:#000;--teal2:#1c1c1c;--green:#0a7a45;--bg:#000;--ink:#fff;--mut:#bdbdbd;--card:#111;--soft:#17301f;--line:#333;--field:#1a1a1a;--toastbg:#fff;--toastink:#000}
+body[data-theme="sky"]{--teal:#0277bd;--teal2:#039be5;--green:#0288d1;--bg:#e6f4fb;--ink:#0d2f42;--mut:#52788c;--card:#fff;--soft:#d6eefb;--line:#bcdcf0;--field:#f0f8fc;--toastbg:#0d2f42}
+body[data-theme="white"]{--teal:#37474f;--teal2:#546e7a;--green:#2e7d32;--bg:#fff;--ink:#212121;--mut:#616161;--card:#fff;--soft:#eef2f0;--line:#e0e0e0;--field:#f7f7f7;--toastbg:#212121}
 body{position:relative;margin:0;font-family:"Noto Sans Bengali","Hind Siliguri",system-ui,sans-serif;background:var(--bg);color:var(--ink);padding-bottom:86px}
-header{width:100%;max-width:100%;background:linear-gradient(160deg,#063f39,#0a6b5e);color:#fff;padding:22px 18px 20px;border-radius:0 0 22px 22px}
+header{width:100%;max-width:100%;background:linear-gradient(160deg,var(--teal),var(--teal2));color:#fff;padding:22px 18px 20px;border-radius:0 0 22px 22px}
 .hrow{display:flex;gap:14px;align-items:center;min-width:0}
 .hrow>*{min-width:0}
 .logo{width:58px;height:58px;background:#fff;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:32px;flex:none}
 h1{margin:0;font-size:27px;line-height:1.15;overflow-wrap:anywhere}
 .sub{opacity:.88;margin-top:3px;font-size:15px;overflow-wrap:anywhere}
-.search{width:100%;max-width:100%;margin-top:16px;background:#fff;border-radius:999px;display:flex;align-items:center;padding:0 16px;gap:8px}
+.search{width:100%;max-width:100%;margin-top:16px;background:var(--card);border-radius:999px;display:flex;align-items:center;padding:0 16px;gap:8px}
 .search input{border:0;outline:0;flex:1;min-width:0;width:100%;padding:14px 0;font:inherit;font-size:16px;background:transparent;color:var(--ink)}
 main{width:100%;max-width:min(640px,100%);margin:0 auto;padding:18px 14px}
 h2{font-size:21px;margin:4px 2px 14px}
@@ -45,7 +49,7 @@ h2{font-size:21px;margin:4px 2px 14px}
 .frow{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .frow.one{grid-template-columns:minmax(0,1fr)}
 label{font-size:14.5px;color:var(--mut);display:block;margin-bottom:6px}
-.inp{width:100%;max-width:100%;min-width:0;display:flex;align-items:center;background:#f2f7f8;border:1.5px solid var(--line);border-radius:12px;padding:0 12px}
+.inp{width:100%;max-width:100%;min-width:0;display:flex;align-items:center;background:var(--field);border:1.5px solid var(--line);border-radius:12px;padding:0 12px}
 .inp input,.inp select{border:0;outline:0;background:transparent;flex:1;min-width:0;width:100%;padding:13px 0;font:inherit;font-size:18px;font-weight:700;color:var(--ink)}
 .inp span{color:var(--mut);font-size:14px;flex:none}
 .field{min-width:0;margin-bottom:12px}
@@ -55,17 +59,17 @@ label{font-size:14.5px;color:var(--mut);display:block;margin-bottom:6px}
 .calcbtn{flex:none;border:0;background:var(--soft);color:var(--teal);border-radius:9px;font:inherit;font-size:17px;padding:6px 9px;margin-left:8px;cursor:pointer}
 .calcback{display:none;position:fixed;inset:0;background:rgba(10,35,45,.45);z-index:80}
 .calcback.open{display:block}
-.calcsheet{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:22px 22px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));max-width:640px;margin:0 auto}
-.calcdisp{background:#f2f7f8;border:1.5px solid var(--line);border-radius:14px;padding:14px 16px;font-size:27px;font-weight:800;text-align:right;min-height:64px;overflow-wrap:anywhere}
+.calcsheet{position:absolute;left:0;right:0;bottom:0;background:var(--card);color:var(--ink);border-radius:22px 22px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));max-width:640px;margin:0 auto}
+.calcdisp{background:var(--field);border:1.5px solid var(--line);border-radius:14px;padding:14px 16px;font-size:27px;font-weight:800;text-align:right;min-height:64px;overflow-wrap:anywhere}
 .calckeys{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:12px}
-.calckey{border:0;border-radius:14px;background:#f2f7f8;color:var(--ink);font:inherit;font-size:22px;font-weight:800;padding:16px 0;cursor:pointer}
+.calckey{border:0;border-radius:14px;background:var(--field);color:var(--ink);font:inherit;font-size:22px;font-weight:800;padding:16px 0;cursor:pointer}
 .calckey:active{filter:brightness(.93)}
 .calckey.op{background:var(--soft);color:var(--teal)}
 .calckey.eq{background:var(--green);color:#fff}
 .calcrow{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
-.csel-list{display:none;position:absolute;left:-12px;right:-12px;top:calc(100% + 8px);background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 32px rgba(10,40,50,.22);z-index:50;max-height:320px;overflow:auto;padding:6px}
+.csel-list{display:none;position:absolute;left:-12px;right:-12px;top:calc(100% + 8px);background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 32px rgba(10,40,50,.22);z-index:50;max-height:320px;overflow:auto;padding:6px}
 .csel.open .csel-list{display:block}
-.csel-opt{display:flex;justify-content:space-between;gap:10px;width:100%;border:0;background:#fff;font:inherit;font-size:17px;color:var(--ink);text-align:left;padding:13px 12px;border-radius:10px;cursor:pointer}
+.csel-opt{display:flex;justify-content:space-between;gap:10px;width:100%;border:0;background:var(--card);font:inherit;font-size:17px;color:var(--ink);text-align:left;padding:13px 12px;border-radius:10px;cursor:pointer}
 .csel-opt:active{background:var(--soft)}
 .csel-opt.sel{font-weight:800;color:var(--teal)}
 .csel-opt .ck{color:var(--green);font-weight:900;flex:none}
@@ -76,15 +80,15 @@ label{font-size:14.5px;color:var(--mut);display:block;margin-bottom:6px}
 .auto3 input{width:100%;border:0;background:transparent;text-align:center;font:inherit;font-size:21px;font-weight:800;color:var(--green);outline:none;padding:0}
 .note{overflow-wrap:anywhere;color:var(--mut);font-size:14.5px;margin-top:10px;line-height:1.5}
 .btn{display:block;width:100%;border:0;border-radius:14px;background:var(--green);color:#fff;font:inherit;font-size:18px;font-weight:800;padding:16px;cursor:pointer;margin-top:6px}
-.btn.ghost{background:#fff;color:var(--teal);border:1.5px solid var(--teal2)}
+.btn.ghost{background:var(--card);color:var(--teal);border:1.5px solid var(--teal2)}
 .btn.small{padding:12px;font-size:16px}
-.shareRow{display:flex;align-items:center;gap:14px;width:100%;border:0;border-radius:14px;background:#e8f5ef;color:var(--teal);font:inherit;text-align:left;padding:14px 16px;cursor:pointer;margin-top:10px}
+.shareRow{display:flex;align-items:center;gap:14px;width:100%;border:0;border-radius:14px;background:var(--soft);color:var(--teal);font:inherit;text-align:left;padding:14px 16px;cursor:pointer;margin-top:10px}
 .shareRow .sico{flex:0 0 auto;width:44px;height:44px;border-radius:50%;background:var(--green);color:#fff;display:flex;align-items:center;justify-content:center}
 .shareRow .stxt{flex:1 1 auto;min-width:0}
 .shareRow .stxt b{display:block;font-size:18px;font-weight:800}
-.shareRow .stxt span{display:block;font-size:14px;color:#4c6a63;margin-top:2px}
+.shareRow .stxt span{display:block;font-size:14px;color:var(--mut);margin-top:2px}
 .shareRow .schev{flex:0 0 auto;font-size:24px;font-weight:700;color:var(--green)}
-.back{background:#fff;color:var(--teal);border:0;border-radius:999px;font:inherit;font-weight:700;padding:8px 16px;cursor:pointer;margin-top:14px}
+.back{background:var(--card);color:var(--teal);border:0;border-radius:999px;font:inherit;font-weight:700;padding:8px 16px;cursor:pointer;margin-top:14px}
 .total{font-size:31px;font-weight:900;color:var(--green);line-height:1.2;overflow-wrap:anywhere}
 .stickyTotal{position:sticky;top:8px;z-index:40}
 .stickyTotal .card{padding:14px 18px;box-shadow:0 8px 24px rgba(10,40,50,.16);border:1.5px solid var(--green)}
@@ -96,27 +100,33 @@ label{font-size:14.5px;color:var(--mut);display:block;margin-bottom:6px}
 .rline:last-child{border-bottom:0}
 .rline>span{flex:0 1 auto;max-width:46%;min-width:0;overflow-wrap:break-word}
 .rline b{flex:1 1 auto;min-width:0;overflow-wrap:anywhere;text-align:right}
-.formula{overflow-wrap:anywhere;background:#f2f7f8;border-radius:12px;padding:12px 14px;margin-top:12px;font-size:14px;color:var(--mut);line-height:1.7}
+.formula{overflow-wrap:anywhere;background:var(--field);border-radius:12px;padding:12px 14px;margin-top:12px;font-size:14px;color:var(--mut);line-height:1.7}
 .formula b{color:var(--teal)}
 .warn{overflow-wrap:anywhere;font-size:13.5px;color:#9a6a00;background:#fff7e0;border-radius:10px;padding:10px 12px;margin-top:12px;line-height:1.6}
-nav{position:fixed;left:0;right:0;bottom:0;width:100%;max-width:100%;background:#fff;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:8px 6px calc(8px + env(safe-area-inset-bottom));z-index:5}
+nav{position:fixed;left:0;right:0;bottom:0;width:100%;max-width:100%;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:8px 6px calc(8px + env(safe-area-inset-bottom));z-index:5}
 nav button{min-width:0;overflow-wrap:anywhere;border:0;background:transparent;font:inherit;color:var(--mut);font-size:14.5px;font-weight:600;padding:7px 0;border-radius:14px;cursor:pointer}
 nav button .ni{display:block;font-size:22px;line-height:1.2}
 nav button.on{background:var(--soft);color:var(--teal);font-weight:800}
 .empty{text-align:center;color:var(--mut);padding:34px 10px;line-height:1.7}
 .del{border:0;background:#fdecec;color:#c62828;border-radius:10px;font:inherit;font-weight:700;padding:6px 12px;cursor:pointer}
-.toast{position:fixed;left:50%;bottom:104px;transform:translateX(-50%);background:#12303c;color:#fff;padding:11px 20px;border-radius:999px;font-size:15px;opacity:0;pointer-events:none;transition:opacity .25s;z-index:9;max-width:90vw;text-align:center}
+.toast{position:fixed;left:50%;bottom:104px;transform:translateX(-50%);background:var(--toastbg);color:var(--toastink);padding:11px 20px;border-radius:999px;font-size:15px;opacity:0;pointer-events:none;transition:opacity .25s;z-index:9;max-width:90vw;text-align:center}
 .toast.show{opacity:1}
-.banner{display:flex;gap:11px;align-items:flex-start;background:linear-gradient(135deg,#0a7a45,#056b3c);color:#fff;border-radius:18px;padding:14px;margin-bottom:14px;box-shadow:0 8px 20px rgba(5,107,60,.22)}
+.banner{display:flex;gap:11px;align-items:flex-start;background:linear-gradient(135deg,var(--green),var(--teal));color:#fff;border-radius:18px;padding:14px;margin-bottom:14px;box-shadow:0 8px 20px rgba(5,107,60,.22)}
 .banner.update{background:linear-gradient(135deg,#0b5fa5,#074f47)}
 .banner .mid{flex:1;min-width:0;overflow-wrap:anywhere}.banner b{display:block}.banner p{margin:2px 0 0;line-height:1.5;white-space:pre-wrap}
 .banner .x{flex:none;width:30px;height:30px;border:2px solid #fff;border-radius:50%;background:transparent;color:#fff;font:inherit;font-weight:800;cursor:pointer}
 .banner a{display:inline-block;margin-top:9px;background:#fff;color:var(--teal);font-weight:800;text-decoration:none;border-radius:999px;padding:8px 14px}
 .stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.stat{background:var(--soft);border-radius:14px;padding:13px;text-align:center;min-width:0}.stat b{display:block;font-size:24px;color:var(--green);overflow-wrap:anywhere}.stat span{font-size:13.5px;color:var(--mut)}
-textarea.inp2{width:100%;max-width:100%;border:1.5px solid var(--line);border-radius:12px;background:#f2f7f8;padding:12px;font:inherit;font-size:16px;resize:vertical;min-height:76px}
-.chatlist{display:flex;flex-direction:column;gap:9px;margin-bottom:12px}.msg{max-width:86%;padding:10px 13px;border-radius:16px;line-height:1.5;overflow-wrap:anywhere;white-space:pre-wrap}.msg.user{align-self:flex-end;background:var(--green);color:#fff}.msg.support{align-self:flex-start;background:#eef4f5}.msg small{display:block;opacity:.75;font-size:12px;margin-top:4px}
-.thread{width:100%;text-align:left;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:9px;font:inherit;color:var(--ink);cursor:pointer}.thread b,.thread small{display:block;overflow-wrap:anywhere}.thread small{color:var(--mut);margin-top:3px;line-height:1.45}
+textarea.inp2{width:100%;max-width:100%;border:1.5px solid var(--line);border-radius:12px;background:var(--field);color:var(--ink);padding:12px;font:inherit;font-size:16px;resize:vertical;min-height:76px}
+.chatlist{display:flex;flex-direction:column;gap:9px;margin-bottom:12px}.msg{max-width:86%;padding:10px 13px;border-radius:16px;line-height:1.5;overflow-wrap:anywhere;white-space:pre-wrap}.msg.user{align-self:flex-end;background:var(--green);color:#fff}.msg.support{align-self:flex-start;background:var(--field)}.msg small{display:block;opacity:.75;font-size:12px;margin-top:4px}
+.thread{width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:9px;font:inherit;color:var(--ink);cursor:pointer}.thread b,.thread small{display:block;overflow-wrap:anywhere}.thread small{color:var(--mut);margin-top:3px;line-height:1.45}
 .err{background:#fdecec;color:#9b1c1c;border-radius:12px;padding:11px 13px;line-height:1.55;margin-bottom:12px;overflow-wrap:anywhere}
+.pills{display:flex;flex-wrap:wrap;gap:9px;margin:2px 0 4px}
+.pill{border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:16px;font-weight:700;border-radius:999px;padding:10px 18px;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.pill.on{background:var(--green);border-color:var(--green);color:#fff}
+.pill .dot{width:16px;height:16px;border-radius:50%;flex:none;border:1px solid rgba(0,0,0,.18)}
+.setrow{padding:4px 0 10px;border-bottom:1px dashed var(--line);margin-bottom:10px}
+.setrow>label{font-size:17px;font-weight:800;color:var(--ink);margin-bottom:9px}
 @media(max-width:380px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}h1{font-size:24px}main{padding:14px 10px}.card{padding:14px}.auto3{gap:6px}.auto3 .v{font-size:18px}.total{font-size:27px}.rline{font-size:15px}}
 @media print{nav,.btn,.back,.search,.stickyTotal{display:none}body{padding:0;background:#fff}}
 </style>
@@ -364,7 +374,7 @@ function applyCalc(){var r=calcEval(CALC_EXPR);if(r===null||!CALC_TARGET){closeC
  if(el)el.value=String(Math.round(r*100)/100);
  closeCalc();recalc()}
 function setZone(z){ZONE_MANUAL=false;ZONE_MANUAL_NAME="";ZONE=+z;try{localStorage.setItem("site-estimator-division",String(ZONE))}catch(e){}render()}
-function zoneTyped(v){ZONE_MANUAL_NAME=v;ZONE_MANUAL=!!v.trim()&&v.trim()!==ZONES[ZONE];
+function zoneTyped(v){v=trRev(v);ZONE_MANUAL_NAME=v;ZONE_MANUAL=!!v.trim()&&v.trim()!==ZONES[ZONE];
  filterCsel("f_zoneSel",v);if(current)recalc()}
 function zoneHtml(){
  var zopts=ZONES.map(function(z,i){return [String(i),z,z]});
@@ -431,13 +441,13 @@ var QUALITY="medium";try{var q0=localStorage.getItem("site-estimator-quality");i
 var QUALITY_MANUAL=false,QUALITY_MANUAL_NAME="",QUALITY_MANUAL_RATE=null;
 function setQuality(q){if(!QUALITY_RATES[q])q="medium";QUALITY_MANUAL=false;QUALITY_MANUAL_NAME="";QUALITY=q;try{localStorage.setItem("site-estimator-quality",q)}catch(e){}
  var r=document.getElementById("f_rate");if(r)r.value=landRate(q);recalc()}
-function qualityTyped(v){QUALITY_MANUAL_NAME=v;QUALITY_MANUAL=!!v.trim()&&v.trim()!==QUALITY_LABELS[QUALITY];
+function qualityTyped(v){v=trRev(v);QUALITY_MANUAL_NAME=v;QUALITY_MANUAL=!!v.trim()&&v.trim()!==QUALITY_LABELS[QUALITY];
  var r0=document.getElementById("f_rate");if(QUALITY_MANUAL&&r0)QUALITY_MANUAL_RATE=num(r0.value,landRate());
  filterCsel("f_quality",v);recalc()}
 var WOOD_TYPED_NAME="";
 function setWoodType(t){if(!WOOD_RATES[t])t="mehogoni";WOOD_TYPE=t;WOOD_TYPED_NAME="";try{localStorage.setItem("site-estimator-wood",t)}catch(e){}
  var r=document.getElementById("f_rate");if(r)r.value=WOOD_RATES[t];recalc()}
-function woodTyped(v){WOOD_TYPED_NAME=v;filterCsel("f_woodType",v);recalc()}
+function woodTyped(v){v=trRev(v);WOOD_TYPED_NAME=v;filterCsel("f_woodType",v);recalc()}
 /* দরজা-জানালার আদর্শ মাপ (Emon 27 Dec রাত ৮টা ৩০): ধরন বাছলে প্রস্থ/উচ্চতা অটো বসে,
    অন্য মাপ হইলে প্রস্থ/উচ্চতা field edit করে বদলে নেওয়া যায় আগের মতোই */
 var DW_SIZES={main:[3.5,7],room:[3,7],bath:[2.5,7],win:[4,4.5],winSmall:[3,4]};
@@ -457,10 +467,10 @@ var LAND_SHAPE_LABELS={rect:"চারকোনা",longrect:"লম্বা �
 function landShapeLabel(){return LAND_SHAPE==="poly"?bnNum(LAND_CORNERS)+" কোনা":LAND_SHAPE_LABELS[LAND_SHAPE]}
 function bnNum(n){return String(n).replace(/[0-9]/g,function(d){return "০১২৩৪৫৬৭৮৯"[+d]})}
 function setLandShape(v){if(!LAND_SHAPE_LABELS[v])v="rect";LAND_SHAPE=v;LAND_MANUAL_SQFT=null;PERFLOOR_MANUAL=null;try{localStorage.setItem("site-estimator-landshape",v)}catch(e){}render()}
-function landShapeTyped(v){filterCsel("f_landShape",v);
+function landShapeTyped(v){v=trRev(v);filterCsel("f_landShape",v);
  var t=v.trim();for(var k in LAND_SHAPE_LABELS){if(LAND_SHAPE_LABELS[k]===t&&k!==LAND_SHAPE){setLandShape(k);return}}
  var en=t.replace(/[০-৯]/g,function(d){return "০১২৩৪৫৬৭৮৯".indexOf(d)});
- var mm=en.match(/^(\d{1,2})\s*(কোনা|কোণা)?$/);
+ var mm=en.match(/^(\d{1,2})\s*(কোনা|কোণা|-sided|sides)?$/i);
  if(mm){var n=parseInt(mm[1],10);if(n>=3&&n<=20){LAND_CORNERS=n;try{localStorage.setItem("site-estimator-landcorners",n)}catch(e){}
   if(LAND_SHAPE!=="poly")setLandShape("poly");else recalc()}}}
 function landShapeHtml(){
@@ -526,7 +536,7 @@ function openMod(id){if(!BYID[id]){go("home");return}view="module";current=id;re
 
 function renderGrid(){
  var el=document.getElementById("grid");if(!el)return;
- var list=MODULES.filter(function(m){return !query||m.name.indexOf(query)>=0});
+ var list=MODULES.filter(function(m){return !query||m.name.indexOf(query)>=0||trText(m.name).toLowerCase().indexOf(String(query).toLowerCase())>=0});
  el.innerHTML=list.length?list.map(function(m){
   return '<button class="mod" onclick="openMod(\''+m.id+'\')"><div class="ic" style="background:'+m.bg+'">'+m.icon+'</div><div class="nm">'+esc(m.name)+'</div></button>'}).join("")
   :'<div class="empty" style="grid-column:1/-1">এই নামে কোনো হিসাব পাওয়া যায়নি।</div>';
@@ -557,11 +567,11 @@ function readVals(m){var v={};m.fields.forEach(function(f){var el=document.getEl
 
 function resultTopHtml(m,r){
  return '<div class="card"><h3>মোট আনুমানিক খরচ</h3><div class="total">'+taka(r.cost)+'</div>'
-  +'<div class="note">'+words(r.cost)+'</div>'
-  +'<button class="btn" onclick="addSaved()">হিসাবে যোগ করো</button></div>';
+  +'<div class="note">'+words(r.cost)+'</div></div>';
 }
 function resultHtml(m,r){
- return '<div class="card"><h3>বিবরণ — পরিমাণ, কী কী লাগবে</h3>'
+ return '<button class="btn" style="margin:0 0 14px" onclick="addSaved()">হিসাবে যোগ করো</button>'
+  +'<div class="card"><h3>বিবরণ — পরিমাণ, কী কী লাগবে</h3>'
   +(ZONE_MANUAL?'<div class="rline"><span>এলাকা</span><b>'+esc(ZONE_MANUAL_NAME.trim())+'</b></div>':"")
   +r.lines.map(function(l){return '<div class="rline"><span>'+esc(l[0])+'</span><b>'+esc(l[1])+'</b></div>'}).join("")
   +'<div class="formula">'+rateNote(m)+'</div>'
@@ -695,8 +705,16 @@ function render(){
  if(view==="admin"){header("অ্যাডমিন প্যানেল","সাইট এস্টিমেটর কন্ট্রোল","🛠️",true);app.innerHTML=adminHtml();loadAdmin();return}
  /* settings */
  header("সেটিং","অ্যাপ সম্পর্কে","⚙️",true);
+ var themeOpts=[["green","সবুজ","#0a7a45"],["blue","নীল","#1565c0"],["black","কালো","#000"],["sky","আকাশী","#039be5"],["white","সাদা","#fff"]];
  app.innerHTML='<div class="card"><h3>সাইট এস্টিমেটর</h3>'
+  +'<div class="setrow"><label>থিম</label><div class="pills">'
+  +themeOpts.map(function(t){return '<button type="button" class="pill'+(THEME===t[0]?" on":"")+'" onclick="setTheme(\''+t[0]+'\')"><span class="dot" style="background:'+t[2]+'"></span>'+t[1]+'</button>'}).join("")
+  +'</div></div>'
   +'<div class="rline" onclick="tapVersion()"><span>ভার্সন</span><b>'+bn(APP_VERSION)+'</b></div>'
+  +'<div class="setrow" data-notr><label>ভাষা / Language</label><div class="pills">'
+  +'<button type="button" class="pill'+(LANG==="bn"?" on":"")+'" onclick="setLang(\'bn\')">বাংলা</button>'
+  +'<button type="button" class="pill'+(LANG==="en"?" on":"")+'" onclick="setLang(\'en\')">English</button>'
+  +'</div></div>'
   +'<div class="rline"><span>যোগ করা হিসাব</span><b>'+fmt(saved.length)+' টা</b></div>'
   +'<div class="note">শুধু মাপ দিলেই হিসাব বের হয়।</div>'
   +'<div class="warn">rate সরকারি PWD Schedule of Rates 2026 অনুযায়ী, এলাকা অনুযায়ী কম-বেশি হতে পারে; যেখানে যাচাই হয়নি সেখানে আনুমানিক। নিজের এলাকার rate edit করে বসাতে পারো, না বসালে সরকারিটাই থাকবে। এই হিসাব দিয়ে কাঠামোর নকশা (structural design) হয় না।</div>'
@@ -705,19 +723,19 @@ function render(){
   +'<button class="btn ghost small" onclick="clearSaved()">সব হিসাব মুছে ফেলো</button></div>';
 }
 var SHARE_TEXT="সাইট এস্টিমেটর অ্যাপটা ব্যবহার করে দেখো: https://tinyurl.com/siteestimator-emon\nAPK ডাউনলোড: https://github.com/emonelan706-code/site-estimator/releases/download/v1.0/site-estimator.apk";
-function shareApp(){
- try{if(window.AndroidBridge&&AndroidBridge.shareText){AndroidBridge.shareText(SHARE_TEXT);return}}catch(e){}
- if(navigator.share){navigator.share({title:"সাইট এস্টিমেটর",text:SHARE_TEXT}).catch(function(){});return}
+function shareApp(){var SHARE_TEXT_L=trText(SHARE_TEXT);
+ try{if(window.AndroidBridge&&AndroidBridge.shareText){AndroidBridge.shareText(SHARE_TEXT_L);return}}catch(e){}
+ if(navigator.share){navigator.share({title:trText("সাইট এস্টিমেটর"),text:SHARE_TEXT_L}).catch(function(){});return}
  function done(){toast("শেয়ার লেখা কপি হয়েছে — পেস্ট করে পাঠাও ✅")}
- if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(SHARE_TEXT).then(done,function(){fallback()})}
+ if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(SHARE_TEXT_L).then(done,function(){fallback()})}
  else fallback();
- function fallback(){var ta=document.createElement("textarea");ta.value=SHARE_TEXT;document.body.appendChild(ta);
+ function fallback(){var ta=document.createElement("textarea");ta.value=SHARE_TEXT_L;document.body.appendChild(ta);
   ta.select();try{document.execCommand("copy");done()}catch(e){toast("কপি করা যায়নি")}ta.remove()}
 }
 function copyReport(){
  var tot=saved.reduce(function(s,x){return s+x.cost},0);
- var txt="এস্টিমেট রিপোর্ট\n"+saved.map(function(x,i){return bn(i+1)+". "+x.name+" — "+taka(x.cost)}).join("\n")
-  +"\nমোট আনুমানিক খরচ: "+taka(tot)+" ("+words(tot)+")";
+ var txt=trText("এস্টিমেট রিপোর্ট\n"+saved.map(function(x,i){return bn(i+1)+". "+x.name+" — "+taka(x.cost)}).join("\n")
+  +"\nমোট আনুমানিক খরচ: "+taka(tot)+" ("+words(tot)+")");
  function done(){toast("রিপোর্ট কপি হয়েছে ✅")}
  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(done,function(){fallback()})}
  else fallback();
@@ -775,7 +793,7 @@ function supportThreadId(){var id="";try{id=localStorage.getItem("site-estimator
   id="site-estimator-t_"+Array.prototype.map.call(b,function(x){return("0"+x.toString(16)).slice(-2)}).join("");
   try{localStorage.setItem("site-estimator-support-thread",id)}catch(e){}}return id}
 function supportHtml(){var name="",email="";try{name=localStorage.getItem("site-estimator-support-name")||"";email=localStorage.getItem("site-estimator-support-email")||""}catch(e){}
- var msgs=supportMsgs.length?supportMsgs.map(function(m){return '<div class="msg '+(m.sender==="support"?"support":"user")+'">'+esc(m.text||"")+'<small>'+(m.sender==="support"?"সাপোর্ট":"তুমি")+(m.createdAt?" · "+esc(new Date(m.createdAt).toLocaleString("bn-BD")):"")+'</small></div>'}).join("")
+ var msgs=supportMsgs.length?supportMsgs.map(function(m){return '<div class="msg '+(m.sender==="support"?"support":"user")+'">'+esc(m.text||"")+'<small>'+(m.sender==="support"?"সাপোর্ট":"তুমি")+(m.createdAt?" · "+esc(new Date(m.createdAt).toLocaleString(LANG==="en"?"en-GB":"bn-BD")):"")+'</small></div>'}).join("")
   :'<div class="empty">'+(supportLoaded?"এখনো কোনো মেসেজ নাই। সমস্যা লিখে পাঠাও।":"মেসেজ লোড হইতেছে…")+'</div>';
  return '<div class="card"><h3>Support</h3>'+(supportError?'<div class="err">'+esc(supportError)+'</div>':"")
   +'<div class="chatlist">'+msgs+'</div>'
@@ -885,7 +903,7 @@ function saveUpdate(){var v=document.getElementById("admUpdVer").value.trim(),ur
  saveConfig({update:fsEncode({version:v,url:url,updatedAt:Date.now()}),updatedBy:fsEncode(ADMIN_EMAIL),updatedAt:fsEncode({__ts:Date.now()})},["update","updatedBy","updatedAt"],"আপডেট সেভ হয়েছে ✅")}
 function saveAdminEmail(){var email=String(document.getElementById("admNewEmail").value||"").trim().toLowerCase();
  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){toast("ঠিক ইমেইল লিখো");return}
- if(!confirm("অ্যাডমিন ইমেইল বদলে "+email+" করবে? পরের লগইন ওই ইমেইল দিয়েই হবে।"))return;
+ if(!confirm(LANG==="en"?"Change the admin email to "+email+"? The next login will use that email.":"অ্যাডমিন ইমেইল বদলে "+email+" করবে? পরের লগইন ওই ইমেইল দিয়েই হবে।"))return;
  saveConfig({adminEmail:fsEncode(email),updatedBy:fsEncode(ADMIN_EMAIL),updatedAt:fsEncode({__ts:Date.now()})},["adminEmail","updatedBy","updatedAt"],"অ্যাডমিন ইমেইল বদলেছে ✅").then(function(){ADMIN_EMAIL=email;try{localStorage.setItem("site-estimator-admin-email",email)}catch(e){}adminLogout()})}
 function clearUpdate(){saveConfig({update:fsEncode({version:"",url:"",updatedAt:Date.now()}),updatedBy:fsEncode(ADMIN_EMAIL),updatedAt:fsEncode({__ts:Date.now()})},["update","updatedBy","updatedAt"],"আপডেট সরানো হয়েছে")}
 function adminReply(threadId){var text=document.getElementById("admReply").value.trim();if(!text){toast("আগে উত্তর লিখো");return}
@@ -895,7 +913,193 @@ function adminReply(threadId){var text=document.getElementById("admReply").value
  .then(function(){toast("উত্তর পাঠানো হয়েছে ✅");adminData.loaded=false;loadAdmin(true)})
  .catch(function(e){toast(errText(e))})}
 
-render();loadRemoteConfig();
+/* ---------- ভাষা (বাংলা / English) + থিম ---------- */
+var LANG="bn";try{var lg0=localStorage.getItem("site-estimator-lang");if(lg0==="en"||lg0==="bn")LANG=lg0}catch(e){}
+var THEME="green";try{var th0=localStorage.getItem("site-estimator-theme");if(["green","blue","black","sky","white"].indexOf(th0)>=0)THEME=th0}catch(e){}
+function applyTheme(){document.body.setAttribute("data-theme",THEME)}
+function setTheme(t){if(["green","blue","black","sky","white"].indexOf(t)<0)t="green";THEME=t;
+ try{localStorage.setItem("site-estimator-theme",t)}catch(e){}applyTheme();render()}
+function setLang(l){LANG=l==="en"?"en":"bn";try{localStorage.setItem("site-estimator-lang",LANG)}catch(e){}
+ document.documentElement.lang=LANG;render()}
+var TR={
+"সাইট এস্টিমেটর অ্যাপটা ব্যবহার করে দেখো":"Try the Site Estimator app",
+"সাইট এস্টিমেটর":"Site Estimator","বাড়ি নির্মাণ খরচ ও জমির হিসাব":"Building cost and land calculation",
+"মাপ দিলেই হিসাব বের হবে":"Enter measurements to get the estimate",
+"কোন কাজের হিসাব করবেন?":"Which estimate do you need?",
+"এই নামে কোনো হিসাব পাওয়া যায়নি।":"No estimate found with this name.",
+"সব মডিউল":"All modules","ফিরে যান":"Go back","হোম":"Home","হিসাব":"Estimates","রিপোর্ট":"Report","সেটিং":"Settings",
+"জমি ও বাড়ির খরচ":"Land and house cost","জমির মাপ আর তলা দিলেই খরচ বের হবে":"Enter land size and floors to get the cost",
+"মাটি কাটা/ভরাট":"Earth cutting/filling","মাপ দিলেই পরিমাণ বের হবে":"Enter measurements to get the quantity",
+"পাইলিং":"Piling","পাইলের মাপ দিলেই হিসাব বের হবে":"Enter pile size to get the estimate",
+"RCC কলাম-বিম-স্ল্যাব":"RCC column-beam-slab","কংক্রিটের মালামাল অটো বের হবে":"Concrete materials are calculated automatically",
+"ইটের গাঁথুনি":"Brick masonry","দেয়ালের মাপ দিলেই ইট বের হবে":"Enter wall size to get the brick count",
+"প্লাস্টার":"Plaster","দেয়ালের মাপ দিলেই হিসাব বের হবে":"Enter wall size to get the estimate",
+"ফ্লোরিং/টাইলস":"Flooring/tiles","মেঝের মাপ দিলেই টাইলস বের হবে":"Enter floor size to get the tile count",
+"দরজা-জানালা":"Doors and windows","কয়টা করে দিলেই খরচ বের হবে":"Enter the counts to get the cost",
+"রং":"Paint","দেয়ালের মাপ দিলেই রং বের হবে":"Enter wall size to get the paint quantity",
+"স্যানিটারি":"Sanitary","বাথরুমের সংখ্যা দিলেই খরচ বের হবে":"Enter the number of bathrooms to get the cost",
+"ইলেকট্রিক":"Electrical","পয়েন্টের সংখ্যা দিলেই খরচ বের হবে":"Enter the number of points to get the cost",
+"রড (bar bending)":"Rebar (bar bending)","রডের মাপ দিলেই ওজন বের হবে":"Enter rebar size to get the weight",
+"রাস্তা/ড্রেন":"Road/drain","মাপ দিলেই খরচ বের হবে":"Enter measurements to get the cost",
+"মাপ দাও":"Enter measurements","মোট আনুমানিক খরচ":"Total estimated cost",
+"হিসাবে যোগ করো":"Add to estimates","হিসাবে যোগ হয়েছে":"Added to estimates",
+"বিবরণ — পরিমাণ, কী কী লাগবে":"Details — quantities needed",
+"কোটি টাকা":"crore taka","লাখ টাকা":"lakh taka","হাজার টাকা":"thousand taka","টাকা":"taka",
+"এলাকা (বিভাগ)":"Area (division)","এলাকা":"Area","একক":"Unit",
+"সরকারি PWD rate 2026 — এলাকা অনুযায়ী কম-বেশি হতে পারে। নিজের এলাকার নাম লিখলে rate নিচে edit করে বসাও; না বসালে আগের অটো rate-ই থাকবে।":"Government PWD rate 2026 — may vary by area. If you type your own area name, edit the rate below; otherwise the auto rate stays.",
+"ঢাকা":"Dhaka","চট্টগ্রাম":"Chattogram","খুলনা":"Khulna","বরিশাল":"Barishal","রাজশাহী":"Rajshahi","রংপুর":"Rangpur","সিলেট":"Sylhet","ময়মনসিংহ":"Mymensingh",
+"স্কয়ার ফুট":"Square feet","মিটার":"Meter","কিলোমিটার":"Kilometer","বর্গমিটার":"sq m","বর্গফুট":"sq ft","ঘনফুট":"cft","ঘনমিটার":"cum","ঘনমিটারে":"In cubic meters",
+"ফুট":"ft","ইঞ্চি":"inch","মিমি":"mm","কেজি":"kg","টন":"ton","টনে":"In tons","লিটার":"litre","টা":"pcs","পাশ":"sides",
+"শতাংশ":"decimal","কাঠা":"katha","তলা":"floors","কোট":"coats","কয়েল":"coils","বাক্স":"boxes","ব্যাগ":"bags","ট্রাক":"trucks","পাইল":"piles",
+"দৈর্ঘ্য":"Length","প্রস্থ":"Width","উচ্চতা":"Height","উচ্চতা/পুরুত্ব":"Height/thickness","গভীরতা":"Depth","গভীরতা/উচ্চতা":"Depth/height",
+"দেয়ালের দৈর্ঘ্য":"Wall length","দেয়ালের উচ্চতা":"Wall height","দেয়ালের পুরুত্ব":"Wall thickness","দেয়ালের ক্ষেত্রফল":"Wall area",
+"মেঝের দৈর্ঘ্য":"Floor length","মেঝের প্রস্থ":"Floor width","মেঝের ক্ষেত্রফল":"Floor area","ক্ষেত্রফল":"Area",
+"এক ট্রাকে মাটি (অটো, বদলানো যাবে)":"Earth per truck (auto, editable)","মাটির পরিমাণ":"Earth quantity","ট্রাক লাগবে (আনুমানিক)":"Trucks needed (approx.)",
+"পাইলের ব্যাস (ডায়া)":"Pile diameter","প্রতি পাইলের গভীরতা":"Depth per pile","পাইলের সংখ্যা":"Number of piles",
+"প্রতি ফুটে রড (অটো, বদলানো যাবে)":"Rebar per foot (auto, editable)","মোট রানিং ফুট":"Total running feet","কংক্রিট লাগবে":"Concrete needed",
+"মিক্স রেশিও":"Mix ratio","কংক্রিট (ভেজা)":"Concrete (wet)","শুকনো আয়তন":"Dry volume","ভেজা আয়তন":"Wet volume","আয়তন":"Volume",
+"প্রতি ঘনফুটে রড (অটো, বদলানো যাবে)":"Rebar per cft (auto, editable)","সিমেন্টের ভাগ":"Cement share",
+"দরজা-জানালার জায়গা বাদ":"Door/window opening deduction","বাড়তি/ভাঙা ইট (অটো, বদলানো যাবে)":"Extra/broken bricks (auto, editable)",
+"প্রতি ইটের দাম (অটো, বদলানো যাবে)":"Price per brick (auto, editable)","ইট লাগবে (বাড়তি সহ)":"Bricks needed (incl. extra)",
+"গাঁথুনির সিমেন্ট (আনুমানিক)":"Masonry cement (approx.)","গাঁথুনির বালু (আনুমানিক)":"Masonry sand (approx.)",
+"কয় পাশে প্লাস্টার":"Plaster sides","পুরুত্ব":"Thickness","বাড়তি মসলা (অটো, বদলানো যাবে)":"Extra mortar (auto, editable)",
+"প্লাস্টারের ক্ষেত্রফল":"Plaster area","সিমেন্ট (বাড়তি সহ)":"Cement (incl. extra)","বালু (বাড়তি সহ)":"Sand (incl. extra)","মসলা":"Mortar",
+"এক টাইলসের ক্ষেত্রফল":"Area per tile","এক বাক্সে টাইলস":"Tiles per box","বাড়তি/ভাঙা টাইলস (অটো, বদলানো যাবে)":"Extra/broken tiles (auto, editable)",
+"টাইলস লাগবে (বাড়তি সহ)":"Tiles needed (incl. extra)","বাক্স লাগবে":"Boxes needed","বিছানার সিমেন্ট (আনুমানিক)":"Bedding cement (approx.)","বিছানার বালু (আনুমানিক)":"Bedding sand (approx.)",
+"মেইন দরজা কয়টা (আদর্শ":"Main doors (standard","রুমের দরজা কয়টা (আদর্শ":"Room doors (standard","বাথরুমের দরজা কয়টা (আদর্শ":"Bathroom doors (standard",
+"জানালা কয়টা (আদর্শ":"Windows (standard","ছোট জানালা কয়টা (আদর্শ":"Small windows (standard",
+"মেইন দরজা প্রস্থ":"Main door width","মেইন দরজা উচ্চতা":"Main door height","রুমের দরজা প্রস্থ":"Room door width","রুমের দরজা উচ্চতা":"Room door height",
+"বাথরুমের দরজা প্রস্থ":"Bathroom door width","বাথরুমের দরজা উচ্চতা":"Bathroom door height","জানালা প্রস্থ":"Window width","জানালা উচ্চতা":"Window height",
+"ছোট জানালা প্রস্থ":"Small window width","ছোট জানালা উচ্চতা":"Small window height",
+"মেইন দরজা":"Main door","রুমের দরজা":"Room door","বাথরুমের দরজা":"Bathroom door","ছোট জানালা":"Small window","জানালা":"Window",
+"মোট দরজা-জানালা":"Total doors/windows","মোট ক্ষেত্রফল":"Total area","কাঠের ধরন":"Wood type","কাঠ লাগবে (আনুমানিক)":"Wood needed (approx.)",
+"প্রতি বর্গফুটে কাঠ (অটো, বদলানো যাবে)":"Wood per sq ft (auto, editable)","প্রতি ঘনফুট কাঠের দাম":"Wood price per cft",
+"সেগুন":"Segun","চিটাগাং সেগুন":"Chittagong segun","গর্জন":"Gorjon","শীল কড়ই":"Shil koroi","গামারি":"Gamari","মেহগনি":"Mahogany","কেরোসিন":"Kerosin","আম":"Mango",
+"কয় কোট রং":"Paint coats","১ লিটারে ১ কোট (অটো, বদলানো যাবে)":"1 coat per litre (auto, editable)","প্রতি লিটার রঙের দাম":"Paint price per litre",
+"রং লাগবে":"Paint needed","প্রাইমার (১ কোট, আনুমানিক)":"Primer (1 coat, approx.)","পুটি (আনুমানিক)":"Putty (approx.)",
+"বাথরুমের সংখ্যা":"Number of bathrooms","রান্নাঘরের সংখ্যা":"Number of kitchens","প্রতি বাথরুমে পাইপ (অটো, বদলানো যাবে)":"Pipe per bathroom (auto, editable)",
+"প্রতি বাথরুমের খরচ":"Cost per bathroom","প্রতি রান্নাঘরের খরচ":"Cost per kitchen","বাথরুম":"Bathrooms","রান্নাঘর":"Kitchens",
+"কমোড/প্যান (আনুমানিক)":"Commode/pan (approx.)","বেসিন (আনুমানিক)":"Basin (approx.)","শাওয়ার (আনুমানিক)":"Shower (approx.)",
+"কল/ট্যাপ (আনুমানিক)":"Taps (approx.)","রান্নাঘরের সিংক (আনুমানিক)":"Kitchen sink (approx.)","পাইপ (আনুমানিক)":"Pipe (approx.)",
+"লাইট পয়েন্ট":"Light points","ফ্যান পয়েন্ট":"Fan points","সকেট পয়েন্ট":"Socket points","মোট পয়েন্ট":"Total points",
+"প্রতি পয়েন্টে তার (অটো, বদলানো যাবে)":"Wire per point (auto, editable)","প্রতি পয়েন্টের খরচ":"Cost per point",
+"তার (আনুমানিক)":"Wire (approx.)","সুইচ বোর্ড (আনুমানিক)":"Switch boards (approx.)",
+"রডের ব্যাস (ডায়া)":"Rebar diameter","প্রতি রডের দৈর্ঘ্য":"Length per bar","রডের সংখ্যা":"Number of bars",
+"বাড়তি/কাটা রড (অটো, বদলানো যাবে)":"Extra/cut rebar (auto, editable)","প্রতি কেজি রডের দাম":"Rebar price per kg","প্রতি কেজির দাম":"Price per kg",
+"রডের সাইজ":"Rebar size","রডের ওজন":"Rebar weight","মোট দৈর্ঘ্য":"Total length","মোট ফুট":"Total feet","সংখ্যা":"Count",
+"প্রতি বর্গফুটে বিটুমিন (অটো, বদলানো যাবে)":"Bitumen per sq ft (auto, editable)","আয়তন/পাথর-খোয়া (আনুমানিক)":"Volume/stone chips (approx.)","বিটুমিন (আনুমানিক)":"Bitumen (approx.)",
+"প্রতি ঘনফুট rate":"Rate per cft","প্রতি রানিং ফুট rate":"Rate per running foot","প্রতি বর্গফুট rate":"Rate per sq ft","প্রতি স্কয়ার ফুট rate":"Rate per square foot",
+"প্রতি ঘনফুট":"per cft","প্রতি বর্গফুট":"per sq ft","প্রতি স্কয়ার ফুট":"per square foot","প্রতি রানিং ফুট":"per running foot","প্রতি ফুট":"per foot",
+"সিমেন্ট (আনুমানিক)":"Cement (approx.)","রড (আনুমানিক)":"Rebar (approx.)","ইট (আনুমানিক)":"Bricks (approx.)","বালু (আনুমানিক)":"Sand (approx.)","পাথর/খোয়া (আনুমানিক)":"Stone/chips (approx.)",
+"সিমেন্ট ব্যাগ":"Cement bags","সিমেন্ট":"Cement","বালু":"Sand","পাথর/খোয়া":"Stone/chips","রড":"Rebar","ইট":"Bricks","কাঠ":"Wood","কংক্রিট":"Concrete",
+"আনুমানিক":"approx.","সরকারি":"government",
+"এলাকা (বিভাগ) অনুযায়ী rate কম-বেশি — ঢাকায় বেশি। এই rate আনুমানিক; edit করে নিজের এলাকার rate বসাও, না বসালে এইটাই থাকবে।":"Rate varies by division — higher in Dhaka. This rate is approximate; edit it for your area, otherwise this rate stays.",
+"সরকারি PWD rate 2026 — কম-বেশি হতে পারে। নিজের এলাকার rate বসাতে চাইলে edit করে বদলে নাও; না বসালে সরকারিটাই থাকবে।":"Government PWD rate 2026 — may vary. Edit it for your area, otherwise the government rate stays.",
+"এই rate সরকারি বইতে যাচাই হয়নি — আনুমানিক। কম-বেশি হতে পারে; edit করে নিজের এলাকার rate বসাও, না বসালে এইটাই থাকবে।":"This rate is not verified in the government book — approximate. It may vary; edit it for your area, otherwise this rate stays.",
+"rate কম-বেশি হতে পারে — এটা সরকারি PWD rate 2026, যেখানে যাচাই হয়নি সেখানে আনুমানিক। নিজের এলাকার rate edit করে বসাতে পারো; না বসালে সরকারিটাই থাকবে।":"Rates may vary — this is the government PWD rate 2026, approximate where not verified. Edit the rate for your area, otherwise the government rate stays.",
+"১. জমির মাপ":"1. Land measurement","২. জমি কতটুকু? (অটো)":"2. How much land? (auto)","৩. বাড়ি কয় তলা?":"3. How many floors?",
+"জমির আকার":"Land shape","চারকোনা":"Four-sided","লম্বা চারকোনা":"Long four-sided","ত্রিভুজাকার":"Triangular","গোলাকার":"Circular","ডিম্বাকার":"Oval",
+"৫ কোনা":"5-sided","৬ কোনা":"6-sided","৭ কোনা":"7-sided","৮ কোনা":"8-sided","৯ কোনা":"9-sided","১০ কোনা":"10-sided","কয় কোনা (নিজে বসাও)":"How many sides (enter)","কয় কোনা":"How many sides","কোনা":"sides",
+"ভূমি":"Base","বাহু ১ (থাকলে)":"Side 1 (if any)","বাহু ২ (থাকলে)":"Side 2 (if any)","বাহু ৩ (থাকলে)":"Side 3 (if any)","এক বাহুর মাপ":"Length of one side",
+"ব্যাসার্ধ (থাকলে)":"Radius (if any)","ব্যাস":"Diameter",
+"তিন বাহুর মাপ দিলে ওইটা দিয়েই হিসাব হবে; না দিলে ভূমি × উচ্চতা ÷ ২।":"If you give three sides, they are used; otherwise base × height ÷ 2.",
+"সব বাহু সমান ধরে হিসাব হবে — এক বাহুর মাপ দিলেই ক্ষেত্রফল অটো।":"All sides are taken as equal — enter one side and the area is automatic.",
+"ব্যাসার্ধ দিলে ওইটা দিয়েই হিসাব হবে; না দিলে ব্যাস থেকে অটো।":"If you give the radius, it is used; otherwise it is automatic from the diameter.",
+"মাপ দিলেই অটো বসবে — সরাসরি স্কয়ার ফুট, শতাংশ বা কাঠা লিখলেও বাকিগুলো অটো বদলে যাবে":"It fills automatically — type square feet, decimal or katha directly and the rest update automatically",
+"তলার সংখ্যা":"Number of floors","প্রতি তলা (অটো, বদলানো যাবে)":"Per floor (auto, editable)","প্রতি তলা":"Per floor","মোট ফ্লোর":"Total floor area",
+"জমির কত % জুড়ে বাড়ি":"House coverage % of land","বাড়ি কিরকম বানাবে? (মান)":"House quality","বাড়ির মান":"House quality",
+"সাধারণ মানের":"Standard quality","মিডিয়াম মানের":"Medium quality","ভালো মানের":"Good quality",
+"ছাড় বাদ দিয়ে জমির":"After setback,","% ধরে অটো বসেছে। মোট ফ্লোর:":"% of the land is used automatically. Total floor area:",
+"জমি":"Land","ফাউন্ডেশন (২০%)":"Foundation (20%)","কাঠামো (৪৫%)":"Structure (45%)","ফিনিশিং (৩৫%)":"Finishing (35%)",
+"যোগ করা সব হিসাব":"All added estimates","এখনো কোনো হিসাব যোগ হয়নি।":"No estimate added yet.",
+"যেকোনো মডিউলে হিসাব করে “হিসাবে যোগ করো” চাপ দাও।":"Calculate in any module and tap “Add to estimates”.",
+"মুছে ফেলো":"Delete","সব মিলিয়ে মোট":"Grand total","সব হিসাব মুছে ফেলো":"Delete all estimates","সব হিসাব মুছে গেছে":"All estimates deleted",
+"হিসাবের সারাংশ":"Estimate summary","রিপোর্ট বানাতে আগে হিসাব যোগ করো।":"Add an estimate first to make a report.",
+"এস্টিমেট রিপোর্ট":"Estimate report","রিপোর্ট কপি করো":"Copy report","রিপোর্ট কপি হয়েছে":"Report copied","প্রিন্ট / PDF":"Print / PDF",
+"এটা আনুমানিক হিসাব — rate এলাকার বাজারদর অনুযায়ী বদলে নিতে হবে।":"This is an approximate estimate — adjust rates to your local market prices.",
+"অ্যাপ সম্পর্কে":"About the app","থিম":"Theme","সবুজ":"Green","নীল":"Blue","কালো":"Black","আকাশী":"Sky","সাদা":"White","ভার্সন":"Version",
+"যোগ করা হিসাব":"Added estimates","শুধু মাপ দিলেই হিসাব বের হয়।":"Just enter measurements to get the estimate.",
+"rate সরকারি PWD Schedule of Rates 2026 অনুযায়ী, এলাকা অনুযায়ী কম-বেশি হতে পারে; যেখানে যাচাই হয়নি সেখানে আনুমানিক। নিজের এলাকার rate edit করে বসাতে পারো, না বসালে সরকারিটাই থাকবে। এই হিসাব দিয়ে কাঠামোর নকশা (structural design) হয় না।":"Rates follow the government PWD Schedule of Rates 2026 and may vary by area; approximate where not verified. Edit rates for your area, otherwise the government rate stays. This estimate is not a structural design.",
+"শেয়ার করো":"Share","বন্ধুদের কাছে অ্যাপটা পাঠাও":"Send the app to your friends",
+"শেয়ার লেখা কপি হয়েছে — পেস্ট করে পাঠাও":"Share text copied — paste and send","কপি করা যায়নি":"Could not copy","APK ডাউনলোড:":"APK download:",
+"সমস্যা হলে লিখুন":"Write if you have a problem","নাম (ঐচ্ছিক)":"Name (optional)","ইমেইল (ঐচ্ছিক)":"Email (optional)","নাম":"Name","ইমেইল":"Email",
+"মেসেজ":"Message","কি সমস্যা লিখো":"Write your problem","পাঠাও":"Send","আবার লোড করো":"Reload",
+"এখনো কোনো মেসেজ নাই। সমস্যা লিখে পাঠাও।":"No messages yet. Write your problem and send it.","মেসেজ লোড হইতেছে…":"Loading messages…",
+"সাপোর্ট":"Support","তুমি":"You","আগে মেসেজ লিখো":"Write a message first","মেসেজ পাঠানো হয়েছে":"Message sent",
+"নোটিশ":"Notice","নোটিশ বন্ধ করো":"Dismiss notice","নতুন আপডেট এসেছে":"New update available","এখনকার ভার্সন":"Current version","আপডেট করো":"Update","আপডেট পরে":"Update later",
+"অ্যাডমিন লগইন":"Admin login","শুধু অ্যাডমিন অ্যাকাউন্ট":"Admin account only","পাসওয়ার্ড":"Password","লগইন":"Login",
+"ইন্টারনেট লাগবে। পাসওয়ার্ড অ্যাপে সেভ হয় না।":"Internet is required. The password is not saved in the app.",
+"ইমেইল আর পাসওয়ার্ড দাও।":"Enter email and password.","অ্যাডমিন লগইন হয়েছে":"Admin logged in","লগইন হয়নি":"Login failed",
+"এই অ্যাকাউন্টের ইমেইল Firebase-এ verified না, তাই অ্যাডমিন প্যানেল খুলবে না।":"This account's email is not verified in Firebase, so the admin panel will not open.",
+"ইন্টারনেট নাই — ইন্টারনেট চালু করে আবার চেষ্টা করো।":"No internet — turn on the internet and try again.",
+"লগইন হয়নি — পাসওয়ার্ড ঠিক আছে কিনা দেখো।":"Login failed — check the password.",
+"অ্যাডমিন প্যানেল":"Admin panel","সাইট এস্টিমেটর কন্ট্রোল":"Site Estimator control","অ্যাডমিন":"Admin","আগে লগইন করো।":"Log in first.",
+"পরিসংখ্যান":"Statistics","সাপোর্ট থ্রেড":"Support threads","সাপোর্ট মেসেজ":"Support messages","আজ সক্রিয় থ্রেড":"Active threads today",
+"এই অ্যাপে আলাদা user login নাই, তাই সাইট এস্টিমেটরের registered user list নাই। উপরের registered সংখ্যা একই Firebase project-এর (মেস ম্যানেজারসহ)।":"This app has no separate user login, so there is no Site Estimator registered user list. The registered count above is from the same Firebase project (including Mess Manager).",
+"নোটিশ পাঠাও":"Send notice","নোটিশ লেখা":"Notice text","সবার হোমে দেখাবে":"Will show on everyone's home","নোটিশ সেভ করো":"Save notice","নোটিশ সরাও":"Remove notice",
+"নোটিশ সেভ হয়েছে":"Notice saved","নোটিশ সরানো হয়েছে":"Notice removed",
+"আপডেট পাঠাও":"Send update","নতুন ভার্সন":"New version","যেমন":"e.g.","আপডেট সেভ করো":"Save update","আপডেট সরাও":"Remove update",
+"আপডেট সেভ হয়েছে":"Update saved","আপডেট সরানো হয়েছে":"Update removed","ভার্সন ঠিক করে লিখো, যেমন 1.1":"Enter the version correctly, e.g. 1.1",
+"এখনো সাপোর্ট মেসেজ আসে নাই।":"No support messages yet.","অতিথি":"Guest","টা মেসেজ":"messages","উত্তর লিখো":"Write a reply","উত্তর":"Reply","উত্তর পাঠাও":"Send reply",
+"আগে উত্তর লিখো":"Write a reply first","উত্তর পাঠানো হয়েছে":"Reply sent","ইউজার":"User","ব্যবহারকারী":"User",
+"Registered user দেখা যাচ্ছে না।":"Registered users are not visible.","লোড হইতেছে…":"Loading…",
+"এটা একই Firebase project-এর registered user list (মেস ম্যানেজারসহ)। সাপোর্টে যোগাযোগ করা সাইট এস্টিমেটর user উপরের inbox-এ দেখা যাবে।":"This is the registered user list of the same Firebase project (including Mess Manager). Site Estimator users who contacted support appear in the inbox above.",
+"অ্যাডমিন ইমেইল বদলাও":"Change admin email","এখনকার অ্যাডমিন:":"Current admin:","নতুন অ্যাডমিন ইমেইল":"New admin email","নতুন ইমেইল":"New email",
+"বদলালে পরের বার ওই নতুন ইমেইল দিয়েই অ্যাডমিন লগইন হবে। নতুন ইমেইলের Firebase অ্যাকাউন্ট থাকতে হবে আর ইমেইল verified থাকতে হবে; পাসওয়ার্ড হবে ওই অ্যাকাউন্টেরটাই।":"After changing, admin login will use the new email. The new email must have a Firebase account with a verified email; the password is that account's password.",
+"নতুন ইমেইল সেভ করো":"Save new email","ঠিক ইমেইল লিখো":"Enter a correct email","অ্যাডমিন ইমেইল বদলেছে":"Admin email changed","লগআউট":"Logout",
+"সার্ভারের অনুমতি পাওয়া যায়নি (Firestore rules-এ এই অ্যাপের path-এর অনুমতি লাগতে পারে)।":"Server permission was not granted (Firestore rules may need permission for this app's path).",
+"সার্ভারে তথ্য পাওয়া যায়নি।":"Data was not found on the server.","লোড হয়নি — ইন্টারনেট চালু করে আবার চেষ্টা করো।":"Loading failed — turn on the internet and try again.",
+"সাজেশন":"Suggestions","ক্যালকুলেটর":"Calculator","বন্ধ":"Close","বসাও":"Apply",
+"পরিমাণ = দৈর্ঘ্য × প্রস্থ × গভীরতা":"Quantity = length × width × depth","খরচ = পরিমাণ × প্রতি ঘনফুট rate":"Cost = quantity × rate per cft",
+"মোট ফুট = গভীরতা × পাইলের সংখ্যা":"Total feet = depth × number of piles","খরচ = মোট ফুট × প্রতি ফুট rate":"Cost = total feet × rate per foot",
+"আয়তন = দৈর্ঘ্য × প্রস্থ × উচ্চতা × সংখ্যা":"Volume = length × width × height × count",
+"শুকনো আয়তন = ভেজা আয়তন × ১.৫৪":"Dry volume = wet volume × 1.54","সিমেন্ট ব্যাগ = শুকনো আয়তন × সিমেন্টের ভাগ ÷ ১.২৫":"Cement bags = dry volume × cement share ÷ 1.25",
+"ক্ষেত্রফল = দৈর্ঘ্য × উচ্চতা − দরজা-জানালা":"Area = length × height − doors/windows",
+"ইট = ক্ষেত্রফল ×":"Bricks = area ×","(প্রতি বর্গফুটে) + ৫% বাড়তি":"(per sq ft) + 5% extra",
+"ক্ষেত্রফল = দৈর্ঘ্য × উচ্চতা × পাশ":"Area = length × height × sides","মসলা ১:৪ — শুকনো আয়তন = ভেজা × ১.৩৩":"Mortar 1:4 — dry volume = wet × 1.33",
+"খরচ = ক্ষেত্রফল × প্রতি বর্গফুট rate":"Cost = area × rate per sq ft",
+"ক্ষেত্রফল = দৈর্ঘ্য × প্রস্থ":"Area = length × width","টাইলস = ক্ষেত্রফল × ১.১০ ÷ এক টাইলসের ক্ষেত্রফল":"Tiles = area × 1.10 ÷ area per tile",
+"ক্ষেত্রফল = প্রস্থ × উচ্চতা × সংখ্যা (সব ধরন যোগ)":"Area = width × height × count (all types added)",
+"কাঠ = ক্ষেত্রফল × প্রতি বর্গফুটে কাঠ":"Wood = area × wood per sq ft","খরচ = কাঠ (ঘনফুট) × প্রতি ঘনফুট কাঠের দাম":"Cost = wood (cft) × wood price per cft",
+"রং (লিটার) = ক্ষেত্রফল × কোট ÷ ১০০":"Paint (litre) = area × coats ÷ 100","(১ লিটারে ১ কোটে প্রায় ১০০ বর্গফুট)":"(1 litre covers about 100 sq ft per coat)",
+"খরচ = বাথরুম × প্রতি বাথরুমের খরচ + রান্নাঘর × প্রতি রান্নাঘরের খরচ":"Cost = bathrooms × cost per bathroom + kitchens × cost per kitchen",
+"মোট পয়েন্ট = লাইট + ফ্যান + সকেট":"Total points = light + fan + socket","খরচ = মোট পয়েন্ট × প্রতি পয়েন্টের খরচ":"Cost = total points × cost per point",
+"লাইট":"Light","ফ্যান":"Fan","সকেট":"Socket",
+"ওজন (কেজি) = ডায়া² ÷ ১৬২ × দৈর্ঘ্য (মিটার)":"Weight (kg) = dia² ÷ 162 × length (meter)","খরচ = ওজন × প্রতি কেজির দাম":"Cost = weight × price per kg","ওজন":"Weight",
+"জমি (স্কয়ার ফুট) = দৈর্ঘ্য × প্রস্থ":"Land (square feet) = length × width","শতাংশ = স্কয়ার ফুট ÷ ৪৩৫.৬":"Decimal = square feet ÷ 435.6","কাঠা = স্কয়ার ফুট ÷ ৭২০":"Katha = square feet ÷ 720",
+"প্রতি তলা = জমি ×":"Per floor = land ×","% (ছাড় বাদে)":"% (after setback)","মোট খরচ = প্রতি তলা × তলা × প্রতি স্কয়ার ফুট rate":"Total cost = per floor × floors × rate per square foot"
+};
+var TR_KEYS=Object.keys(TR).sort(function(a,b){return b.length-a.length});
+function trText(t){if(LANG!=="en"||!t)return t;var out=String(t);
+ for(var i=0;i<TR_KEYS.length;i++){var k=TR_KEYS[i];if(out.indexOf(k)>=0)out=out.split(k).join(TR[k])}
+ out=out.replace(/[০-৯]/g,function(d){return "০১২৩৪৫৬৭৮৯".indexOf(d)});
+ return out}
+function trRev(t){if(LANG!=="en"||!t)return t;var out=String(t).trim();
+ for(var i=0;i<TR_KEYS.length;i++){if(out.toLowerCase()===TR[TR_KEYS[i]].toLowerCase())return TR_KEYS[i]}
+ return t}
+var applyingLang=false;
+function applyLang(){if(LANG!=="en"||applyingLang)return;applyingLang=true;
+ try{
+  document.title="Site Estimator — Building Cost and Land Calculation";
+  var walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,null,false),nodes=[],n;
+  while(n=walker.nextNode())nodes.push(n);
+  nodes.forEach(function(node){var el=node.parentElement;
+   if(!el||el.closest("[data-notr]")||el.tagName==="SCRIPT"||el.tagName==="STYLE")return;
+   var v=trText(node.nodeValue);if(v!==node.nodeValue)node.nodeValue=v});
+  document.querySelectorAll("input,textarea").forEach(function(el){
+   if(el.closest("[data-notr]"))return;
+   if(el.placeholder)el.placeholder=trText(el.placeholder);
+   if(el.classList&&el.closest(".csel")&&el.type==="text"){var v=trText(el.value);if(v!==el.value)el.value=v}});
+  document.querySelectorAll("[aria-label]").forEach(function(el){
+   if(el.closest("[data-notr]"))return;el.setAttribute("aria-label",trText(el.getAttribute("aria-label")))});
+ }catch(e){}
+ applyingLang=false}
+var langObs=null;
+function watchLang(){if(langObs||!window.MutationObserver)return;
+ langObs=new MutationObserver(function(){if(LANG==="en"&&!applyingLang)applyLang()});
+ langObs.observe(document.body,{childList:true,subtree:true,characterData:true})}
+
+applyTheme();document.documentElement.lang=LANG;render();watchLang();applyLang();loadRemoteConfig();
 </script>
 </body>
 </html>
