@@ -496,7 +496,9 @@ function render(){
  var app=document.getElementById("app");
  if(view==="home"){
   header("সাইট এস্টিমেটর","মাপ দিলেই হিসাব বের হবে","🏗️",false);
-  app.innerHTML=homeBanners()+'<div class="card"><div class="frow">'+zoneHtml()+'</div></div><h2>সব মডিউল</h2><div class="grid" id="grid"></div>'
+  app.innerHTML=homeBanners()+'<div class="card"><div class="frow">'+zoneHtml()+'</div></div>'
+   +'<button class="btn" onclick="shareApp()">📤 অ্যাপ শেয়ার করো</button>'
+   +'<h2>সব মডিউল</h2><div class="grid" id="grid"></div>'
    +'';
   renderGrid();return;
  }
@@ -576,6 +578,16 @@ function render(){
   +'<div class="warn">rate সরকারি PWD Schedule of Rates 2022 (2nd Revised) অনুযায়ী, এলাকা অনুযায়ী কম-বেশি হতে পারে; যেখানে যাচাই হয়নি সেখানে আনুমানিক। নিজের এলাকার rate edit করে বসাতে পারো, না বসালে সরকারিটাই থাকবে। এই হিসাব দিয়ে কাঠামোর নকশা (structural design) হয় না।</div>'
   +'<button class="btn" onclick="go(\'support\')">Support</button>'
   +'<button class="btn ghost small" onclick="clearSaved()">সব হিসাব মুছে ফেলো</button></div>';
+}
+var SHARE_TEXT="সাইট এস্টিমেটর অ্যাপটা ব্যবহার করে দেখো: https://tinyurl.com/siteestimator-emon\nAPK ডাউনলোড: https://github.com/emonelan706-code/site-estimator/releases/download/v1.0/site-estimator.apk";
+function shareApp(){
+ try{if(window.AndroidBridge&&AndroidBridge.shareText){AndroidBridge.shareText(SHARE_TEXT);return}}catch(e){}
+ if(navigator.share){navigator.share({title:"সাইট এস্টিমেটর",text:SHARE_TEXT}).catch(function(){});return}
+ function done(){toast("শেয়ার লেখা কপি হয়েছে — পেস্ট করে পাঠাও ✅")}
+ if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(SHARE_TEXT).then(done,function(){fallback()})}
+ else fallback();
+ function fallback(){var ta=document.createElement("textarea");ta.value=SHARE_TEXT;document.body.appendChild(ta);
+  ta.select();try{document.execCommand("copy");done()}catch(e){toast("কপি করা যায়নি")}ta.remove()}
 }
 function copyReport(){
  var tot=saved.reduce(function(s,x){return s+x.cost},0);
