@@ -2,7 +2,7 @@
 <html lang="bn">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>সাইট এস্টিমেটর — বাড়ি নির্মাণ খরচ ও জমির হিসাব</title>
 <meta name="description" content="সাইট এস্টিমেটর দিয়ে সহজে বাড়ি নির্মাণ খরচ, জমির হিসাব, শতাংশ কাঠা, RCC হিসাব, ইটের হিসাব, প্লাস্টার, টাইলস, রডের হিসাব করুন। মাপ দিলেই হিসাব বের হবে, সূত্র ভেতরে অটো বসানো।">
 <meta name="keywords" content="সাইট এস্টিমেটর, বাড়ি নির্মাণ খরচ, জমির হিসাব, শতাংশ কাঠা, কাঠা হিসাব, শতাংশ হিসাব, RCC হিসাব, ইটের হিসাব, প্লাস্টার হিসাব, টাইলস হিসাব, রডের হিসাব, মাটি কাটার হিসাব, পাইলিং হিসাব, নির্মাণ খরচ, বাড়ি বানানোর খরচ, site estimator, building cost calculator, construction estimate, land measurement, brick calculation, rebar calculation, civil estimate, estimate calculator">
@@ -20,56 +20,71 @@
 <link rel="manifest" href="manifest.webmanifest">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+html,body{width:100%;max-width:100%;overflow-x:hidden;overflow-x:clip}
+img,svg,input,select,button,textarea{max-width:100%}
 :root{--teal:#074f47;--teal2:#0a6b5e;--green:#0a7a45;--bg:#e8eff2;--ink:#12303c;--mut:#5c7180;--card:#fff;--soft:#dff2e6;--line:#cfdde3}
-body{margin:0;font-family:"Noto Sans Bengali","Hind Siliguri",system-ui,sans-serif;background:var(--bg);color:var(--ink);padding-bottom:86px}
-header{background:linear-gradient(160deg,#063f39,#0a6b5e);color:#fff;padding:22px 18px 20px;border-radius:0 0 22px 22px}
-.hrow{display:flex;gap:14px;align-items:center}
+body{position:relative;margin:0;font-family:"Noto Sans Bengali","Hind Siliguri",system-ui,sans-serif;background:var(--bg);color:var(--ink);padding-bottom:86px}
+header{width:100%;max-width:100%;background:linear-gradient(160deg,#063f39,#0a6b5e);color:#fff;padding:22px 18px 20px;border-radius:0 0 22px 22px}
+.hrow{display:flex;gap:14px;align-items:center;min-width:0}
+.hrow>*{min-width:0}
 .logo{width:58px;height:58px;background:#fff;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:32px;flex:none}
-h1{margin:0;font-size:27px;line-height:1.15}
-.sub{opacity:.88;margin-top:3px;font-size:15px}
-.search{margin-top:16px;background:#fff;border-radius:999px;display:flex;align-items:center;padding:0 16px;gap:8px}
-.search input{border:0;outline:0;flex:1;padding:14px 0;font:inherit;font-size:16px;background:transparent;color:var(--ink)}
-main{max-width:640px;margin:0 auto;padding:18px 14px}
+h1{margin:0;font-size:27px;line-height:1.15;overflow-wrap:anywhere}
+.sub{opacity:.88;margin-top:3px;font-size:15px;overflow-wrap:anywhere}
+.search{width:100%;max-width:100%;margin-top:16px;background:#fff;border-radius:999px;display:flex;align-items:center;padding:0 16px;gap:8px}
+.search input{border:0;outline:0;flex:1;min-width:0;width:100%;padding:14px 0;font:inherit;font-size:16px;background:transparent;color:var(--ink)}
+main{width:100%;max-width:min(640px,100%);margin:0 auto;padding:18px 14px}
 h2{font-size:21px;margin:4px 2px 14px}
-.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
-.mod{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px 6px 14px;text-align:center;cursor:pointer;font:inherit;color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.mod{min-width:0;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px 6px 14px;text-align:center;cursor:pointer;font:inherit;color:var(--ink)}
 .mod:active{transform:scale(.98)}
 .mod .ic{width:56px;height:56px;margin:0 auto 10px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:28px}
-.mod .nm{font-weight:700;font-size:15.5px;line-height:1.3}
-.card{background:var(--card);border-radius:20px;padding:18px;margin-bottom:14px;box-shadow:0 1px 4px rgba(10,40,50,.06)}
+.mod .nm{font-weight:700;font-size:15.5px;line-height:1.3;overflow-wrap:anywhere}
+.card{width:100%;max-width:100%;min-width:0;background:var(--card);border-radius:20px;padding:18px;margin-bottom:14px;box-shadow:0 1px 4px rgba(10,40,50,.06)}
 .card h3{margin:0 0 14px;font-size:19px}
-.frow{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.frow.one{grid-template-columns:1fr}
+.frow{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.frow.one{grid-template-columns:minmax(0,1fr)}
 label{font-size:14.5px;color:var(--mut);display:block;margin-bottom:6px}
-.inp{display:flex;align-items:center;background:#f2f7f8;border:1.5px solid var(--line);border-radius:12px;padding:0 12px}
-.inp input,.inp select{border:0;outline:0;background:transparent;flex:1;min-width:0;padding:13px 0;font:inherit;font-size:18px;font-weight:700;color:var(--ink)}
+.inp{width:100%;max-width:100%;min-width:0;display:flex;align-items:center;background:#f2f7f8;border:1.5px solid var(--line);border-radius:12px;padding:0 12px}
+.inp input,.inp select{border:0;outline:0;background:transparent;flex:1;min-width:0;width:100%;padding:13px 0;font:inherit;font-size:18px;font-weight:700;color:var(--ink)}
 .inp span{color:var(--mut);font-size:14px;flex:none}
-.field{margin-bottom:12px}
-.auto3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-.auto3 .box,.autobox{background:var(--soft);border-radius:14px;padding:14px 4px;text-align:center}
-.auto3 .v{font-size:21px;font-weight:800;color:var(--green)}
+.field{min-width:0;margin-bottom:12px}
+.auto3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.auto3 .box,.autobox{min-width:0;background:var(--soft);border-radius:14px;padding:14px 4px;text-align:center}
+.auto3 .v{font-size:21px;font-weight:800;color:var(--green);overflow-wrap:anywhere}
 .auto3 .u{color:var(--green);font-size:14px;font-weight:600}
-.note{color:var(--mut);font-size:14.5px;margin-top:10px;line-height:1.5}
+.note{overflow-wrap:anywhere;color:var(--mut);font-size:14.5px;margin-top:10px;line-height:1.5}
 .btn{display:block;width:100%;border:0;border-radius:14px;background:var(--green);color:#fff;font:inherit;font-size:18px;font-weight:800;padding:16px;cursor:pointer;margin-top:6px}
 .btn.ghost{background:#fff;color:var(--teal);border:1.5px solid var(--teal2)}
 .btn.small{padding:12px;font-size:16px}
 .back{background:#fff;color:var(--teal);border:0;border-radius:999px;font:inherit;font-weight:700;padding:8px 16px;cursor:pointer;margin-top:14px}
-.total{font-size:31px;font-weight:900;color:var(--green);line-height:1.2;word-break:break-word}
-.rline{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px dashed var(--line);font-size:16px}
+.total{font-size:31px;font-weight:900;color:var(--green);line-height:1.2;overflow-wrap:anywhere}
+.rline{display:flex;justify-content:space-between;gap:12px;min-width:0;padding:9px 0;border-bottom:1px dashed var(--line);font-size:16px}
 .rline:last-child{border-bottom:0}
-.rline b{text-align:right}
-.formula{background:#f2f7f8;border-radius:12px;padding:12px 14px;margin-top:12px;font-size:14px;color:var(--mut);line-height:1.7}
+.rline>span{flex:0 1 auto;max-width:46%;min-width:0;overflow-wrap:break-word}
+.rline b{flex:1 1 auto;min-width:0;overflow-wrap:anywhere;text-align:right}
+.formula{overflow-wrap:anywhere;background:#f2f7f8;border-radius:12px;padding:12px 14px;margin-top:12px;font-size:14px;color:var(--mut);line-height:1.7}
 .formula b{color:var(--teal)}
-.warn{font-size:13.5px;color:#9a6a00;background:#fff7e0;border-radius:10px;padding:10px 12px;margin-top:12px;line-height:1.6}
-nav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);padding:8px 6px calc(8px + env(safe-area-inset-bottom));z-index:5}
-nav button{border:0;background:transparent;font:inherit;color:var(--mut);font-size:14.5px;font-weight:600;padding:7px 0;border-radius:14px;cursor:pointer}
+.warn{overflow-wrap:anywhere;font-size:13.5px;color:#9a6a00;background:#fff7e0;border-radius:10px;padding:10px 12px;margin-top:12px;line-height:1.6}
+nav{position:fixed;left:0;right:0;bottom:0;width:100%;max-width:100%;background:#fff;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:8px 6px calc(8px + env(safe-area-inset-bottom));z-index:5}
+nav button{min-width:0;overflow-wrap:anywhere;border:0;background:transparent;font:inherit;color:var(--mut);font-size:14.5px;font-weight:600;padding:7px 0;border-radius:14px;cursor:pointer}
 nav button .ni{display:block;font-size:22px;line-height:1.2}
 nav button.on{background:var(--soft);color:var(--teal);font-weight:800}
 .empty{text-align:center;color:var(--mut);padding:34px 10px;line-height:1.7}
 .del{border:0;background:#fdecec;color:#c62828;border-radius:10px;font:inherit;font-weight:700;padding:6px 12px;cursor:pointer}
 .toast{position:fixed;left:50%;bottom:104px;transform:translateX(-50%);background:#12303c;color:#fff;padding:11px 20px;border-radius:999px;font-size:15px;opacity:0;pointer-events:none;transition:opacity .25s;z-index:9;max-width:90vw;text-align:center}
 .toast.show{opacity:1}
-@media(max-width:380px){.grid{grid-template-columns:repeat(2,1fr)}h1{font-size:24px}}
+.banner{display:flex;gap:11px;align-items:flex-start;background:linear-gradient(135deg,#0a7a45,#056b3c);color:#fff;border-radius:18px;padding:14px;margin-bottom:14px;box-shadow:0 8px 20px rgba(5,107,60,.22)}
+.banner.update{background:linear-gradient(135deg,#0b5fa5,#074f47)}
+.banner .mid{flex:1;min-width:0;overflow-wrap:anywhere}.banner b{display:block}.banner p{margin:2px 0 0;line-height:1.5;white-space:pre-wrap}
+.banner .x{flex:none;width:30px;height:30px;border:2px solid #fff;border-radius:50%;background:transparent;color:#fff;font:inherit;font-weight:800;cursor:pointer}
+.banner a{display:inline-block;margin-top:9px;background:#fff;color:var(--teal);font-weight:800;text-decoration:none;border-radius:999px;padding:8px 14px}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.stat{background:var(--soft);border-radius:14px;padding:13px;text-align:center;min-width:0}.stat b{display:block;font-size:24px;color:var(--green);overflow-wrap:anywhere}.stat span{font-size:13.5px;color:var(--mut)}
+textarea.inp2{width:100%;max-width:100%;border:1.5px solid var(--line);border-radius:12px;background:#f2f7f8;padding:12px;font:inherit;font-size:16px;resize:vertical;min-height:76px}
+.chatlist{display:flex;flex-direction:column;gap:9px;margin-bottom:12px}.msg{max-width:86%;padding:10px 13px;border-radius:16px;line-height:1.5;overflow-wrap:anywhere;white-space:pre-wrap}.msg.user{align-self:flex-end;background:var(--green);color:#fff}.msg.support{align-self:flex-start;background:#eef4f5}.msg small{display:block;opacity:.75;font-size:12px;margin-top:4px}
+.thread{width:100%;text-align:left;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:9px;font:inherit;color:var(--ink);cursor:pointer}.thread b,.thread small{display:block;overflow-wrap:anywhere}.thread small{color:var(--mut);margin-top:3px;line-height:1.45}
+.err{background:#fdecec;color:#9b1c1c;border-radius:12px;padding:11px 13px;line-height:1.55;margin-bottom:12px;overflow-wrap:anywhere}
+@media(max-width:380px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}h1{font-size:24px}main{padding:14px 10px}.card{padding:14px}.auto3{gap:6px}.auto3 .v{font-size:18px}.total{font-size:27px}.rline{font-size:15px}}
 @media print{nav,.btn,.back,.search{display:none}body{padding:0;background:#fff}}
 </style>
 </head>
@@ -206,10 +221,10 @@ function header(title,sub,icon,back){
 function nav(){
  var items=[["home","🏠","হোম"],["hisab","🧮","হিসাব"],["report","📄","রিপোর্ট"],["settings","⚙️","সেটিং"]];
  document.getElementById("nav").innerHTML=items.map(function(i){
-  var on=(view===i[0]||(view==="module"&&i[0]==="home"))?" on":"";
+  var on=(view===i[0]||(view==="module"&&i[0]==="home")||(["support","admin","adminLogin"].indexOf(view)>=0&&i[0]==="settings"))?" on":"";
   return '<button class="'+on.trim()+'" onclick="go(\''+i[0]+'\')"><span class="ni">'+i[1]+'</span>'+i[2]+'</button>'}).join("");
 }
-function go(v){if(["home","hisab","report","settings"].indexOf(v)<0)v="home";view=v;current=null;render();window.scrollTo(0,0)}
+function go(v){if(["home","hisab","report","settings","support","admin","adminLogin"].indexOf(v)<0)v="home";view=v;current=null;render();window.scrollTo(0,0)}
 function openMod(id){if(!BYID[id]){go("home");return}view="module";current=id;render();window.scrollTo(0,0)}
 
 function renderGrid(){
@@ -275,8 +290,8 @@ function render(){
  var app=document.getElementById("app");
  if(view==="home"){
   header("সাইট এস্টিমেটর","মাপ দিলেই হিসাব বের হবে","🏗️",false);
-  app.innerHTML='<h2>সব মডিউল</h2><div class="grid" id="grid"></div>'
-   +'<div class="warn" style="margin-top:16px">সব হিসাব আনুমানিক। সূত্র অ্যাপের ভেতরে অটো বসানো — শুধু মাপ দাও। rate নিজের এলাকার বাজারদর অনুযায়ী বদলে নাও।</div>';
+  app.innerHTML=homeBanners()+'<h2>সব মডিউল</h2><div class="grid" id="grid"></div>'
+   +'';
   renderGrid();return;
  }
  if(view==="module"){
@@ -310,7 +325,9 @@ function render(){
     +(x.lines||[]).map(function(l){return '<div class="rline"><span>'+esc(l[0])+'</span><b>'+esc(l[1])+'</b></div>'}).join("")
     +'<div style="margin-top:10px;text-align:right"><button class="del" onclick="delSaved('+i+')">মুছে ফেলো</button></div></div>'}).join("")
    +'<div class="card"><h3>সব মিলিয়ে মোট</h3><div class="total">'+taka(tot)+'</div><div class="note">'+words(tot)+'</div>'
-   +'<button class="btn ghost small" onclick="clearSaved()">সব হিসাব মুছে ফেলো</button></div>';
+   +'<button class="btn" onclick="go(\'support\')">Support</button>'
+  +'<button class="btn ghost" onclick="go(adminToken()?\'admin\':\'adminLogin\')">অ্যাডমিন</button>'
+  +'<button class="btn ghost small" onclick="clearSaved()">সব হিসাব মুছে ফেলো</button></div>';
   return;
  }
  if(view==="report"){
@@ -325,6 +342,10 @@ function render(){
    +'<button class="btn ghost" onclick="window.print()">প্রিন্ট / PDF</button></div>';
   return;
  }
+
+ if(view==="support"){header("Support","সমস্যা হলে লিখুন","💬",true);app.innerHTML=supportHtml();loadSupport();return}
+ if(view==="adminLogin"){header("অ্যাডমিন লগইন","শুধু অ্যাডমিন অ্যাকাউন্ট","🔐",true);app.innerHTML=adminLoginHtml();return}
+ if(view==="admin"){header("অ্যাডমিন প্যানেল","সাইট এস্টিমেটর কন্ট্রোল","🛠️",true);app.innerHTML=adminHtml();loadAdmin();return}
  /* settings */
  header("সেটিং","অ্যাপ সম্পর্কে","⚙️",true);
  app.innerHTML='<div class="card"><h3>সাইট এস্টিমেটর</h3>'
@@ -332,6 +353,8 @@ function render(){
   +'<div class="rline"><span>যোগ করা হিসাব</span><b>'+fmt(saved.length)+' টা</b></div>'
   +'<div class="note">সব মডিউলে সূত্র ভেতরে অটো বসানো — শুধু মাপ দিলেই হিসাব বের হয়, আর প্রতিটা ফলাফলের নিচে সূত্র দেখানো হয়।</div>'
   +'<div class="warn">সব rate আনুমানিক, সরকারি (PWD/LGED) rate নয়। কাজ শুরুর আগে নিজের এলাকার বাজারদর যাচাই করে rate বদলে নাও। এই হিসাব দিয়ে কাঠামোর নকশা (structural design) হয় না।</div>'
+  +'<button class="btn" onclick="go(\'support\')">Support</button>'
+  +'<button class="btn ghost" onclick="go(adminToken()?\'admin\':\'adminLogin\')">অ্যাডমিন</button>'
   +'<button class="btn ghost small" onclick="clearSaved()">সব হিসাব মুছে ফেলো</button></div>';
 }
 function copyReport(){
@@ -344,7 +367,161 @@ function copyReport(){
  function fallback(){var ta=document.createElement("textarea");ta.value=txt;document.body.appendChild(ta);
   ta.select();try{document.execCommand("copy");done()}catch(e){toast("কপি করা যায়নি")}ta.remove()}
 }
-render();
+/* ---------- অ্যাডমিন / নোটিশ / আপডেট / সাপোর্ট ----------
+   মেস ম্যানেজারের একই Firebase project ও একই অ্যাডমিন অ্যাকাউন্ট।
+   এই অ্যাপের config আলাদা doc-এ (appConfig/site-estimator), তাই
+   মেস ম্যানেজারের নোটিশ/আপডেটের সঙ্গে গুলাবে না। Support একই
+   supportThreads-এ app="site-estimator" ট্যাগসহ যায়। হিসাব অফলাইনে
+   চলবে; অ্যাডমিন/সাপোর্ট/নোটিশের জন্য ইন্টারনেট লাগবে। */
+var ADMIN_EMAIL="emonelan32@gmail.com";
+var FIREBASE_CONFIG={"apiKey": "AIzaSyButhHXQrByomq4GaU9DfFCodiDmVOYjdM", "authDomain": "mess-manager-a6974.firebaseapp.com", "projectId": "mess-manager-a6974", "storageBucket": "mess-manager-a6974.firebasestorage.app", "messagingSenderId": "165719444336", "appId": "1:165719444336:web:af7161136b874f485c9db5"};
+var CONFIG_DOC="appConfig/site-estimator";
+var DEFAULT_UPDATE_URL="https://github.com/emonelan706-code/site-estimator/releases/download/v1.0/site-estimator.apk";
+var remoteConfig={noticeText:"",noticeAt:0,updateVersion:"",updateUrl:"",updateAt:0};
+try{var rc=JSON.parse(localStorage.getItem("site-estimator-remote-config")||"null");if(rc)remoteConfig=rc}catch(e){}
+var supportMsgs=[],supportError="",supportLoaded=false;
+var adminData={users:null,usersError:"",threads:[],supportError:"",loaded:false};
+var adminOpenThread="";
+function fsUrl(path){return "https://firestore.googleapis.com/v1/projects/"+FIREBASE_CONFIG.projectId+"/databases/(default)/documents/"+path}
+function adminToken(){try{var t=JSON.parse(sessionStorage.getItem("site-estimator-admin")||"null");if(t&&t.token&&t.exp>Date.now())return t.token}catch(e){}return ""}
+function fsVal(v){if(!v)return null;if("stringValue"in v)return v.stringValue;if("integerValue"in v)return +v.integerValue;if("doubleValue"in v)return +v.doubleValue;if("booleanValue"in v)return v.booleanValue;if("timestampValue"in v)return Date.parse(v.timestampValue)||0;if("mapValue"in v)return fsFields(v.mapValue.fields||{});if("arrayValue"in v)return (v.arrayValue.values||[]).map(fsVal);return null}
+function fsFields(f){var o={};Object.keys(f||{}).forEach(function(k){o[k]=fsVal(f[k])});return o}
+function fsEncode(v){if(typeof v==="string")return{stringValue:v};if(typeof v==="number")return{integerValue:String(Math.round(v))};if(v&&v.__ts)return{timestampValue:new Date(v.__ts).toISOString()};if(v&&typeof v==="object"){var f={};Object.keys(v).forEach(function(k){f[k]=fsEncode(v[k])});return{mapValue:{fields:f}}}return{nullValue:null}}
+function apiError(r,j){var e=new Error((j&&j.error&&j.error.message)||("HTTP "+r.status));e.status=r.status;e.code=(j&&j.error&&j.error.status)||"";return e}
+function fetchJson(url,opts){return fetch(url,opts).then(function(r){return r.json().catch(function(){return{}}).then(function(j){if(!r.ok)throw apiError(r,j);return j})})}
+function errText(e){if(!navigator.onLine)return "ইন্টারনেট নাই — ইন্টারনেট চালু করে আবার চেষ্টা করো।";if(e&&(e.status===403||e.code==="PERMISSION_DENIED"))return "সার্ভারের অনুমতি পাওয়া যায়নি (Firestore rules-এ এই অ্যাপের path-এর অনুমতি লাগতে পারে)।";if(e&&e.status===404)return "সার্ভারে তথ্য পাওয়া যায়নি।";return "লোড হয়নি — ইন্টারনেট চালু করে আবার চেষ্টা করো।"}
+function applyRemoteConfig(d){d=d||{};var n=d.notice||{},u=d.update||{};
+ remoteConfig={noticeText:String(n.text||d.noticeText||""),noticeAt:+n.updatedAt||+d.noticeAt||0,
+  updateVersion:String(u.version||""),updateUrl:String(u.url||""),updateAt:+u.updatedAt||0};
+ try{localStorage.setItem("site-estimator-remote-config",JSON.stringify(remoteConfig))}catch(e){}}
+function loadRemoteConfig(){var h={};var t=adminToken();if(t)h.Authorization="Bearer "+t;
+ return fetchJson(fsUrl(CONFIG_DOC),{headers:h}).then(function(doc){applyRemoteConfig(fsFields(doc.fields||{}));if(view==="home"||view==="admin")render()})
+ .catch(function(e){if(e.status===404){applyRemoteConfig({});if(view==="home")render()}})}
+function verCmp(a,b){var x=String(a).split("."),y=String(b).split(".");for(var i=0;i<Math.max(x.length,y.length);i++){var d=(+x[i]||0)-(+y[i]||0);if(d)return d}return 0}
+function homeBanners(){var h="";
+ var dismissed="";try{dismissed=localStorage.getItem("site-estimator-notice-dismissed")||""}catch(e){}
+ if(remoteConfig.noticeText&&dismissed!==String(remoteConfig.noticeAt||remoteConfig.noticeText))
+  h+='<div class="banner"><div class="mid"><b>নোটিশ</b><p>'+esc(remoteConfig.noticeText)+'</p></div><button class="x" aria-label="নোটিশ বন্ধ করো" onclick="dismissNotice()">×</button></div>';
+ var updDismissed="";try{updDismissed=localStorage.getItem("site-estimator-update-dismissed")||""}catch(e){}
+ if(remoteConfig.updateVersion&&verCmp(remoteConfig.updateVersion,APP_VERSION)>0&&updDismissed!==remoteConfig.updateVersion)
+  h+='<div class="banner update"><div class="mid"><b>নতুন আপডেট এসেছে — v'+esc(bn(remoteConfig.updateVersion))+'</b><p>এখনকার ভার্সন v'+esc(bn(APP_VERSION))+'</p><a href="'+esc(remoteConfig.updateUrl||DEFAULT_UPDATE_URL)+'" target="_blank" rel="noopener">আপডেট করো</a></div><button class="x" aria-label="আপডেট পরে" onclick="dismissUpdate()">×</button></div>';
+ return h}
+function dismissNotice(){try{localStorage.setItem("site-estimator-notice-dismissed",String(remoteConfig.noticeAt||remoteConfig.noticeText))}catch(e){}render()}
+function dismissUpdate(){try{localStorage.setItem("site-estimator-update-dismissed",remoteConfig.updateVersion)}catch(e){}render()}
+function supportThreadId(){var id="";try{id=localStorage.getItem("site-estimator-support-thread")||""}catch(e){}
+ if(!/^site-estimator-[A-Za-z0-9_-]{16,80}$/.test(id)){var b=new Uint8Array(18);if(window.crypto&&crypto.getRandomValues)crypto.getRandomValues(b);else for(var i=0;i<b.length;i++)b[i]=Math.floor(Math.random()*256);
+  id="site-estimator-t_"+Array.prototype.map.call(b,function(x){return("0"+x.toString(16)).slice(-2)}).join("");
+  try{localStorage.setItem("site-estimator-support-thread",id)}catch(e){}}return id}
+function supportHtml(){var name="",email="";try{name=localStorage.getItem("site-estimator-support-name")||"";email=localStorage.getItem("site-estimator-support-email")||""}catch(e){}
+ var msgs=supportMsgs.length?supportMsgs.map(function(m){return '<div class="msg '+(m.sender==="support"?"support":"user")+'">'+esc(m.text||"")+'<small>'+(m.sender==="support"?"সাপোর্ট":"তুমি")+(m.createdAt?" · "+esc(new Date(m.createdAt).toLocaleString("bn-BD")):"")+'</small></div>'}).join("")
+  :'<div class="empty">'+(supportLoaded?"এখনো কোনো মেসেজ নাই। সমস্যা লিখে পাঠাও।":"মেসেজ লোড হইতেছে…")+'</div>';
+ return '<div class="card"><h3>Support</h3>'+(supportError?'<div class="err">'+esc(supportError)+'</div>':"")
+  +'<div class="chatlist">'+msgs+'</div>'
+  +'<div class="frow"><div class="field"><label>নাম (ঐচ্ছিক)</label><div class="inp"><input id="supName" value="'+esc(name)+'" placeholder="নাম"></div></div>'
+  +'<div class="field"><label>ইমেইল (ঐচ্ছিক)</label><div class="inp"><input id="supEmail" type="email" value="'+esc(email)+'" placeholder="ইমেইল"></div></div></div>'
+  +'<div class="field"><label>মেসেজ</label><textarea class="inp2" id="supText" placeholder="কি সমস্যা লিখো"></textarea></div>'
+  +'<button class="btn" onclick="sendSupport()">পাঠাও</button><button class="btn ghost small" onclick="loadSupport(true)">আবার লোড করো</button></div>'}
+function loadSupport(force){if(supportLoaded&&!force)return;
+ fetchJson(fsUrl("supportThreads/"+encodeURIComponent(supportThreadId())+"/messages?pageSize=100&orderBy=createdAt"))
+ .then(function(j){supportMsgs=(j.documents||[]).map(function(d){return fsFields(d.fields||{})}).filter(function(m){return m.text});supportLoaded=true;supportError="";if(view==="support")render()})
+ .catch(function(e){supportLoaded=true;supportError=errText(e);if(view==="support")render()})}
+function sendSupport(){var text=document.getElementById("supText").value.trim();if(!text){toast("আগে মেসেজ লিখো");return}
+ var name=document.getElementById("supName").value.trim(),email=document.getElementById("supEmail").value.trim();
+ try{localStorage.setItem("site-estimator-support-name",name);localStorage.setItem("site-estimator-support-email",email)}catch(e){}
+ var body={fields:{text:fsEncode(text),sender:fsEncode("user"),app:fsEncode("site-estimator"),threadId:fsEncode(supportThreadId()),name:fsEncode(name),email:fsEncode(email),kind:fsEncode("text"),createdAt:fsEncode({__ts:Date.now()})}};
+ fetchJson(fsUrl("supportThreads/"+encodeURIComponent(supportThreadId())+"/messages"),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)})
+ .then(function(){toast("মেসেজ পাঠানো হয়েছে ✅");supportLoaded=false;loadSupport(true)})
+ .catch(function(e){supportError=errText(e);render()})}
+function adminLoginHtml(){return '<div class="card"><h3>অ্যাডমিন লগইন</h3><div class="note">অ্যাকাউন্ট: '+esc(ADMIN_EMAIL)+'</div>'
+ +'<div class="field" style="margin-top:12px"><label>পাসওয়ার্ড</label><div class="inp"><input id="admPass" type="password" autocomplete="current-password" placeholder="পাসওয়ার্ড"></div></div>'
+ +'<div id="admLoginErr"></div><button class="btn" onclick="adminLogin()">লগইন</button>'
+ +'<div class="note">ইন্টারনেট লাগবে। পাসওয়ার্ড অ্যাপে সেভ হয় না।</div></div>'}
+function adminLogin(){var pass=document.getElementById("admPass").value;var err=document.getElementById("admLoginErr");
+ if(!pass){err.innerHTML='<div class="err">পাসওয়ার্ড দাও।</div>';return}
+ var key=encodeURIComponent(FIREBASE_CONFIG.apiKey);
+ fetchJson("https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key="+key,
+  {method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email:ADMIN_EMAIL,password:pass,returnSecureToken:true})})
+ .then(function(j){return fetchJson("https://identitytoolkit.googleapis.com/v1/accounts:lookup?key="+key,
+   {method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({idToken:j.idToken})})
+   .then(function(l){var u=(l.users||[])[0]||{};if(String(u.email||"").toLowerCase()!==ADMIN_EMAIL)throw new Error("not-admin");
+    if(!u.emailVerified)throw new Error("not-verified");
+    try{sessionStorage.setItem("site-estimator-admin",JSON.stringify({token:j.idToken,exp:Date.now()+ (+j.expiresIn||3600)*1000-60000}))}catch(e){}
+    toast("অ্যাডমিন লগইন হয়েছে ✅");go("admin")})})
+ .catch(function(e){err.innerHTML='<div class="err">'+esc(e.message==="not-verified"?"এই অ্যাকাউন্টের ইমেইল Firebase-এ verified না, তাই অ্যাডমিন প্যানেল খুলবে না।":(!navigator.onLine?"ইন্টারনেট নাই — ইন্টারনেট চালু করে আবার চেষ্টা করো।":"লগইন হয়নি — পাসওয়ার্ড ঠিক আছে কিনা দেখো।"))+'</div>'})}
+function adminLogout(){try{sessionStorage.removeItem("site-estimator-admin")}catch(e){}adminData={users:null,usersError:"",threads:[],supportError:"",loaded:false};go("settings")}
+function adminHtml(){if(!adminToken())return '<div class="card"><h3>অ্যাডমিন</h3><div class="note">আগে লগইন করো।</div><button class="btn" onclick="go(\'adminLogin\')">লগইন</button></div>';
+ var threads=adminData.threads,msgCount=threads.reduce(function(a,t){return a+t.msgs.length},0);
+ var today=new Date().toDateString(),todayThreads=threads.filter(function(t){return t.msgs.some(function(m){return m.createdAt&&new Date(m.createdAt).toDateString()===today})}).length;
+ var users=adminData.users;
+ var h='<div class="card"><h3>পরিসংখ্যান</h3><div class="stats">'
+  +'<div class="stat"><b>'+fmt(threads.length)+'</b><span>সাপোর্ট থ্রেড</span></div>'
+  +'<div class="stat"><b>'+fmt(msgCount)+'</b><span>সাপোর্ট মেসেজ</span></div>'
+  +'<div class="stat"><b>'+fmt(todayThreads)+'</b><span>আজ সক্রিয় থ্রেড</span></div>'
+  +'<div class="stat"><b>'+(users?fmt(users.length):"—")+'</b><span>Registered user (একই Firebase project)</span></div></div>'
+  +(adminData.supportError?'<div class="err" style="margin-top:12px">'+esc(adminData.supportError)+'</div>':"")
+  +(adminData.usersError?'<div class="err" style="margin-top:12px">'+esc(adminData.usersError)+'</div>':"")
+  +'<div class="note">এই অ্যাপে আলাদা user login নাই, তাই সাইট এস্টিমেটরের registered user list নাই। উপরের registered সংখ্যা একই Firebase project-এর (মেস ম্যানেজারসহ)।</div>'
+  +'<button class="btn ghost small" onclick="loadAdmin(true)">আবার লোড করো</button></div>';
+ h+='<div class="card"><h3>নোটিশ পাঠাও</h3><div class="field"><label>নোটিশ লেখা</label><textarea class="inp2" id="admNotice" maxlength="300" placeholder="সবার হোমে দেখাবে">'+esc(remoteConfig.noticeText)+'</textarea></div>'
+  +'<button class="btn" onclick="saveNotice()">নোটিশ সেভ করো</button>'+(remoteConfig.noticeText?'<button class="btn ghost small" onclick="clearNotice()">নোটিশ সরাও</button>':"")+'</div>';
+ h+='<div class="card"><h3>আপডেট পাঠাও</h3><div class="frow"><div class="field"><label>নতুন ভার্সন</label><div class="inp"><input id="admUpdVer" value="'+esc(remoteConfig.updateVersion)+'" placeholder="যেমন 1.1"></div></div>'
+  +'<div class="field"><label>এখনকার ভার্সন</label><div class="inp"><input readonly value="'+esc(APP_VERSION)+'"></div></div></div>'
+  +'<div class="field"><label>APK download link</label><div class="inp"><input id="admUpdUrl" value="'+esc(remoteConfig.updateUrl||DEFAULT_UPDATE_URL)+'"></div></div>'
+  +'<button class="btn" onclick="saveUpdate()">আপডেট সেভ করো</button>'+(remoteConfig.updateVersion?'<button class="btn ghost small" onclick="clearUpdate()">আপডেট সরাও</button>':"")+'</div>';
+ h+='<div class="card"><h3>Support inbox</h3>';
+ if(!adminData.loaded)h+='<div class="empty">লোড হইতেছে…</div>';
+ else if(!threads.length)h+='<div class="empty">এখনো সাপোর্ট মেসেজ আসে নাই।</div>';
+ else h+=threads.map(function(t){var last=t.msgs[t.msgs.length-1]||{};
+   var open=adminOpenThread===t.id;
+   var x='<button class="thread" onclick="toggleThread(\''+esc(t.id)+'\')"><b>'+esc(t.name||t.email||"অতিথি")+'</b><small>'+esc(last.text||"")+'</small><small>'+fmt(t.msgs.length)+'টা মেসেজ</small></button>';
+   if(open){x+='<div class="chatlist">'+t.msgs.map(function(m){return '<div class="msg '+(m.sender==="support"?"support":"user")+'">'+esc(m.text||"")+'<small>'+(m.sender==="support"?"সাপোর্ট":"ইউজার")+'</small></div>'}).join("")+'</div>'
+    +'<div class="field"><label>উত্তর লিখো</label><textarea class="inp2" id="admReply" placeholder="উত্তর"></textarea></div>'
+    +'<button class="btn" onclick="adminReply(\''+esc(t.id)+'\')">উত্তর পাঠাও</button>'}
+   return x}).join("");
+ h+='</div>';
+ h+='<div class="card"><h3>User list</h3>';
+ if(users&&users.length)h+=users.slice(0,100).map(function(u){return '<div class="rline"><span>'+esc(u.name||"ব্যবহারকারী")+'</span><b>'+esc(u.email||"")+'</b></div>'}).join("");
+ else h+='<div class="empty">'+(adminData.loaded?"Registered user দেখা যাচ্ছে না।":"লোড হইতেছে…")+'</div>';
+ h+='<div class="note">এটা একই Firebase project-এর registered user list (মেস ম্যানেজারসহ)। সাপোর্টে যোগাযোগ করা সাইট এস্টিমেটর user উপরের inbox-এ দেখা যাবে।</div></div>';
+ h+='<div class="card"><button class="btn ghost" onclick="adminLogout()">লগআউট</button></div>';
+ return h}
+function toggleThread(id){adminOpenThread=adminOpenThread===id?"":id;render()}
+function groupThreads(msgs){var map={};msgs.forEach(function(m){var id=m.threadId||"";if(!id)return;if(!map[id])map[id]={id:id,name:m.name||"",email:m.email||"",msgs:[]};if(m.name)map[id].name=m.name;if(m.email)map[id].email=m.email;map[id].msgs.push(m)});
+ var list=Object.keys(map).map(function(k){var t=map[k];t.msgs.sort(function(a,b){return(a.createdAt||0)-(b.createdAt||0)});return t});
+ list.sort(function(a,b){return((b.msgs[b.msgs.length-1]||{}).createdAt||0)-((a.msgs[a.msgs.length-1]||{}).createdAt||0)});return list}
+function loadAdmin(force){if(!adminToken())return;if(adminData.loaded&&!force)return;
+ var h={Authorization:"Bearer "+adminToken(),"Content-Type":"application/json"};
+ loadRemoteConfig();
+ var q={structuredQuery:{from:[{collectionId:"messages",allDescendants:true}],where:{fieldFilter:{field:{fieldPath:"app"},op:"EQUAL",value:{stringValue:"site-estimator"}}},limit:300}};
+ fetchJson(fsUrl(":runQuery"),{method:"POST",headers:h,body:JSON.stringify(q)})
+ .catch(function(){var q2={structuredQuery:{from:[{collectionId:"messages",allDescendants:true}],limit:300}};
+  return fetchJson(fsUrl(":runQuery"),{method:"POST",headers:h,body:JSON.stringify(q2)})})
+ .then(function(rows){var msgs=(rows||[]).filter(function(r){return r.document}).map(function(r){return fsFields(r.document.fields||{})})
+   .filter(function(m){return m.app==="site-estimator"||String(m.threadId||"").indexOf("site-estimator-")===0});
+  adminData.threads=groupThreads(msgs);adminData.supportError="";adminData.loaded=true;if(view==="admin")render()})
+ .catch(function(e){adminData.supportError="Support inbox: "+errText(e);adminData.loaded=true;if(view==="admin")render()});
+ fetchJson(fsUrl("users?pageSize=1000"),{headers:{Authorization:"Bearer "+adminToken()}})
+ .then(function(j){adminData.users=(j.documents||[]).map(function(d){return fsFields(d.fields||{})}).filter(function(u){return String(u.email||"").toLowerCase()!==ADMIN_EMAIL});adminData.usersError="";if(view==="admin")render()})
+ .catch(function(e){adminData.users=null;adminData.usersError="User list: "+errText(e);if(view==="admin")render()})}
+function saveConfig(fields,masks,msg){var url=fsUrl(CONFIG_DOC)+"?"+masks.map(function(m){return "updateMask.fieldPaths="+encodeURIComponent(m)}).join("&");
+ return fetchJson(url,{method:"PATCH",headers:{Authorization:"Bearer "+adminToken(),"Content-Type":"application/json"},body:JSON.stringify({fields:fields})})
+ .then(function(){toast(msg);return loadRemoteConfig()}).then(function(){if(view==="admin")render()})
+ .catch(function(e){toast(errText(e))})}
+function saveNotice(){var text=document.getElementById("admNotice").value.trim();
+ saveConfig({notice:fsEncode({text:text,updatedAt:Date.now()}),updatedBy:fsEncode(ADMIN_EMAIL),updatedAt:fsEncode({__ts:Date.now()})},["notice","updatedBy","updatedAt"],"নোটিশ সেভ হয়েছে ✅")}
+function clearNotice(){saveConfig({notice:fsEncode({text:"",updatedAt:Date.now()}),updatedBy:fsEncode(ADMIN_EMAIL),updatedAt:fsEncode({__ts:Date.now()})},["notice","updatedBy","updatedAt"],"নোটিশ সরানো হয়েছে")}
+function saveUpdate(){var v=document.getElementById("admUpdVer").value.trim(),url=document.getElementById("admUpdUrl").value.trim()||DEFAULT_UPDATE_URL;
+ if(!/^\d+(\.\d+)*$/.test(v)){toast("ভার্সন ঠিক করে লিখো, যেমন 1.1");return}
+ saveConfig({update:fsEncode({version:v,url:url,updatedAt:Date.now()}),updatedBy:fsEncode(ADMIN_EMAIL),updatedAt:fsEncode({__ts:Date.now()})},["update","updatedBy","updatedAt"],"আপডেট সেভ হয়েছে ✅")}
+function clearUpdate(){saveConfig({update:fsEncode({version:"",url:"",updatedAt:Date.now()}),updatedBy:fsEncode(ADMIN_EMAIL),updatedAt:fsEncode({__ts:Date.now()})},["update","updatedBy","updatedAt"],"আপডেট সরানো হয়েছে")}
+function adminReply(threadId){var text=document.getElementById("admReply").value.trim();if(!text){toast("আগে উত্তর লিখো");return}
+ var t=adminData.threads.filter(function(x){return x.id===threadId})[0]||{};
+ var body={fields:{text:fsEncode(text),sender:fsEncode("support"),app:fsEncode("site-estimator"),threadId:fsEncode(threadId),name:fsEncode("সাপোর্ট"),email:fsEncode(t.email||""),kind:fsEncode("text"),createdAt:fsEncode({__ts:Date.now()})}};
+ fetchJson(fsUrl("supportThreads/"+encodeURIComponent(threadId)+"/messages"),{method:"POST",headers:{Authorization:"Bearer "+adminToken(),"Content-Type":"application/json"},body:JSON.stringify(body)})
+ .then(function(){toast("উত্তর পাঠানো হয়েছে ✅");adminData.loaded=false;loadAdmin(true)})
+ .catch(function(e){toast(errText(e))})}
+
+render();loadRemoteConfig();
 </script>
 </body>
 </html>
