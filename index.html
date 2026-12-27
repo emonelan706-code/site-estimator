@@ -151,8 +151,8 @@ var CALC={
   return{area:area,cementBags:dry*(1/5)/1.25,sand:dry*(4/5),cost:area*v.rate}},
  tiles:function(v){var area=v.L*v.W,need=area*(1+(v.waste==null?10:v.waste)/100),dryBed=area*(1/12)*1.33;return{area:area,tiles:Math.ceil(need/v.tile),cementBags:dryBed*(1/5)/1.25,sand:dryBed*(4/5),
   boxes:Math.ceil(Math.ceil(need/v.tile)/Math.max(1,v.perBox)),cost:area*v.rate}},
- doorwin:function(v){var area=v.W*v.H*v.count,woodVol=area*(v.wood||0);
-  return{area:area,woodVol:woodVol,cost:woodVol*v.rate}},
+ doorwin:function(v){var area=0,count=0;(v.items||[]).forEach(function(it){area+=it.W*it.H*it.count;count+=it.count});
+  var woodVol=area*(v.wood||0);return{area:area,count:count,woodVol:woodVol,cost:woodVol*v.rate}},
  paint:function(v){var area=v.L*v.H,cov=v.coverage||100;return{area:area,litre:area*v.coats/cov,primer:area/cov,putty:area*0.1,cost:area*v.coats/cov*v.rate}},
  sanitary:function(v){return{cost:v.bath*v.rate+v.kitchen*v.rate2}},
  electric:function(v){var pts=v.light+v.fan+v.socket;return{points:pts,cost:pts*v.rate}},
@@ -206,13 +206,23 @@ var MODULES=[
  calc:function(v){var tile=v.tile>0?v.tile:1;var r=CALC.tiles(Object.assign({},v,{tile:tile}));return{cost:r.cost,lines:[["এক টাইলসের ক্ষেত্রফল",fmt(tile,tile%1?2:0)+" বর্গফুট"],["মেঝের ক্ষেত্রফল",fmt(r.area)+" বর্গফুট"],
    ["টাইলস লাগবে (বাড়তি সহ)",fmt(r.tiles)+" টা"],["বাক্স লাগবে",fmt(r.boxes)+" বাক্স"],["বিছানার সিমেন্ট (আনুমানিক)",fmt(r.cementBags,1)+" ব্যাগ"],["বিছানার বালু (আনুমানিক)",fmt(r.sand,1)+" ঘনফুট"]],
   formula:"ক্ষেত্রফল = দৈর্ঘ্য × প্রস্থ<br>টাইলস = ক্ষেত্রফল × ১.১০ ÷ এক টাইলসের ক্ষেত্রফল"}}},
-{id:"doorwin",icon:"🚪",bg:"#efe6da",name:"দরজা-জানালা",sub:"মাপ দিলেই খরচ বের হবে",
- fields:[["dwType","দরজা/জানালার ধরন (আদর্শ মাপ)","রুমের দরজা","",[["main","মেইন দরজা (৩.৫ × ৭ ফুট)","মেইন দরজা"],["room","রুমের দরজা (৩ × ৭ ফুট)","রুমের দরজা"],["bath","বাথরুমের দরজা (২.৫ × ৭ ফুট)","বাথরুমের দরজা"],["win","জানালা (৪ × ৪.৫ ফুট)","জানালা"],["winSmall","ছোট জানালা (৩ × ৪ ফুট)","ছোট জানালা"]]],
-  ["W","প্রস্থ",3,"ফুট"],["H","উচ্চতা",7,"ফুট"],["count","সংখ্যা",5,"টা"],
+{id:"doorwin",icon:"🚪",bg:"#efe6da",name:"দরজা-জানালা",sub:"কয়টা করে দিলেই খরচ বের হবে",
+ fields:[["mainCount","মেইন দরজা কয়টা (আদর্শ ৩.৫ × ৭ ফুট)",1,"টা",null,"wide"],["mainW","মেইন দরজা প্রস্থ",3.5,"ফুট"],["mainH","মেইন দরজা উচ্চতা",7,"ফুট"],
+  ["roomCount","রুমের দরজা কয়টা (আদর্শ ৩ × ৭ ফুট)",1,"টা",null,"wide"],["roomW","রুমের দরজা প্রস্থ",3,"ফুট"],["roomH","রুমের দরজা উচ্চতা",7,"ফুট"],
+  ["bathCount","বাথরুমের দরজা কয়টা (আদর্শ ২.৫ × ৭ ফুট)",1,"টা",null,"wide"],["bathW","বাথরুমের দরজা প্রস্থ",2.5,"ফুট"],["bathH","বাথরুমের দরজা উচ্চতা",7,"ফুট"],
+  ["winCount","জানালা কয়টা (আদর্শ ৪ × ৪.৫ ফুট)",1,"টা",null,"wide"],["winW","জানালা প্রস্থ",4,"ফুট"],["winH","জানালা উচ্চতা",4.5,"ফুট"],
+  ["winSmallCount","ছোট জানালা কয়টা (আদর্শ ৩ × ৪ ফুট)",1,"টা",null,"wide"],["winSmallW","ছোট জানালা প্রস্থ",3,"ফুট"],["winSmallH","ছোট জানালা উচ্চতা",4,"ফুট"],
   ["woodType","কাঠের ধরন","মেহগনি","",[["segun","সেগুন (৩,৫০০ টাকা/ঘনফুট)","সেগুন"],["chittagongSegun","চিটাগাং সেগুন (৩,৫০০ টাকা/ঘনফুট)","চিটাগাং সেগুন"],["gorjon","গর্জন (২,২০০ টাকা/ঘনফুট)","গর্জন"],["shilKoroi","শীল কড়ই (১,৮০০ টাকা/ঘনফুট)","শীল কড়ই"],["gamari","গামারি (১,৩৫০ টাকা/ঘনফুট)","গামারি"],["mehogoni","মেহগনি (১,০০০ টাকা/ঘনফুট)","মেহগনি"],["kerosin","কেরোসিন (১,২০০ টাকা/ঘনফুট)","কেরোসিন"],["aam","আম (৭০০ টাকা/ঘনফুট)","আম"]]],
   ["wood","প্রতি বর্গফুটে কাঠ (অটো, বদলানো যাবে)",0.15,"ঘনফুট"],["rate","প্রতি ঘনফুট কাঠের দাম",1000,"টাকা"]],
- calc:function(v){var r=CALC.doorwin(v);return{cost:r.cost,lines:[["ধরন",String(v.dwType||"").trim()||DW_LABELS[DW_TYPE]],["মাপ (প্রস্থ × উচ্চতা)",fmt(v.W,v.W%1?1:0)+" × "+fmt(v.H,v.H%1?1:0)+" ফুট"],["দরজা-জানালা",fmt(v.count)+" টা"],["মোট ক্ষেত্রফল",fmt(r.area)+" বর্গফুট"],["কাঠের ধরন",String(v.woodType||"").trim()||WOOD_LABELS[WOOD_TYPE]],["কাঠ লাগবে (আনুমানিক)",fmt(r.woodVol,1)+" ঘনফুট"]],
-  formula:"ক্ষেত্রফল = প্রস্থ × উচ্চতা × সংখ্যা<br>কাঠ = ক্ষেত্রফল × প্রতি বর্গফুটে কাঠ<br>খরচ = কাঠ (ঘনফুট) × প্রতিঘনফুটকাঠেরদাম"}}},
+ calc:function(v){var items=[["মেইন দরজা",v.mainCount,v.mainW,v.mainH],["রুমের দরজা",v.roomCount,v.roomW,v.roomH],
+   ["বাথরুমের দরজা",v.bathCount,v.bathW,v.bathH],["জানালা",v.winCount,v.winW,v.winH],["ছোট জানালা",v.winSmallCount,v.winSmallW,v.winSmallH]];
+  var r=CALC.doorwin({items:items.map(function(it){return{count:it[1],W:it[2],H:it[3]}}),wood:v.wood,rate:v.rate});
+  var lines=items.filter(function(it){return it[1]>0}).map(function(it){var a=it[1]*it[2]*it[3];
+   return[it[0]+" ("+fmt(it[2],it[2]%1?1:0)+" × "+fmt(it[3],it[3]%1?1:0)+" ফুট)",fmt(it[1])+" টা = "+fmt(a,a%1?1:0)+" বর্গফুট"]});
+  lines.push(["মোট দরজা-জানালা",fmt(r.count)+" টা"],["মোট ক্ষেত্রফল",fmt(r.area,r.area%1?1:0)+" বর্গফুট"],
+   ["কাঠের ধরন",String(v.woodType||"").trim()||WOOD_LABELS[WOOD_TYPE]],["কাঠ লাগবে (আনুমানিক)",fmt(r.woodVol,1)+" ঘনফুট"]);
+  return{cost:r.cost,lines:lines,
+  formula:"ক্ষেত্রফল = প্রস্থ × উচ্চতা × সংখ্যা (সব ধরন যোগ)<br>কাঠ = ক্ষেত্রফল × প্রতি বর্গফুটে কাঠ<br>খরচ = কাঠ (ঘনফুট) × প্রতি ঘনফুট কাঠের দাম"}}},
 {id:"paint",icon:"🎨",bg:"#fce4ec",name:"রং",sub:"দেয়ালের মাপ দিলেই রং বের হবে",
  fields:[["L","দেয়ালের দৈর্ঘ্য",40,"ফুট"],["H","দেয়ালের উচ্চতা",10,"ফুট"],["coats","কয় কোট রং",2,"কোট"],["coverage","১ লিটারে ১ কোট (অটো, বদলানো যাবে)",100,"বর্গফুট"],["rate","প্রতি লিটার রঙের দাম",650,"টাকা"]],
  calc:function(v){var r=CALC.paint(v);return{cost:r.cost,lines:[["দেয়ালের ক্ষেত্রফল",fmt(r.area)+" বর্গফুট"],
@@ -472,7 +482,7 @@ function fieldHtml(f,val){
   +(f[3]?'<span>'+esc(f[3])+'</span>':"")+'</div></div>'}
  var note=(f[0]==="rate"||f[0]==="rate2")&&BYID[current]?'<div class="note">'+rateNote(BYID[current])+'</div>':"";
  var isText=f[5]==="text",isMoney=f[0]==="rate"||f[0]==="rate2";
- return '<div class="field" id="field_'+f[0]+'"><label>'+esc(f[1])+'</label><div class="inp"><input id="'+id+'" type="'+(isText?"text":"number")+'"'+(isText?"":' inputmode="decimal" min="0"')+' value="'+esc(val)+'" oninput="recalc()"><span>'+esc(f[3])+'</span>'
+ return '<div class="field" id="field_'+f[0]+'"'+(f[5]==="wide"?' style="grid-column:1/-1"':"")+'><label>'+esc(f[1])+'</label><div class="inp"><input id="'+id+'" type="'+(isText?"text":"number")+'"'+(isText?"":' inputmode="decimal" min="0"')+' value="'+esc(val)+'" oninput="recalc()"><span>'+esc(f[3])+'</span>'
   +(isMoney?'<button type="button" class="calcbtn" aria-label="ক্যালকুলেটর" onclick="openCalc(\''+id+'\')">🧮</button>':"")
   +'</div>'+note+'</div>';
 }
@@ -568,9 +578,6 @@ function render(){
   var fields=m.fields.map(function(f){
    var val=f[4]?f[4][0][0]:f[2];
    if(f[0]==="woodType")val=WOOD_TYPE;
-   if(f[0]==="dwType")val=DW_TYPE;
-   if(m.id==="doorwin"&&f[0]==="W")val=DW_SIZES[DW_TYPE][0];
-   if(m.id==="doorwin"&&f[0]==="H")val=DW_SIZES[DW_TYPE][1];
    if(m.id==="rebar"&&f[0]==="dia")val="8";
    if(f[0]==="rate"&&m.id==="doorwin")val=WOOD_RATES[WOOD_TYPE];
    else if(f[0]==="rate"&&PWD_RATES[m.id])val=PWD_RATES[m.id][pwdZone()];
