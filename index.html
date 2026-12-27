@@ -73,6 +73,7 @@ label{font-size:14.5px;color:var(--mut);display:block;margin-bottom:6px}
 .auto3 .box,.autobox{min-width:0;background:var(--soft);border-radius:14px;padding:14px 4px;text-align:center}
 .auto3 .v{font-size:21px;font-weight:800;color:var(--green);overflow-wrap:anywhere}
 .auto3 .u{color:var(--green);font-size:14px;font-weight:600}
+.auto3 input{width:100%;border:0;background:transparent;text-align:center;font:inherit;font-size:21px;font-weight:800;color:var(--green);outline:none;padding:0}
 .note{overflow-wrap:anywhere;color:var(--mut);font-size:14.5px;margin-top:10px;line-height:1.5}
 .btn{display:block;width:100%;border:0;border-radius:14px;background:var(--green);color:#fff;font:inherit;font-size:18px;font-weight:800;padding:16px;cursor:pointer;margin-top:6px}
 .btn.ghost{background:#fff;color:var(--teal);border:1.5px solid var(--teal2)}
@@ -400,11 +401,12 @@ function dwTyped(v){DW_TYPED_NAME=v;filterCsel("f_dwType",v);
  var t=v.trim();for(var k in DW_LABELS){if(DW_LABELS[k]===t&&k!==DW_TYPE){setDwType(k);return}}
  recalc()}
 var LAND_SHAPE="rect";try{var ls0=localStorage.getItem("site-estimator-landshape");if(["rect","longrect","tri","circle","oval","penta","hexa","hepta","octa","nona","deca","poly"].indexOf(ls0)>=0)LAND_SHAPE=ls0}catch(e){}
+var LAND_MANUAL_SQFT=null,PERFLOOR_MANUAL=null;
 var LAND_CORNERS=7;try{var lc0=parseInt(localStorage.getItem("site-estimator-landcorners"),10);if(lc0>=3&&lc0<=20)LAND_CORNERS=lc0}catch(e){}
 var LAND_SHAPE_LABELS={rect:"চারকোনা",longrect:"লম্বা চারকোনা",tri:"ত্রিভুজাকার",circle:"গোলাকার",oval:"ডিম্বাকার",penta:"৫ কোনা",hexa:"৬ কোনা",hepta:"৭ কোনা",octa:"৮ কোনা",nona:"৯ কোনা",deca:"১০ কোনা",poly:"কয় কোনা (নিজে বসাও)"};
 function landShapeLabel(){return LAND_SHAPE==="poly"?bnNum(LAND_CORNERS)+" কোনা":LAND_SHAPE_LABELS[LAND_SHAPE]}
 function bnNum(n){return String(n).replace(/[0-9]/g,function(d){return "০১২৩৪৫৬৭৮৯"[+d]})}
-function setLandShape(v){if(!LAND_SHAPE_LABELS[v])v="rect";LAND_SHAPE=v;try{localStorage.setItem("site-estimator-landshape",v)}catch(e){}render()}
+function setLandShape(v){if(!LAND_SHAPE_LABELS[v])v="rect";LAND_SHAPE=v;LAND_MANUAL_SQFT=null;PERFLOOR_MANUAL=null;try{localStorage.setItem("site-estimator-landshape",v)}catch(e){}render()}
 function landShapeTyped(v){filterCsel("f_landShape",v);
  var t=v.trim();for(var k in LAND_SHAPE_LABELS){if(LAND_SHAPE_LABELS[k]===t&&k!==LAND_SHAPE){setLandShape(k);return}}
  var en=t.replace(/[০-৯]/g,function(d){return "০১২৩৪৫৬৭৮৯".indexOf(d)});
@@ -416,7 +418,10 @@ function landShapeHtml(){
  return '<div class="field" style="grid-column:1/-1"><label>জমির আকার</label><div class="inp">'
   +cselHtml("f_landShape",opts,landShapeLabel(),"setLandShape","","landShapeTyped(this.value)",false)+'</div></div>';
 }
-function landSqft(){
+function landFieldEdit(id){if(["f_L","f_W","f_base","f_triH","f_sideA","f_sideB","f_sideC","f_sidePoly","f_dia","f_radius"].indexOf(id)>=0){LAND_MANUAL_SQFT=null;PERFLOOR_MANUAL=null}if(id==="f_cov")PERFLOOR_MANUAL=null}
+function landDirect(kind,val){var x=parseFloat(val);if(!isFinite(x)||x<0)return;LAND_MANUAL_SQFT=kind==="sqft"?x:kind==="decimal"?x*435.6:x*720;PERFLOOR_MANUAL=null;recalcLand(kind)}
+function perFloorDirect(val){var x=parseFloat(val);if(!isFinite(x)||x<0)return;PERFLOOR_MANUAL=x;recalcLand("perFloor")}
+function landSqft(){if(LAND_MANUAL_SQFT!=null)return LAND_MANUAL_SQFT;
  function g(id,d){var e=document.getElementById(id);return e?num(e.value,d||0):(d||0)}
  if(LAND_SHAPE==="tri"){
   var a=g("f_sideA"),b=g("f_sideB"),c=g("f_sideC");
@@ -482,7 +487,7 @@ function fieldHtml(f,val){
   +(f[3]?'<span>'+esc(f[3])+'</span>':"")+'</div></div>'}
  var note=(f[0]==="rate"||f[0]==="rate2")&&BYID[current]?'<div class="note">'+rateNote(BYID[current])+'</div>':"";
  var isText=f[5]==="text",isMoney=f[0]==="rate"||f[0]==="rate2";
- return '<div class="field" id="field_'+f[0]+'"'+(f[5]==="wide"?' style="grid-column:1/-1"':"")+'><label>'+esc(f[1])+'</label><div class="inp"><input id="'+id+'" type="'+(isText?"text":"number")+'"'+(isText?"":' inputmode="decimal" min="0"')+' value="'+esc(val)+'" oninput="recalc()"><span>'+esc(f[3])+'</span>'
+ return '<div class="field" id="field_'+f[0]+'"'+(f[5]==="wide"?' style="grid-column:1/-1"':"")+'><label>'+esc(f[1])+'</label><div class="inp"><input id="'+id+'" type="'+(isText?"text":"number")+'"'+(isText?"":' inputmode="decimal" min="0"')+' value="'+esc(val)+'" oninput="landFieldEdit(\''+id+'\');recalc()"><span>'+esc(f[3])+'</span>'
   +(isMoney?'<button type="button" class="calcbtn" aria-label="ক্যালকুলেটর" onclick="openCalc(\''+id+'\')">🧮</button>':"")
   +'</div>'+note+'</div>';
 }
@@ -507,19 +512,24 @@ function recalc(){
  var v=readVals(m),r=m.calc(v);lastResult={name:m.name,cost:r.cost,lines:r.lines};
  document.getElementById("result").innerHTML=resultHtml(m,r);
 }
-function recalcLand(){
+function recalcLand(keep){
  var v={sqft:landSqft(),
   floors:Math.max(0,num(document.getElementById("f_floors").value,5)),
   cov:num(document.getElementById("f_cov").value,80),rate:num(document.getElementById("f_rate").value,landRate())};
  var r=CALC.land(v);if(QUALITY_MANUAL)QUALITY_MANUAL_RATE=v.rate;
- document.getElementById("landAuto").innerHTML=
-  '<div class="box"><div class="v">'+fmt(r.sqft)+'</div><div class="u">স্কয়ার ফুট</div></div>'
-  +'<div class="box"><div class="v">'+fmt(r.decimal,2)+'</div><div class="u">শতাংশ</div></div>'
-  +'<div class="box"><div class="v">'+fmt(r.katha,2)+'</div><div class="u">কাঠা</div></div>';
- document.getElementById("perFloor").value=fmt(r.perFloor);
+ if(PERFLOOR_MANUAL!=null){r.perFloor=PERFLOOR_MANUAL;r.totalFloor=PERFLOOR_MANUAL*v.floors;r.cost=r.totalFloor*v.rate;r.foundation=r.cost*.20;r.structure=r.cost*.45;r.finishing=r.cost*.35}
+ var la=document.getElementById("landAuto");
+ if(!la.querySelector("input")){la.innerHTML=
+  '<div class="box"><input id="landSqftIn" type="number" inputmode="decimal" min="0" oninput="landDirect(\'sqft\',this.value)"><div class="u">স্কয়ার ফুট</div></div>'
+  +'<div class="box"><input id="landDecIn" type="number" inputmode="decimal" min="0" oninput="landDirect(\'decimal\',this.value)"><div class="u">শতাংশ</div></div>'
+  +'<div class="box"><input id="landKathaIn" type="number" inputmode="decimal" min="0" oninput="landDirect(\'katha\',this.value)"><div class="u">কাঠা</div></div>'}
+ if(keep!=="sqft")document.getElementById("landSqftIn").value=Math.round(r.sqft*100)/100;
+ if(keep!=="decimal")document.getElementById("landDecIn").value=Math.round(r.decimal*100)/100;
+ if(keep!=="katha")document.getElementById("landKathaIn").value=Math.round(r.katha*100)/100;
+ if(keep!=="perFloor")document.getElementById("perFloor").value=Math.round(r.perFloor*100)/100;
  document.getElementById("landNote").textContent="ছাড় বাদ দিয়ে জমির "+fmt(v.cov)+"% ধরে অটো বসেছে। মোট ফ্লোর: "+fmt(r.totalFloor)+" স্কয়ার ফুট";
  var lines=[["জমির আকার",landShapeLabel()],["জমি",fmt(r.sqft)+" স্কয়ার ফুট = "+fmt(r.decimal,2)+" শতাংশ = "+fmt(r.katha,2)+" কাঠা"],
-  ["প্রতি তলা (অটো)",fmt(r.perFloor)+" স্কয়ার ফুট"],["মোট ফ্লোর",fmt(r.totalFloor)+" স্কয়ার ফুট"],
+  ["প্রতি তলা",fmt(r.perFloor)+" স্কয়ার ফুট"],["মোট ফ্লোর",fmt(r.totalFloor)+" স্কয়ার ফুট"],
   ["বাড়ির মান",(QUALITY_MANUAL?QUALITY_MANUAL_NAME.trim():QUALITY_LABELS[QUALITY])+" ("+(ZONE_MANUAL?ZONE_MANUAL_NAME.trim():ZONES[ZONE])+") — প্রতি স্কয়ার ফুট "+fmt(v.rate)+" টাকা"],
   ["ফাউন্ডেশন (২০%)",taka(r.foundation)],["কাঠামো (৪৫%)",taka(r.structure)],["ফিনিশিং (৩৫%)",taka(r.finishing)],["সিমেন্ট (আনুমানিক)",fmt(r.totalFloor*0.4)+" ব্যাগ"],["রড (আনুমানিক)",fmt(r.totalFloor*3.5)+" কেজি = "+fmt(r.totalFloor*3.5/1000,1)+" টন"],["ইট (আনুমানিক)",fmt(r.totalFloor*8)+" টা"],["বালু (আনুমানিক)",fmt(r.totalFloor*1.0)+" ঘনফুট"],["পাথর/খোয়া (আনুমানিক)",fmt(r.totalFloor*0.8)+" ঘনফুট"]];
  lastResult={name:"জমি ও বাড়ির খরচ ("+fmt(v.floors)+" তলা)",cost:r.cost,lines:lines};
@@ -556,7 +566,7 @@ function render(){
         +fieldHtml(["sideC","বাহু ৩ (থাকলে)",0,"ফুট"],0)
         +'<div class="note" style="grid-column:1/-1">তিন বাহুর মাপ দিলে ওইটা দিয়েই হিসাব হবে; না দিলে ভূমি × উচ্চতা ÷ ২।</div>'
       : ["penta","hexa","hepta","octa","nona","deca","poly"].indexOf(LAND_SHAPE)>=0
-      ? (LAND_SHAPE==="poly"?'<div class="field"><label>কয় কোনা</label><div class="inp"><input id="f_corners" type="number" inputmode="numeric" min="3" max="20" value="'+LAND_CORNERS+'" oninput="LAND_CORNERS=Math.max(3,Math.min(20,Math.round(num(this.value,7))||7));try{localStorage.setItem(\'site-estimator-landcorners\',LAND_CORNERS)}catch(e){};recalc()"><span>কোনা</span></div></div>':"")
+      ? (LAND_SHAPE==="poly"?'<div class="field"><label>কয় কোনা</label><div class="inp"><input id="f_corners" type="number" inputmode="numeric" min="3" max="20" value="'+LAND_CORNERS+'" oninput="LAND_MANUAL_SQFT=null;PERFLOOR_MANUAL=null;LAND_CORNERS=Math.max(3,Math.min(20,Math.round(num(this.value,7))||7));try{localStorage.setItem(\'site-estimator-landcorners\',LAND_CORNERS)}catch(e){};recalc()"><span>কোনা</span></div></div>':"")
         +fieldHtml(["sidePoly","এক বাহুর মাপ",40,"ফুট"],40)
         +'<div class="note" style="grid-column:1/-1">সব বাহু সমান ধরে হিসাব হবে — এক বাহুর মাপ দিলেই ক্ষেত্রফল অটো।</div>'
       : LAND_SHAPE==="circle"
@@ -565,10 +575,10 @@ function render(){
       : fieldHtml(["L","দৈর্ঘ্য",60,"ফুট"],60)+fieldHtml(["W","প্রস্থ",40,"ফুট"],40))
     +'</div></div>'
     +'<div class="card"><h3>২. জমি কতটুকু? (অটো)</h3><div class="auto3" id="landAuto"></div>'
-    +'<div class="note">হাতে লিখতে হবে না — মাপ দিলেই অটো বসবে</div></div>'
+    +'<div class="note">মাপ দিলেই অটো বসবে — সরাসরি স্কয়ার ফুট, শতাংশ বা কাঠা লিখলেও বাকিগুলো অটো বদলে যাবে</div></div>'
     +'<div class="card"><h3>৩. বাড়ি কয় তলা?</h3><div class="frow">'
     +'<div class="field"><label>তলার সংখ্যা</label><div class="inp"><input id="f_floors" type="number" inputmode="numeric" min="0" value="5" oninput="recalc()"><span>তলা</span></div></div>'
-    +'<div class="field"><label>প্রতি তলা (অটো)</label><div class="inp" style="background:var(--soft);border-color:var(--green)"><input id="perFloor" readonly value=""><span>স্কয়ার ফুট</span></div></div></div>'
+    +'<div class="field"><label>প্রতি তলা (অটো, বদলানো যাবে)</label><div class="inp" style="background:var(--soft);border-color:var(--green)"><input id="perFloor" type="number" inputmode="decimal" min="0" value="" oninput="perFloorDirect(this.value)"><span>স্কয়ার ফুট</span></div></div></div>'
     +'<div class="frow">'+fieldHtml(["cov","জমির কত % জুড়ে বাড়ি",80,"%"],80)+qualityHtml()+'</div>'
     +'<div class="frow">'+fieldHtml(["rate","প্রতি স্কয়ার ফুট rate",QUALITY_MANUAL&&QUALITY_MANUAL_RATE!=null?QUALITY_MANUAL_RATE:landRate(),"টাকা"],QUALITY_MANUAL&&QUALITY_MANUAL_RATE!=null?QUALITY_MANUAL_RATE:landRate())+'</div>'
     +'<div class="note" id="landNote"></div></div><div id="result"></div>';
