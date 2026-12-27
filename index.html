@@ -118,16 +118,17 @@ var CALC={
   return{wet:wet,dry:dry,cementBags:dry*(v.cem/parts)/1.25,sand:dry*(v.sand/parts),
    stone:dry*(v.stone/parts),cost:wet*v.rate}},
  brick:function(v){var area=Math.max(0,v.L*v.H-v.open),per=v.thick>=10?11:5.5;
-  var bricks=area*per*1.05;return{area:area,per:per,bricks:bricks,cost:bricks*v.rate}},
+  var bricks=area*per*(1+(v.waste==null?5:v.waste)/100),dryMortar=area*(v.thick/12)*0.35;
+  return{area:area,per:per,bricks:bricks,cementBags:dryMortar*(1/5)/1.25,sand:dryMortar*(4/5),cost:bricks*v.rate}},
  plaster:function(v){var area=v.L*v.H*v.sides,vol=area*(v.thick/304.8),dry=vol*1.33;
   return{area:area,cementBags:dry*(1/5)/1.25,sand:dry*(4/5),cost:area*v.rate}},
- tiles:function(v){var area=v.L*v.W,need=area*1.10;return{area:area,tiles:Math.ceil(need/v.tile),
+ tiles:function(v){var area=v.L*v.W,need=area*(1+(v.waste==null?10:v.waste)/100),dryBed=area*(1/12)*1.33;return{area:area,tiles:Math.ceil(need/v.tile),cementBags:dryBed*(1/5)/1.25,sand:dryBed*(4/5),
   boxes:Math.ceil(Math.ceil(need/v.tile)/Math.max(1,v.perBox)),cost:area*v.rate}},
  doorwin:function(v){var area=v.W*v.H*v.count;return{area:area,cost:area*v.rate}},
- paint:function(v){var area=v.L*v.H;return{area:area,litre:area*v.coats/100,cost:area*v.coats/100*v.rate}},
+ paint:function(v){var area=v.L*v.H,cov=v.coverage||100;return{area:area,litre:area*v.coats/cov,primer:area/cov,putty:area*0.1,cost:area*v.coats/cov*v.rate}},
  sanitary:function(v){return{cost:v.bath*v.rate+v.kitchen*v.rate2}},
  electric:function(v){var pts=v.light+v.fan+v.socket;return{points:pts,cost:pts*v.rate}},
- rebar:function(v){var lenM=v.len*0.3048*v.count,kg=v.dia*v.dia/162*lenM;
+ rebar:function(v){var lenM=v.len*0.3048*v.count,kg=v.dia*v.dia/162*lenM*(1+(v.waste||0)/100);
   return{lenM:lenM,kg:kg,ton:kg/1000,cost:kg*v.rate}},
  road:function(v){var area=v.L*v.W,vol=area*(v.thick/12);return{area:area,vol:vol,cost:area*v.rate}}
 };
@@ -135,72 +136,72 @@ var CALC={
 var MODULES=[
 {id:"land",icon:"🏠",bg:"#dff2e6",name:"জমি ও বাড়ির খরচ",sub:"জমির মাপ আর তলা দিলেই খরচ বের হবে",custom:true},
 {id:"earth",icon:"⛏️",bg:"#e3f2e4",name:"মাটি কাটা/ভরাট",sub:"মাপ দিলেই পরিমাণ বের হবে",
- fields:[["L","দৈর্ঘ্য",60,"ফুট"],["W","প্রস্থ",40,"ফুট"],["D","গভীরতা/উচ্চতা",5,"ফুট"],["rate","প্রতি ঘনফুট rate",25,"টাকা"]],
- calc:function(v){var r=CALC.earth(v);return{cost:r.cost,lines:[["মাটির পরিমাণ",fmt(r.cft)+" ঘনফুট"],["ঘনমিটারে",fmt(r.cum,2)+" ঘনমিটার"]],
+ fields:[["L","দৈর্ঘ্য",60,"ফুট"],["W","প্রস্থ",40,"ফুট"],["D","গভীরতা/উচ্চতা",5,"ফুট"],["truck","এক ট্রাকে মাটি (অটো, বদলানো যাবে)",100,"ঘনফুট"],["rate","প্রতি ঘনফুট rate",25,"টাকা"]],
+ calc:function(v){var r=CALC.earth(v);return{cost:r.cost,lines:[["মাটির পরিমাণ",fmt(r.cft)+" ঘনফুট"],["ঘনমিটারে",fmt(r.cum,2)+" ঘনমিটার"],["ট্রাক লাগবে (আনুমানিক)",fmt(Math.ceil(r.cft/Math.max(1,v.truck||100)))+" ট্রাক"]],
   formula:"পরিমাণ = দৈর্ঘ্য × প্রস্থ × গভীরতা<br>খরচ = পরিমাণ × প্রতি ঘনফুট rate"}}},
 {id:"piling",icon:"🕳️",bg:"#e1f0fb",name:"পাইলিং",sub:"পাইলের মাপ দিলেই হিসাব বের হবে",
- fields:[["dia","পাইলের ব্যাস (ডায়া)",16,"ইঞ্চি"],["depth","প্রতি পাইলের গভীরতা",60,"ফুট"],["count","পাইলের সংখ্যা",20,"টা"],["rate","প্রতি রানিং ফুট rate",1800,"টাকা"]],
- calc:function(v){var r=CALC.piling(v);return{cost:r.cost,lines:[["মোট রানিং ফুট",fmt(r.rft)+" ফুট"],["কংক্রিট লাগবে",fmt(r.vol)+" ঘনফুট"]],
+ fields:[["dia","পাইলের ব্যাস (ডায়া)",16,"ইঞ্চি"],["depth","প্রতি পাইলের গভীরতা",60,"ফুট"],["count","পাইলের সংখ্যা",20,"টা"],["steel","প্রতি ফুটে রড (অটো, বদলানো যাবে)",5,"কেজি"],["rate","প্রতি রানিং ফুট rate",1800,"টাকা"]],
+ calc:function(v){var r=CALC.piling(v);return{cost:r.cost,lines:[["পাইল",fmt(v.count)+" টা"],["মোট রানিং ফুট",fmt(r.rft)+" ফুট"],["কংক্রিট লাগবে",fmt(r.vol)+" ঘনফুট"],["সিমেন্ট (আনুমানিক)",fmt(r.vol*1.54*(1/5.5)/1.25,1)+" ব্যাগ"],["বালু (আনুমানিক)",fmt(r.vol*1.54*(1.5/5.5),1)+" ঘনফুট"],["পাথর/খোয়া (আনুমানিক)",fmt(r.vol*1.54*(3/5.5),1)+" ঘনফুট"],["রড (আনুমানিক)",fmt(r.rft*(v.steel||5))+" কেজি = "+fmt(r.rft*(v.steel||5)/1000,2)+" টন"]],
   formula:"মোট ফুট = গভীরতা × পাইলের সংখ্যা<br>খরচ = মোট ফুট × প্রতি ফুট rate"}}},
 {id:"rcc",icon:"🏢",bg:"#f3e5f5",name:"RCC কলাম-বিম-স্ল্যাব",sub:"কংক্রিটের মালামাল অটো বের হবে",
  fields:[["L","দৈর্ঘ্য",10,"ফুট"],["W","প্রস্থ",1,"ফুট"],["H","উচ্চতা/পুরুত্ব",1,"ফুট"],["count","সংখ্যা",10,"টা"],
   ["mix","মিক্স রেশিও",0,"",[["1:1.5:3","১ : ১.৫ : ৩"],["1:2:4","১ : ২ : ৪"],["1:3:6","১ : ৩ : ৬"]]],
-  ["rate","প্রতি ঘনফুট rate",650,"টাকা"]],
+  ["steel","প্রতি ঘনফুটে রড (অটো, বদলানো যাবে)",2.5,"কেজি"],["rate","প্রতি ঘনফুট rate",650,"টাকা"]],
  calc:function(v){var p=String(v.mix||"1:1.5:3").split(":").map(Number);
   var r=CALC.rcc({L:v.L,W:v.W,H:v.H,count:v.count,cem:p[0],sand:p[1],stone:p[2],rate:v.rate});
   return{cost:r.cost,lines:[["কংক্রিট (ভেজা)",fmt(r.wet,1)+" ঘনফুট"],["সিমেন্ট",fmt(r.cementBags,1)+" ব্যাগ"],
-   ["বালু",fmt(r.sand,1)+" ঘনফুট"],["পাথর/খোয়া",fmt(r.stone,1)+" ঘনফুট"]],
+   ["বালু",fmt(r.sand,1)+" ঘনফুট"],["পাথর/খোয়া",fmt(r.stone,1)+" ঘনফুট"],["রড (আনুমানিক)",fmt(r.wet*(v.steel||2.5))+" কেজি = "+fmt(r.wet*(v.steel||2.5)/1000,2)+" টন"]],
   formula:"আয়তন = দৈর্ঘ্য × প্রস্থ × উচ্চতা × সংখ্যা<br>শুকনো আয়তন = ভেজা আয়তন × ১.৫৪<br>সিমেন্ট ব্যাগ = শুকনো আয়তন × সিমেন্টের ভাগ ÷ ১.২৫"}}},
 {id:"brick",icon:"🧱",bg:"#fde8e8",name:"ইটের গাঁথুনি",sub:"দেয়ালের মাপ দিলেই ইট বের হবে",
  fields:[["L","দেয়ালের দৈর্ঘ্য",20,"ফুট"],["H","দেয়ালের উচ্চতা",10,"ফুট"],
   ["thick","দেয়ালের পুরুত্ব",0,"",[["5","৫ ইঞ্চি"],["10","১০ ইঞ্চি"]]],
-  ["open","দরজা-জানালার জায়গা বাদ",20,"বর্গফুট"],["rate","প্রতি ইটের দাম",12,"টাকা"]],
+  ["open","দরজা-জানালার জায়গা বাদ",20,"বর্গফুট"],["waste","বাড়তি/ভাঙা ইট (অটো, বদলানো যাবে)",5,"%"],["rate","প্রতি ইটের দাম",12,"টাকা"]],
  calc:function(v){var r=CALC.brick(v);return{cost:r.cost,lines:[["দেয়ালের ক্ষেত্রফল",fmt(r.area)+" বর্গফুট"],
-   ["ইট লাগবে (৫% বাড়তি সহ)",fmt(r.bricks)+" টা"]],
+   ["ইট লাগবে (বাড়তি সহ)",fmt(r.bricks)+" টা"],["গাঁথুনির সিমেন্ট (আনুমানিক)",fmt(r.cementBags,1)+" ব্যাগ"],["গাঁথুনির বালু (আনুমানিক)",fmt(r.sand,1)+" ঘনফুট"]],
   formula:"ক্ষেত্রফল = দৈর্ঘ্য × উচ্চতা − দরজা-জানালা<br>ইট = ক্ষেত্রফল × "+fmt(r.per,1)+" (প্রতি বর্গফুটে) + ৫% বাড়তি"}}},
 {id:"plaster",icon:"🪣",bg:"#fff3d6",name:"প্লাস্টার",sub:"দেয়ালের মাপ দিলেই হিসাব বের হবে",
  fields:[["L","দেয়ালের দৈর্ঘ্য",20,"ফুট"],["H","দেয়ালের উচ্চতা",10,"ফুট"],
   ["sides","কয় পাশে প্লাস্টার",0,"",[["1","১ পাশ"],["2","২ পাশ"]]],
   ["thick","পুরুত্ব",0,"",[["12","১২ মিমি"],["20","২০ মিমি"]]],
-  ["rate","প্রতি বর্গফুট rate",45,"টাকা"]],
- calc:function(v){var r=CALC.plaster(v);return{cost:r.cost,lines:[["প্লাস্টারের ক্ষেত্রফল",fmt(r.area)+" বর্গফুট"],
-   ["সিমেন্ট",fmt(r.cementBags,1)+" ব্যাগ"],["বালু",fmt(r.sand,1)+" ঘনফুট"]],
+  ["waste","বাড়তি মসলা (অটো, বদলানো যাবে)",10,"%"],["rate","প্রতি বর্গফুট rate",45,"টাকা"]],
+ calc:function(v){var r=CALC.plaster(v),wf=1+(v.waste||0)/100;return{cost:r.cost,lines:[["প্লাস্টারের ক্ষেত্রফল",fmt(r.area)+" বর্গফুট"],
+   ["সিমেন্ট (বাড়তি সহ)",fmt(r.cementBags*wf,1)+" ব্যাগ"],["বালু (বাড়তি সহ)",fmt(r.sand*wf,1)+" ঘনফুট"]],
   formula:"ক্ষেত্রফল = দৈর্ঘ্য × উচ্চতা × পাশ<br>মসলা ১:৪ — শুকনো আয়তন = ভেজা × ১.৩৩<br>খরচ = ক্ষেত্রফল × প্রতি বর্গফুট rate"}}},
 {id:"tiles",icon:"⬜",bg:"#e0f2f1",name:"ফ্লোরিং/টাইলস",sub:"মেঝের মাপ দিলেই টাইলস বের হবে",
  fields:[["L","মেঝের দৈর্ঘ্য",12,"ফুট"],["W","মেঝের প্রস্থ",10,"ফুট"],
   ["tile","টাইলসের সাইজ",0,"",[["1","১২×১২ ইঞ্চি"],["2","২৪×১২ ইঞ্চি"],["4","২৪×২৪ ইঞ্চি"]]],
-  ["perBox","এক বাক্সে টাইলস",4,"টা"],["rate","প্রতি বর্গফুট rate",180,"টাকা"]],
+  ["perBox","এক বাক্সে টাইলস",4,"টা"],["waste","বাড়তি/ভাঙা টাইলস (অটো, বদলানো যাবে)",10,"%"],["rate","প্রতি বর্গফুট rate",180,"টাকা"]],
  calc:function(v){var r=CALC.tiles(v);return{cost:r.cost,lines:[["মেঝের ক্ষেত্রফল",fmt(r.area)+" বর্গফুট"],
-   ["টাইলস লাগবে (১০% বাড়তি সহ)",fmt(r.tiles)+" টা"],["বাক্স লাগবে",fmt(r.boxes)+" বাক্স"]],
+   ["টাইলস লাগবে (বাড়তি সহ)",fmt(r.tiles)+" টা"],["বাক্স লাগবে",fmt(r.boxes)+" বাক্স"],["বিছানার সিমেন্ট (আনুমানিক)",fmt(r.cementBags,1)+" ব্যাগ"],["বিছানার বালু (আনুমানিক)",fmt(r.sand,1)+" ঘনফুট"]],
   formula:"ক্ষেত্রফল = দৈর্ঘ্য × প্রস্থ<br>টাইলস = ক্ষেত্রফল × ১.১০ ÷ এক টাইলসের ক্ষেত্রফল"}}},
 {id:"doorwin",icon:"🚪",bg:"#efe6da",name:"দরজা-জানালা",sub:"মাপ দিলেই খরচ বের হবে",
- fields:[["W","প্রস্থ",3,"ফুট"],["H","উচ্চতা",7,"ফুট"],["count","সংখ্যা",5,"টা"],["rate","প্রতি বর্গফুট rate",850,"টাকা"]],
- calc:function(v){var r=CALC.doorwin(v);return{cost:r.cost,lines:[["মোট ক্ষেত্রফল",fmt(r.area)+" বর্গফুট"]],
+ fields:[["W","প্রস্থ",3,"ফুট"],["H","উচ্চতা",7,"ফুট"],["count","সংখ্যা",5,"টা"],["wood","প্রতি বর্গফুটে কাঠ (অটো, বদলানো যাবে)",0.15,"ঘনফুট"],["rate","প্রতি বর্গফুট rate",850,"টাকা"]],
+ calc:function(v){var r=CALC.doorwin(v);return{cost:r.cost,lines:[["দরজা-জানালা",fmt(v.count)+" টা"],["মোট ক্ষেত্রফল",fmt(r.area)+" বর্গফুট"],["কাঠ লাগবে (আনুমানিক)",fmt(r.area*(v.wood||0),1)+" ঘনফুট"]],
   formula:"ক্ষেত্রফল = প্রস্থ × উচ্চতা × সংখ্যা<br>খরচ = ক্ষেত্রফল × প্রতি বর্গফুট rate"}}},
 {id:"paint",icon:"🎨",bg:"#fce4ec",name:"রং",sub:"দেয়ালের মাপ দিলেই রং বের হবে",
- fields:[["L","দেয়ালের দৈর্ঘ্য",40,"ফুট"],["H","দেয়ালের উচ্চতা",10,"ফুট"],["coats","কয় কোট রং",2,"কোট"],["rate","প্রতি লিটার রঙের দাম",650,"টাকা"]],
+ fields:[["L","দেয়ালের দৈর্ঘ্য",40,"ফুট"],["H","দেয়ালের উচ্চতা",10,"ফুট"],["coats","কয় কোট রং",2,"কোট"],["coverage","১ লিটারে ১ কোট (অটো, বদলানো যাবে)",100,"বর্গফুট"],["rate","প্রতি লিটার রঙের দাম",650,"টাকা"]],
  calc:function(v){var r=CALC.paint(v);return{cost:r.cost,lines:[["দেয়ালের ক্ষেত্রফল",fmt(r.area)+" বর্গফুট"],
-   ["রং লাগবে",fmt(r.litre,1)+" লিটার"]],
+   ["রং লাগবে",fmt(r.litre,1)+" লিটার"],["প্রাইমার (১ কোট, আনুমানিক)",fmt(r.primer,1)+" লিটার"],["পুটি (আনুমানিক)",fmt(r.putty)+" কেজি"]],
   formula:"রং (লিটার) = ক্ষেত্রফল × কোট ÷ ১০০<br>(১ লিটারে ১ কোটে প্রায় ১০০ বর্গফুট)"}}},
 {id:"sanitary",icon:"🚿",bg:"#e1f5fe",name:"স্যানিটারি",sub:"বাথরুমের সংখ্যা দিলেই খরচ বের হবে",
  fields:[["bath","বাথরুমের সংখ্যা",2,"টা"],["rate","প্রতি বাথরুমের খরচ",45000,"টাকা"],
-  ["kitchen","রান্নাঘরের সংখ্যা",1,"টা"],["rate2","প্রতি রান্নাঘরের খরচ",15000,"টাকা"]],
- calc:function(v){var r=CALC.sanitary(v);return{cost:r.cost,lines:[["বাথরুম",fmt(v.bath)+" টা"],["রান্নাঘর",fmt(v.kitchen)+" টা"]],
+  ["kitchen","রান্নাঘরের সংখ্যা",1,"টা"],["pipe","প্রতি বাথরুমে পাইপ (অটো, বদলানো যাবে)",30,"ফুট"],["rate2","প্রতি রান্নাঘরের খরচ",15000,"টাকা"]],
+ calc:function(v){var r=CALC.sanitary(v);return{cost:r.cost,lines:[["বাথরুম",fmt(v.bath)+" টা"],["রান্নাঘর",fmt(v.kitchen)+" টা"],["কমোড/প্যান (আনুমানিক)",fmt(v.bath)+" টা"],["বেসিন (আনুমানিক)",fmt(v.bath)+" টা"],["শাওয়ার (আনুমানিক)",fmt(v.bath)+" টা"],["কল/ট্যাপ (আনুমানিক)",fmt(v.bath*2+v.kitchen)+" টা"],["রান্নাঘরের সিংক (আনুমানিক)",fmt(v.kitchen)+" টা"],["পাইপ (আনুমানিক)",fmt(v.bath*(v.pipe||30)+v.kitchen*15)+" ফুট"]],
   formula:"খরচ = বাথরুম × প্রতি বাথরুমের খরচ + রান্নাঘর × প্রতি রান্নাঘরের খরচ"}}},
 {id:"electric",icon:"💡",bg:"#fff8e1",name:"ইলেকট্রিক",sub:"পয়েন্টের সংখ্যা দিলেই খরচ বের হবে",
- fields:[["light","লাইট পয়েন্ট",10,"টা"],["fan","ফ্যান পয়েন্ট",4,"টা"],["socket","সকেট পয়েন্ট",8,"টা"],["rate","প্রতি পয়েন্টের খরচ",1200,"টাকা"]],
- calc:function(v){var r=CALC.electric(v);return{cost:r.cost,lines:[["মোট পয়েন্ট",fmt(r.points)+" টা"]],
+ fields:[["light","লাইট পয়েন্ট",10,"টা"],["fan","ফ্যান পয়েন্ট",4,"টা"],["socket","সকেট পয়েন্ট",8,"টা"],["wire","প্রতি পয়েন্টে তার (অটো, বদলানো যাবে)",25,"ফুট"],["rate","প্রতি পয়েন্টের খরচ",1200,"টাকা"]],
+ calc:function(v){var r=CALC.electric(v);return{cost:r.cost,lines:[["লাইট পয়েন্ট",fmt(v.light)+" টা"],["ফ্যান পয়েন্ট",fmt(v.fan)+" টা"],["সকেট পয়েন্ট",fmt(v.socket)+" টা"],["মোট পয়েন্ট",fmt(r.points)+" টা"],["তার (আনুমানিক)",fmt(r.points*(v.wire||25))+" ফুট = "+fmt(r.points*(v.wire||25)/328,1)+" কয়েল"],["সুইচ বোর্ড (আনুমানিক)",fmt(r.points)+" টা"]],
   formula:"মোট পয়েন্ট = লাইট + ফ্যান + সকেট<br>খরচ = মোট পয়েন্ট × প্রতি পয়েন্টের খরচ"}}},
 {id:"rebar",icon:"🔗",bg:"#eceff1",name:"রড (bar bending)",sub:"রডের মাপ দিলেই ওজন বের হবে",
  fields:[["dia","রডের ব্যাস (ডায়া)",0,"মিমি",[["8","৮ মিমি"],["10","১০ মিমি"],["12","১২ মিমি"],["16","১৬ মিমি"],["20","২০ মিমি"],["25","২৫ মিমি"]]],
-  ["len","প্রতি রডের দৈর্ঘ্য",40,"ফুট"],["count","রডের সংখ্যা",50,"টা"],["rate","প্রতি কেজি রডের দাম",95,"টাকা"]],
- calc:function(v){var r=CALC.rebar(v);return{cost:r.cost,lines:[["মোট দৈর্ঘ্য",fmt(r.lenM,1)+" মিটার"],
+  ["len","প্রতি রডের দৈর্ঘ্য",40,"ফুট"],["count","রডের সংখ্যা",50,"টা"],["waste","বাড়তি/কাটা রড (অটো, বদলানো যাবে)",5,"%"],["rate","প্রতি কেজি রডের দাম",95,"টাকা"]],
+ calc:function(v){var r=CALC.rebar(v);return{cost:r.cost,lines:[["রড",fmt(v.count)+" টা"],["মোট দৈর্ঘ্য",fmt(r.lenM,1)+" মিটার"],
    ["রডের ওজন",fmt(r.kg)+" কেজি"],["টনে",fmt(r.ton,2)+" টন"]],
   formula:"ওজন (কেজি) = ডায়া² ÷ ১৬২ × দৈর্ঘ্য (মিটার)<br>খরচ = ওজন × প্রতি কেজির দাম"}}},
 {id:"road",icon:"🛣️",bg:"#e8eaf6",name:"রাস্তা/ড্রেন",sub:"মাপ দিলেই খরচ বের হবে",
- fields:[["L","দৈর্ঘ্য",100,"ফুট"],["W","প্রস্থ",10,"ফুট"],["thick","পুরুত্ব",6,"ইঞ্চি"],["rate","প্রতি বর্গফুট rate",350,"টাকা"]],
+ fields:[["L","দৈর্ঘ্য",100,"ফুট"],["W","প্রস্থ",10,"ফুট"],["thick","পুরুত্ব",6,"ইঞ্চি"],["bitumen","প্রতি বর্গফুটে বিটুমিন (অটো, বদলানো যাবে)",0.15,"কেজি"],["rate","প্রতি বর্গফুট rate",350,"টাকা"]],
  calc:function(v){var r=CALC.road(v);return{cost:r.cost,lines:[["ক্ষেত্রফল",fmt(r.area)+" বর্গফুট"],
-   ["আয়তন",fmt(r.vol)+" ঘনফুট"]],
+   ["আয়তন/পাথর-খোয়া (আনুমানিক)",fmt(r.vol)+" ঘনফুট"],["বিটুমিন (আনুমানিক)",fmt(r.area*(v.bitumen||0))+" কেজি"]],
   formula:"ক্ষেত্রফল = দৈর্ঘ্য × প্রস্থ<br>খরচ = ক্ষেত্রফল × প্রতি বর্গফুট rate"}}}
 ];
 var BYID={};MODULES.forEach(function(m){BYID[m.id]=m});
@@ -290,11 +291,11 @@ function fieldHtml(f,val){
  return '<div class="field"><label>'+esc(f[1])+'</label><div class="inp"><input id="'+id+'" type="number" inputmode="decimal" min="0" value="'+val+'" oninput="recalc()"><span>'+esc(f[3])+'</span></div>'+note+'</div>';
 }
 function readVals(m){var v={};m.fields.forEach(function(f){var el=document.getElementById("f_"+f[0]);
- v[f[0]]=f[4]?(isNaN(parseFloat(el.value))?el.value:parseFloat(el.value)):num(el.value,f[2])});return v}
+ v[f[0]]=f[4]?(/^[0-9.]+$/.test(el.value)?parseFloat(el.value):el.value):num(el.value,f[2])});return v}
 
 function resultHtml(m,r){
  return '<div class="card"><h3>মোট আনুমানিক খরচ</h3><div class="total">'+taka(r.cost)+'</div>'
-  +'<div class="note">'+words(r.cost)+'</div>'
+  +'<div class="note">'+words(r.cost)+'</div><h3 style="margin-top:14px">পরিমাণ — কী কী লাগবে</h3>'
   +r.lines.map(function(l){return '<div class="rline"><span>'+esc(l[0])+'</span><b>'+esc(l[1])+'</b></div>'}).join("")
   +'<div class="formula">'+rateNote(m)+'</div>'
   +'<div class="warn">rate কম-বেশি হতে পারে — এটা সরকারি PWD rate (2022 2nd Revised), যেখানে যাচাই হয়নি সেখানে আনুমানিক। নিজের এলাকার rate edit করে বসাতে পারো; না বসালে সরকারিটাই থাকবে।</div>'
@@ -321,7 +322,7 @@ function recalcLand(){
  var lines=[["জমি",fmt(r.sqft)+" স্কয়ার ফুট = "+fmt(r.decimal,2)+" শতাংশ = "+fmt(r.katha,2)+" কাঠা"],
   ["প্রতি তলা (অটো)",fmt(r.perFloor)+" স্কয়ার ফুট"],["মোট ফ্লোর",fmt(r.totalFloor)+" স্কয়ার ফুট"],
   ["বাড়ির মান",QUALITY_LABELS[QUALITY]+" ("+ZONES[ZONE]+") — প্রতি স্কয়ার ফুট "+fmt(v.rate)+" টাকা"],
-  ["ফাউন্ডেশন (২০%)",taka(r.foundation)],["কাঠামো (৪৫%)",taka(r.structure)],["ফিনিশিং (৩৫%)",taka(r.finishing)]];
+  ["ফাউন্ডেশন (২০%)",taka(r.foundation)],["কাঠামো (৪৫%)",taka(r.structure)],["ফিনিশিং (৩৫%)",taka(r.finishing)],["সিমেন্ট (আনুমানিক)",fmt(r.totalFloor*0.4)+" ব্যাগ"],["রড (আনুমানিক)",fmt(r.totalFloor*3.5)+" কেজি = "+fmt(r.totalFloor*3.5/1000,1)+" টন"],["ইট (আনুমানিক)",fmt(r.totalFloor*8)+" টা"],["বালু (আনুমানিক)",fmt(r.totalFloor*1.0)+" ঘনফুট"],["পাথর/খোয়া (আনুমানিক)",fmt(r.totalFloor*0.8)+" ঘনফুট"]];
  lastResult={name:"জমি ও বাড়ির খরচ ("+fmt(v.floors)+" তলা)",cost:r.cost,lines:lines};
  document.getElementById("result").innerHTML=resultHtml(BYID.land,{cost:r.cost,lines:lines,
   formula:"জমি (স্কয়ার ফুট) = দৈর্ঘ্য × প্রস্থ<br>শতাংশ = স্কয়ার ফুট ÷ ৪৩৫.৬ &nbsp;|&nbsp; কাঠা = স্কয়ার ফুট ÷ ৭২০<br>প্রতি তলা = জমি × "+fmt(v.cov)+"% (ছাড় বাদে)<br>মোট খরচ = প্রতি তলা × তলা × প্রতি স্কয়ার ফুট rate"});
@@ -379,7 +380,6 @@ function render(){
     +'<div style="margin-top:10px;text-align:right"><button class="del" onclick="delSaved('+i+')">মুছে ফেলো</button></div></div>'}).join("")
    +'<div class="card"><h3>সব মিলিয়ে মোট</h3><div class="total">'+taka(tot)+'</div><div class="note">'+words(tot)+'</div>'
    +'<button class="btn" onclick="go(\'support\')">Support</button>'
-  +'<button class="btn ghost" onclick="go(adminToken()?\'admin\':\'adminLogin\')">অ্যাডমিন</button>'
   +'<button class="btn ghost small" onclick="clearSaved()">সব হিসাব মুছে ফেলো</button></div>';
   return;
  }
@@ -402,12 +402,11 @@ function render(){
  /* settings */
  header("সেটিং","অ্যাপ সম্পর্কে","⚙️",true);
  app.innerHTML='<div class="card"><h3>সাইট এস্টিমেটর</h3>'
-  +'<div class="rline"><span>ভার্সন</span><b>'+bn(APP_VERSION)+'</b></div>'
+  +'<div class="rline" onclick="tapVersion()"><span>ভার্সন</span><b>'+bn(APP_VERSION)+'</b></div>'
   +'<div class="rline"><span>যোগ করা হিসাব</span><b>'+fmt(saved.length)+' টা</b></div>'
   +'<div class="note">শুধু মাপ দিলেই হিসাব বের হয়।</div>'
   +'<div class="warn">rate সরকারি PWD Schedule of Rates 2022 (2nd Revised) অনুযায়ী, এলাকা অনুযায়ী কম-বেশি হতে পারে; যেখানে যাচাই হয়নি সেখানে আনুমানিক। নিজের এলাকার rate edit করে বসাতে পারো, না বসালে সরকারিটাই থাকবে। এই হিসাব দিয়ে কাঠামোর নকশা (structural design) হয় না।</div>'
   +'<button class="btn" onclick="go(\'support\')">Support</button>'
-  +'<button class="btn ghost" onclick="go(adminToken()?\'admin\':\'adminLogin\')">অ্যাডমিন</button>'
   +'<button class="btn ghost small" onclick="clearSaved()">সব হিসাব মুছে ফেলো</button></div>';
 }
 function copyReport(){
@@ -426,11 +425,14 @@ function copyReport(){
    মেস ম্যানেজারের নোটিশ/আপডেটের সঙ্গে গুলাবে না। Support একই
    supportThreads-এ app="site-estimator" ট্যাগসহ যায়। হিসাব অফলাইনে
    চলবে; অ্যাডমিন/সাপোর্ট/নোটিশের জন্য ইন্টারনেট লাগবে। */
-var ADMIN_EMAIL="emonelan32@gmail.com";
+var DEFAULT_ADMIN_EMAIL="emonelan72@gmail.com";
+var ADMIN_EMAIL=DEFAULT_ADMIN_EMAIL;try{var ae=localStorage.getItem("site-estimator-admin-email");if(ae&&ae!=="emonelan32@gmail.com")ADMIN_EMAIL=ae}catch(e){}
+var versionTaps=0,versionTapAt=0;
+function tapVersion(){var now=Date.now();if(now-versionTapAt>3000)versionTaps=0;versionTapAt=now;versionTaps++;if(versionTaps>=7){versionTaps=0;go(adminToken()?'admin':'adminLogin')}}
 var FIREBASE_CONFIG={"apiKey": "AIzaSyButhHXQrByomq4GaU9DfFCodiDmVOYjdM", "authDomain": "mess-manager-a6974.firebaseapp.com", "projectId": "mess-manager-a6974", "storageBucket": "mess-manager-a6974.firebasestorage.app", "messagingSenderId": "165719444336", "appId": "1:165719444336:web:af7161136b874f485c9db5"};
 var CONFIG_DOC="appConfig/site-estimator";
 var DEFAULT_UPDATE_URL="https://github.com/emonelan706-code/site-estimator/releases/download/v1.0/site-estimator.apk";
-var remoteConfig={noticeText:"",noticeAt:0,updateVersion:"",updateUrl:"",updateAt:0};
+var remoteConfig={noticeText:"",noticeAt:0,updateVersion:"",updateUrl:"",updateAt:0,adminEmail:""};
 try{var rc=JSON.parse(localStorage.getItem("site-estimator-remote-config")||"null");if(rc)remoteConfig=rc}catch(e){}
 var supportMsgs=[],supportError="",supportLoaded=false;
 var adminData={users:null,usersError:"",threads:[],supportError:"",loaded:false};
@@ -445,7 +447,9 @@ function fetchJson(url,opts){return fetch(url,opts).then(function(r){return r.js
 function errText(e){if(!navigator.onLine)return "ইন্টারনেট নাই — ইন্টারনেট চালু করে আবার চেষ্টা করো।";if(e&&(e.status===403||e.code==="PERMISSION_DENIED"))return "সার্ভারের অনুমতি পাওয়া যায়নি (Firestore rules-এ এই অ্যাপের path-এর অনুমতি লাগতে পারে)।";if(e&&e.status===404)return "সার্ভারে তথ্য পাওয়া যায়নি।";return "লোড হয়নি — ইন্টারনেট চালু করে আবার চেষ্টা করো।"}
 function applyRemoteConfig(d){d=d||{};var n=d.notice||{},u=d.update||{};
  remoteConfig={noticeText:String(n.text||d.noticeText||""),noticeAt:+n.updatedAt||+d.noticeAt||0,
-  updateVersion:String(u.version||""),updateUrl:String(u.url||""),updateAt:+u.updatedAt||0};
+  updateVersion:String(u.version||""),updateUrl:String(u.url||""),updateAt:+u.updatedAt||0,
+  adminEmail:String(d.adminEmail||"").trim().toLowerCase()};
+ if(remoteConfig.adminEmail){ADMIN_EMAIL=remoteConfig.adminEmail;try{localStorage.setItem("site-estimator-admin-email",ADMIN_EMAIL)}catch(e){}}
  try{localStorage.setItem("site-estimator-remote-config",JSON.stringify(remoteConfig))}catch(e){}}
 function loadRemoteConfig(){var h={};var t=adminToken();if(t)h.Authorization="Bearer "+t;
  return fetchJson(fsUrl(CONFIG_DOC),{headers:h}).then(function(doc){applyRemoteConfig(fsFields(doc.fields||{}));if(view==="home"||view==="admin")render()})
@@ -485,20 +489,24 @@ function sendSupport(){var text=document.getElementById("supText").value.trim();
  fetchJson(fsUrl("supportThreads/"+encodeURIComponent(supportThreadId())+"/messages"),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)})
  .then(function(){toast("মেসেজ পাঠানো হয়েছে ✅");supportLoaded=false;loadSupport(true)})
  .catch(function(e){supportError=errText(e);render()})}
-function adminLoginHtml(){return '<div class="card"><h3>অ্যাডমিন লগইন</h3><div class="note">অ্যাকাউন্ট: '+esc(ADMIN_EMAIL)+'</div>'
- +'<div class="field" style="margin-top:12px"><label>পাসওয়ার্ড</label><div class="inp"><input id="admPass" type="password" autocomplete="current-password" placeholder="পাসওয়ার্ড"></div></div>'
+function adminLoginHtml(){return '<div class="card"><h3>অ্যাডমিন লগইন</h3>'
+ +'<div class="field" style="margin-top:12px"><label>ইমেইল</label><div class="inp"><input id="admEmail" type="email" autocomplete="username" value="'+esc(ADMIN_EMAIL)+'"></div></div>'
+ +'<div class="field"><label>পাসওয়ার্ড</label><div class="inp"><input id="admPass" type="password" autocomplete="current-password" placeholder="পাসওয়ার্ড"></div></div>'
  +'<div id="admLoginErr"></div><button class="btn" onclick="adminLogin()">লগইন</button>'
  +'<div class="note">ইন্টারনেট লাগবে। পাসওয়ার্ড অ্যাপে সেভ হয় না।</div></div>'}
 function adminLogin(){var pass=document.getElementById("admPass").value;var err=document.getElementById("admLoginErr");
- if(!pass){err.innerHTML='<div class="err">পাসওয়ার্ড দাও।</div>';return}
+ var email=String(document.getElementById("admEmail").value||"").trim().toLowerCase();
+ if(!email||!pass){err.innerHTML='<div class="err">ইমেইল আর পাসওয়ার্ড দাও।</div>';return}
  var key=encodeURIComponent(FIREBASE_CONFIG.apiKey);
- fetchJson("https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key="+key,
-  {method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email:ADMIN_EMAIL,password:pass,returnSecureToken:true})})
+ loadRemoteConfig().then(function(){
+ if(email!==ADMIN_EMAIL)throw new Error("not-admin");
+ return fetchJson("https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key="+key,
+  {method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email:email,password:pass,returnSecureToken:true})})})
  .then(function(j){return fetchJson("https://identitytoolkit.googleapis.com/v1/accounts:lookup?key="+key,
    {method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({idToken:j.idToken})})
-   .then(function(l){var u=(l.users||[])[0]||{};if(String(u.email||"").toLowerCase()!==ADMIN_EMAIL)throw new Error("not-admin");
+   .then(function(l){var u=(l.users||[])[0]||{};if(String(u.email||"").toLowerCase()!==email)throw new Error("not-admin");
     if(!u.emailVerified)throw new Error("not-verified");
-    try{sessionStorage.setItem("site-estimator-admin",JSON.stringify({token:j.idToken,exp:Date.now()+ (+j.expiresIn||3600)*1000-60000}))}catch(e){}
+    try{sessionStorage.setItem("site-estimator-admin",JSON.stringify({email:email,token:j.idToken,exp:Date.now()+ (+j.expiresIn||3600)*1000-60000}))}catch(e){}
     toast("অ্যাডমিন লগইন হয়েছে ✅");go("admin")})})
  .catch(function(e){err.innerHTML='<div class="err">'+esc(e.message==="not-verified"?"এই অ্যাকাউন্টের ইমেইল Firebase-এ verified না, তাই অ্যাডমিন প্যানেল খুলবে না।":(!navigator.onLine?"ইন্টারনেট নাই — ইন্টারনেট চালু করে আবার চেষ্টা করো।":"লগইন হয়নি — পাসওয়ার্ড ঠিক আছে কিনা দেখো।"))+'</div>'})}
 function adminLogout(){try{sessionStorage.removeItem("site-estimator-admin")}catch(e){}adminData={users:null,usersError:"",threads:[],supportError:"",loaded:false};go("settings")}
@@ -536,6 +544,10 @@ function adminHtml(){if(!adminToken())return '<div class="card"><h3>অ্যা
  if(users&&users.length)h+=users.slice(0,100).map(function(u){return '<div class="rline"><span>'+esc(u.name||"ব্যবহারকারী")+'</span><b>'+esc(u.email||"")+'</b></div>'}).join("");
  else h+='<div class="empty">'+(adminData.loaded?"Registered user দেখা যাচ্ছে না।":"লোড হইতেছে…")+'</div>';
  h+='<div class="note">এটা একই Firebase project-এর registered user list (মেস ম্যানেজারসহ)। সাপোর্টে যোগাযোগ করা সাইট এস্টিমেটর user উপরের inbox-এ দেখা যাবে।</div></div>';
+ h+='<div class="card"><h3>অ্যাডমিন ইমেইল বদলাও</h3><div class="note">এখনকার অ্যাডমিন: '+esc(ADMIN_EMAIL)+'</div>'
+  +'<div class="field" style="margin-top:12px"><label>নতুন অ্যাডমিন ইমেইল</label><div class="inp"><input id="admNewEmail" type="email" placeholder="নতুন ইমেইল"></div></div>'
+  +'<div class="note">বদলালে পরের বার ওই নতুন ইমেইল দিয়েই অ্যাডমিন লগইন হবে। নতুন ইমেইলের Firebase অ্যাকাউন্ট থাকতে হবে আর ইমেইল verified থাকতে হবে; পাসওয়ার্ড হবে ওই অ্যাকাউন্টেরটাই।</div>'
+  +'<button class="btn" onclick="saveAdminEmail()">নতুন ইমেইল সেভ করো</button></div>';
  h+='<div class="card"><button class="btn ghost" onclick="adminLogout()">লগআউট</button></div>';
  return h}
 function toggleThread(id){adminOpenThread=adminOpenThread===id?"":id;render()}
@@ -566,6 +578,10 @@ function clearNotice(){saveConfig({notice:fsEncode({text:"",updatedAt:Date.now()
 function saveUpdate(){var v=document.getElementById("admUpdVer").value.trim(),url=document.getElementById("admUpdUrl").value.trim()||DEFAULT_UPDATE_URL;
  if(!/^\d+(\.\d+)*$/.test(v)){toast("ভার্সন ঠিক করে লিখো, যেমন 1.1");return}
  saveConfig({update:fsEncode({version:v,url:url,updatedAt:Date.now()}),updatedBy:fsEncode(ADMIN_EMAIL),updatedAt:fsEncode({__ts:Date.now()})},["update","updatedBy","updatedAt"],"আপডেট সেভ হয়েছে ✅")}
+function saveAdminEmail(){var email=String(document.getElementById("admNewEmail").value||"").trim().toLowerCase();
+ if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){toast("ঠিক ইমেইল লিখো");return}
+ if(!confirm("অ্যাডমিন ইমেইল বদলে "+email+" করবে? পরের লগইন ওই ইমেইল দিয়েই হবে।"))return;
+ saveConfig({adminEmail:fsEncode(email),updatedBy:fsEncode(ADMIN_EMAIL),updatedAt:fsEncode({__ts:Date.now()})},["adminEmail","updatedBy","updatedAt"],"অ্যাডমিন ইমেইল বদলেছে ✅").then(function(){ADMIN_EMAIL=email;try{localStorage.setItem("site-estimator-admin-email",email)}catch(e){}adminLogout()})}
 function clearUpdate(){saveConfig({update:fsEncode({version:"",url:"",updatedAt:Date.now()}),updatedBy:fsEncode(ADMIN_EMAIL),updatedAt:fsEncode({__ts:Date.now()})},["update","updatedBy","updatedAt"],"আপডেট সরানো হয়েছে")}
 function adminReply(threadId){var text=document.getElementById("admReply").value.trim();if(!text){toast("আগে উত্তর লিখো");return}
  var t=adminData.threads.filter(function(x){return x.id===threadId})[0]||{};
