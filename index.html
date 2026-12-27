@@ -497,7 +497,6 @@ function render(){
  if(view==="home"){
   header("সাইট এস্টিমেটর","মাপ দিলেই হিসাব বের হবে","🏗️",false);
   app.innerHTML=homeBanners()+'<div class="card"><div class="frow">'+zoneHtml()+'</div></div>'
-   +'<button class="btn" onclick="shareApp()">📤 অ্যাপ শেয়ার করো</button>'
    +'<h2>সব মডিউল</h2><div class="grid" id="grid"></div>'
    +'';
   renderGrid();return;
@@ -576,6 +575,7 @@ function render(){
   +'<div class="rline"><span>যোগ করা হিসাব</span><b>'+fmt(saved.length)+' টা</b></div>'
   +'<div class="note">শুধু মাপ দিলেই হিসাব বের হয়।</div>'
   +'<div class="warn">rate সরকারি PWD Schedule of Rates 2022 (2nd Revised) অনুযায়ী, এলাকা অনুযায়ী কম-বেশি হতে পারে; যেখানে যাচাই হয়নি সেখানে আনুমানিক। নিজের এলাকার rate edit করে বসাতে পারো, না বসালে সরকারিটাই থাকবে। এই হিসাব দিয়ে কাঠামোর নকশা (structural design) হয় না।</div>'
+  +'<button class="btn" onclick="shareApp()">📤 অ্যাপ শেয়ার করো</button>'
   +'<button class="btn" onclick="go(\'support\')">Support</button>'
   +'<button class="btn ghost small" onclick="clearSaved()">সব হিসাব মুছে ফেলো</button></div>';
 }
