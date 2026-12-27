@@ -86,6 +86,12 @@ label{font-size:14.5px;color:var(--mut);display:block;margin-bottom:6px}
 .shareRow .schev{flex:0 0 auto;font-size:24px;font-weight:700;color:var(--green)}
 .back{background:#fff;color:var(--teal);border:0;border-radius:999px;font:inherit;font-weight:700;padding:8px 16px;cursor:pointer;margin-top:14px}
 .total{font-size:31px;font-weight:900;color:var(--green);line-height:1.2;overflow-wrap:anywhere}
+.stickyTotal{position:sticky;top:8px;z-index:40}
+.stickyTotal .card{padding:14px 18px;box-shadow:0 8px 24px rgba(10,40,50,.16);border:1.5px solid var(--green)}
+.stickyTotal h3{margin-bottom:2px;font-size:16px;color:var(--mut)}
+.stickyTotal .total{font-size:29px}
+.stickyTotal .note{margin-top:2px;font-size:13px}
+.stickyTotal .btn{padding:13px;margin-top:10px}
 .rline{display:flex;justify-content:space-between;gap:12px;min-width:0;padding:9px 0;border-bottom:1px dashed var(--line);font-size:16px}
 .rline:last-child{border-bottom:0}
 .rline>span{flex:0 1 auto;max-width:46%;min-width:0;overflow-wrap:break-word}
@@ -112,7 +118,7 @@ textarea.inp2{width:100%;max-width:100%;border:1.5px solid var(--line);border-ra
 .thread{width:100%;text-align:left;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:9px;font:inherit;color:var(--ink);cursor:pointer}.thread b,.thread small{display:block;overflow-wrap:anywhere}.thread small{color:var(--mut);margin-top:3px;line-height:1.45}
 .err{background:#fdecec;color:#9b1c1c;border-radius:12px;padding:11px 13px;line-height:1.55;margin-bottom:12px;overflow-wrap:anywhere}
 @media(max-width:380px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}h1{font-size:24px}main{padding:14px 10px}.card{padding:14px}.auto3{gap:6px}.auto3 .v{font-size:18px}.total{font-size:27px}.rline{font-size:15px}}
-@media print{nav,.btn,.back,.search{display:none}body{padding:0;background:#fff}}
+@media print{nav,.btn,.back,.search,.stickyTotal{display:none}body{padding:0;background:#fff}}
 </style>
 </head>
 <body>
@@ -496,21 +502,28 @@ function readVals(m){var v={};m.fields.forEach(function(f){var el=document.getEl
  if(f[4])v[f[0]]=NUM_OPTS[f[0]]?num(el.value,f[2]):el.value;
  else v[f[0]]=f[5]==="text"?el.value:num(el.value,f[2])});return v}
 
-function resultHtml(m,r){
+function resultTopHtml(m,r){
  return '<div class="card"><h3>মোট আনুমানিক খরচ</h3><div class="total">'+taka(r.cost)+'</div>'
-  +'<div class="note">'+words(r.cost)+'</div><h3 style="margin-top:14px">পরিমাণ — কী কী লাগবে</h3>'
+  +'<div class="note">'+words(r.cost)+'</div>'
+  +'<button class="btn" onclick="addSaved()">হিসাবে যোগ করো</button></div>';
+}
+function resultHtml(m,r){
+ return '<div class="card"><h3>বিবরণ — পরিমাণ, কী কী লাগবে</h3>'
   +(ZONE_MANUAL?'<div class="rline"><span>এলাকা</span><b>'+esc(ZONE_MANUAL_NAME.trim())+'</b></div>':"")
   +r.lines.map(function(l){return '<div class="rline"><span>'+esc(l[0])+'</span><b>'+esc(l[1])+'</b></div>'}).join("")
   +'<div class="formula">'+rateNote(m)+'</div>'
-  +'<div class="warn">rate কম-বেশি হতে পারে — এটা সরকারি PWD rate 2026, যেখানে যাচাই হয়নি সেখানে আনুমানিক। নিজের এলাকার rate edit করে বসাতে পারো; না বসালে সরকারিটাই থাকবে।</div>'
-  +'<button class="btn" onclick="addSaved()">হিসাবে যোগ করো</button></div>';
+  +'<div class="warn">rate কম-বেশি হতে পারে — এটা সরকারি PWD rate 2026, যেখানে যাচাই হয়নি সেখানে আনুমানিক। নিজের এলাকার rate edit করে বসাতে পারো; না বসালে সরকারিটাই থাকবে।</div></div>';
+}
+function setResult(m,r){
+ var t=document.getElementById("resultTop");if(t)t.innerHTML=resultTopHtml(m,r);
+ setResult(m,r);
 }
 var lastResult=null;
 function recalc(){
  var m=BYID[current];if(!m)return;
  if(m.custom){recalcLand();return}
  var v=readVals(m),r=m.calc(v);lastResult={name:m.name,cost:r.cost,lines:r.lines};
- document.getElementById("result").innerHTML=resultHtml(m,r);
+ setResult(m,r);
 }
 function recalcLand(keep){
  var v={sqft:landSqft(),
@@ -533,7 +546,7 @@ function recalcLand(keep){
   ["বাড়ির মান",(QUALITY_MANUAL?QUALITY_MANUAL_NAME.trim():QUALITY_LABELS[QUALITY])+" ("+(ZONE_MANUAL?ZONE_MANUAL_NAME.trim():ZONES[ZONE])+") — প্রতি স্কয়ার ফুট "+fmt(v.rate)+" টাকা"],
   ["ফাউন্ডেশন (২০%)",taka(r.foundation)],["কাঠামো (৪৫%)",taka(r.structure)],["ফিনিশিং (৩৫%)",taka(r.finishing)],["সিমেন্ট (আনুমানিক)",fmt(r.totalFloor*0.4)+" ব্যাগ"],["রড (আনুমানিক)",fmt(r.totalFloor*3.5)+" কেজি = "+fmt(r.totalFloor*3.5/1000,1)+" টন"],["ইট (আনুমানিক)",fmt(r.totalFloor*8)+" টা"],["বালু (আনুমানিক)",fmt(r.totalFloor*1.0)+" ঘনফুট"],["পাথর/খোয়া (আনুমানিক)",fmt(r.totalFloor*0.8)+" ঘনফুট"]];
  lastResult={name:"জমি ও বাড়ির খরচ ("+fmt(v.floors)+" তলা)",cost:r.cost,lines:lines};
- document.getElementById("result").innerHTML=resultHtml(BYID.land,{cost:r.cost,lines:lines,
+ setResult(BYID.land,{cost:r.cost,lines:lines,
   formula:"জমি (স্কয়ার ফুট) = দৈর্ঘ্য × প্রস্থ<br>শতাংশ = স্কয়ার ফুট ÷ ৪৩৫.৬ &nbsp;|&nbsp; কাঠা = স্কয়ার ফুট ÷ ৭২০<br>প্রতি তলা = জমি × "+fmt(v.cov)+"% (ছাড় বাদে)<br>মোট খরচ = প্রতি তলা × তলা × প্রতি স্কয়ার ফুট rate"});
 }
 function addSaved(){
@@ -558,7 +571,8 @@ function render(){
   var m=BYID[current]||MODULES[0];current=m.id;
   header(m.name,m.sub,m.icon,true);
   if(m.custom){
-   app.innerHTML='<div class="card"><div class="frow">'+zoneHtml()+'</div></div>'
+   app.innerHTML='<div class="stickyTotal" id="resultTop"></div>'
+    +'<div class="card"><div class="frow">'+zoneHtml()+'</div></div>'
     +'<div class="card"><h3>১. জমির মাপ</h3><div class="frow">'+landShapeHtml()
     +(LAND_SHAPE==="tri"
       ? fieldHtml(["base","ভূমি",60,"ফুট"],60)+fieldHtml(["triH","উচ্চতা",40,"ফুট"],40)
@@ -592,7 +606,8 @@ function render(){
    if(f[0]==="rate"&&m.id==="doorwin")val=WOOD_RATES[WOOD_TYPE];
    else if(f[0]==="rate"&&PWD_RATES[m.id])val=PWD_RATES[m.id][pwdZone()];
    return fieldHtml(f,val)}).join("");
-  app.innerHTML='<div class="card"><h3>মাপ দাও</h3><div class="frow">'+zoneHtml()+fields+'</div>'
+  app.innerHTML='<div class="stickyTotal" id="resultTop"></div>'
+   +'<div class="card"><h3>মাপ দাও</h3><div class="frow">'+zoneHtml()+fields+'</div>'
    +'</div><div id="result"></div>';
   recalc();return;
  }
