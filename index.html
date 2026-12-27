@@ -187,7 +187,7 @@ var MODULES=[
 {id:"brick",icon:"🧱",bg:"#fde8e8",name:"ইটের গাঁথুনি",sub:"দেয়ালের মাপ দিলেই ইট বের হবে",
  fields:[["L","দেয়ালের দৈর্ঘ্য",20,"ফুট"],["H","দেয়ালের উচ্চতা",10,"ফুট"],
   ["thick","দেয়ালের পুরুত্ব",5,"ইঞ্চি",[["5","৫ ইঞ্চি"],["10","১০ ইঞ্চি"],["7.5","৭.৫ ইঞ্চি"]]],
-  ["open","দরজা-জানালার জায়গা বাদ",20,"বর্গফুট"],["waste","বাড়তি/ভাঙা ইট (অটো, বদলানো যাবে)",5,"%"],["rate","প্রতি ইটের দাম",12,"টাকা"]],
+  ["open","দরজা-জানালার জায়গা বাদ",20,"বর্গফুট"],["waste","বাড়তি/ভাঙা ইট (অটো, বদলানো যাবে)",5,"%"],["rate","প্রতি ইটের দাম (অটো, বদলানো যাবে)",11,"টাকা"]],
  calc:function(v){var thick=v.thick>0?v.thick:5;var r=CALC.brick(Object.assign({},v,{thick:thick}));return{cost:r.cost,lines:[["দেয়ালের পুরুত্ব",fmt(thick,thick%1?1:0)+" ইঞ্চি"],["দেয়ালের ক্ষেত্রফল",fmt(r.area)+" বর্গফুট"],
    ["ইট লাগবে (বাড়তি সহ)",fmt(r.bricks)+" টা"],["গাঁথুনির সিমেন্ট (আনুমানিক)",fmt(r.cementBags,1)+" ব্যাগ"],["গাঁথুনির বালু (আনুমানিক)",fmt(r.sand,1)+" ঘনফুট"]],
   formula:"ক্ষেত্রফল = দৈর্ঘ্য × উচ্চতা − দরজা-জানালা<br>ইট = ক্ষেত্রফল × "+fmt(r.per,1)+" (প্রতি বর্গফুটে) + ৫% বাড়তি"}}},
@@ -207,10 +207,11 @@ var MODULES=[
    ["টাইলস লাগবে (বাড়তি সহ)",fmt(r.tiles)+" টা"],["বাক্স লাগবে",fmt(r.boxes)+" বাক্স"],["বিছানার সিমেন্ট (আনুমানিক)",fmt(r.cementBags,1)+" ব্যাগ"],["বিছানার বালু (আনুমানিক)",fmt(r.sand,1)+" ঘনফুট"]],
   formula:"ক্ষেত্রফল = দৈর্ঘ্য × প্রস্থ<br>টাইলস = ক্ষেত্রফল × ১.১০ ÷ এক টাইলসের ক্ষেত্রফল"}}},
 {id:"doorwin",icon:"🚪",bg:"#efe6da",name:"দরজা-জানালা",sub:"মাপ দিলেই খরচ বের হবে",
- fields:[["W","প্রস্থ",3,"ফুট"],["H","উচ্চতা",7,"ফুট"],["count","সংখ্যা",5,"টা"],
+ fields:[["dwType","দরজা/জানালার ধরন (আদর্শ মাপ)","রুমের দরজা","",[["main","মেইন দরজা (৩.৫ × ৭ ফুট)","মেইন দরজা"],["room","রুমের দরজা (৩ × ৭ ফুট)","রুমের দরজা"],["bath","বাথরুমের দরজা (২.৫ × ৭ ফুট)","বাথরুমের দরজা"],["win","জানালা (৪ × ৪.৫ ফুট)","জানালা"],["winSmall","ছোট জানালা (৩ × ৪ ফুট)","ছোট জানালা"]]],
+  ["W","প্রস্থ",3,"ফুট"],["H","উচ্চতা",7,"ফুট"],["count","সংখ্যা",5,"টা"],
   ["woodType","কাঠের ধরন","মেহগনি","",[["segun","সেগুন (৩,৫০০ টাকা/ঘনফুট)","সেগুন"],["chittagongSegun","চিটাগাং সেগুন (৩,৫০০ টাকা/ঘনফুট)","চিটাগাং সেগুন"],["gorjon","গর্জন (২,২০০ টাকা/ঘনফুট)","গর্জন"],["shilKoroi","শীল কড়ই (১,৮০০ টাকা/ঘনফুট)","শীল কড়ই"],["gamari","গামারি (১,৩৫০ টাকা/ঘনফুট)","গামারি"],["mehogoni","মেহগনি (১,০০০ টাকা/ঘনফুট)","মেহগনি"],["kerosin","কেরোসিন (১,২০০ টাকা/ঘনফুট)","কেরোসিন"],["aam","আম (৭০০ টাকা/ঘনফুট)","আম"]]],
   ["wood","প্রতি বর্গফুটে কাঠ (অটো, বদলানো যাবে)",0.15,"ঘনফুট"],["rate","প্রতি ঘনফুট কাঠের দাম",1000,"টাকা"]],
- calc:function(v){var r=CALC.doorwin(v);return{cost:r.cost,lines:[["দরজা-জানালা",fmt(v.count)+" টা"],["মোট ক্ষেত্রফল",fmt(r.area)+" বর্গফুট"],["কাঠের ধরন",String(v.woodType||"").trim()||WOOD_LABELS[WOOD_TYPE]],["কাঠ লাগবে (আনুমানিক)",fmt(r.woodVol,1)+" ঘনফুট"]],
+ calc:function(v){var r=CALC.doorwin(v);return{cost:r.cost,lines:[["ধরন",String(v.dwType||"").trim()||DW_LABELS[DW_TYPE]],["মাপ (প্রস্থ × উচ্চতা)",fmt(v.W,v.W%1?1:0)+" × "+fmt(v.H,v.H%1?1:0)+" ফুট"],["দরজা-জানালা",fmt(v.count)+" টা"],["মোট ক্ষেত্রফল",fmt(r.area)+" বর্গফুট"],["কাঠের ধরন",String(v.woodType||"").trim()||WOOD_LABELS[WOOD_TYPE]],["কাঠ লাগবে (আনুমানিক)",fmt(r.woodVol,1)+" ঘনফুট"]],
   formula:"ক্ষেত্রফল = প্রস্থ × উচ্চতা × সংখ্যা<br>কাঠ = ক্ষেত্রফল × প্রতি বর্গফুটে কাঠ<br>খরচ = কাঠ (ঘনফুট) × প্রতিঘনফুটকাঠেরদাম"}}},
 {id:"paint",icon:"🎨",bg:"#fce4ec",name:"রং",sub:"দেয়ালের মাপ দিলেই রং বের হবে",
  fields:[["L","দেয়ালের দৈর্ঘ্য",40,"ফুট"],["H","দেয়ালের উচ্চতা",10,"ফুট"],["coats","কয় কোট রং",2,"কোট"],["coverage","১ লিটারে ১ কোট (অটো, বদলানো যাবে)",100,"বর্গফুট"],["rate","প্রতি লিটার রঙের দাম",650,"টাকা"]],
@@ -254,7 +255,8 @@ var PWD_RATES={
  earth:[6.46,6.37,6,6],
  piling:[976,981,936,919],
  rcc:[479,483,456,445],
- brick:[13,13,12.5,12.5],
+ /* ইট: Emon 27 Dec রাত ৮টা ৩১ — প্রতি ইট অটো ১১ টাকা, দরকার হইলে edit করে বদলে নেওয়া যাবে
+    (সরকারি basic 154-এর 13/13/12.5/12.5 আর অটো বসে না) */
  plaster:[31.9,31.6,30.3,30.3],
  tiles:[175,174,172,172],
  rebar:[89,89,89,89],
@@ -291,6 +293,7 @@ function pickCsel(ev,id,btn,handler,key){ev.stopPropagation();var v=btn.getAttri
  if(handler==="setZone")setZone(v);
  else if(handler==="setQuality")setQuality(v);
  else if(handler==="setWoodType")setWoodType(v);
+ else if(handler==="setDwType")setDwType(v);
  else if(handler==="setLandShape")setLandShape(v);
  else recalc()}
 function cselHtml(id,opts,display,handler,key,typedFn,isNum){
@@ -374,8 +377,20 @@ var WOOD_TYPED_NAME="";
 function setWoodType(t){if(!WOOD_RATES[t])t="mehogoni";WOOD_TYPE=t;WOOD_TYPED_NAME="";try{localStorage.setItem("site-estimator-wood",t)}catch(e){}
  var r=document.getElementById("f_rate");if(r)r.value=WOOD_RATES[t];recalc()}
 function woodTyped(v){WOOD_TYPED_NAME=v;filterCsel("f_woodType",v);recalc()}
-var LAND_SHAPE="rect";try{var ls0=localStorage.getItem("site-estimator-landshape");if(["rect","tri","circle"].indexOf(ls0)>=0)LAND_SHAPE=ls0}catch(e){}
-var LAND_SHAPE_LABELS={rect:"চারকোনা",tri:"ত্রিভুজাকার",circle:"গোলাকার"};
+/* দরজা-জানালার আদর্শ মাপ (Emon 27 Dec রাত ৮টা ৩০): ধরন বাছলে প্রস্থ/উচ্চতা অটো বসে,
+   অন্য মাপ হইলে প্রস্থ/উচ্চতা field edit করে বদলে নেওয়া যায় আগের মতোই */
+var DW_SIZES={main:[3.5,7],room:[3,7],bath:[2.5,7],win:[4,4.5],winSmall:[3,4]};
+var DW_LABELS={main:"মেইন দরজা",room:"রুমের দরজা",bath:"বাথরুমের দরজা",win:"জানালা",winSmall:"ছোট জানালা"};
+var DW_TYPE="room";try{var dw0=localStorage.getItem("site-estimator-dwtype");if(DW_SIZES[dw0])DW_TYPE=dw0}catch(e){}
+var DW_TYPED_NAME="";
+function setDwType(t){if(!DW_SIZES[t])t="room";DW_TYPE=t;DW_TYPED_NAME="";try{localStorage.setItem("site-estimator-dwtype",t)}catch(e){}
+ var w=document.getElementById("f_W"),h=document.getElementById("f_H");
+ if(w)w.value=DW_SIZES[t][0];if(h)h.value=DW_SIZES[t][1];recalc()}
+function dwTyped(v){DW_TYPED_NAME=v;filterCsel("f_dwType",v);
+ var t=v.trim();for(var k in DW_LABELS){if(DW_LABELS[k]===t&&k!==DW_TYPE){setDwType(k);return}}
+ recalc()}
+var LAND_SHAPE="rect";try{var ls0=localStorage.getItem("site-estimator-landshape");if(["rect","tri","circle","penta","hexa","octa"].indexOf(ls0)>=0)LAND_SHAPE=ls0}catch(e){}
+var LAND_SHAPE_LABELS={rect:"চারকোনা",tri:"ত্রিভুজাকার",circle:"গোলাকার",penta:"৫ কোনা",hexa:"৬ কোনা",octa:"৮ কোনা"};
 function setLandShape(v){if(!LAND_SHAPE_LABELS[v])v="rect";LAND_SHAPE=v;try{localStorage.setItem("site-estimator-landshape",v)}catch(e){}render()}
 function landShapeTyped(v){filterCsel("f_landShape",v);
  var t=v.trim();for(var k in LAND_SHAPE_LABELS){if(LAND_SHAPE_LABELS[k]===t&&k!==LAND_SHAPE){setLandShape(k);return}}}
@@ -391,6 +406,8 @@ function landSqft(){
   if(a>0&&b>0&&c>0&&a+b>c&&a+c>b&&b+c>a){var sp=(a+b+c)/2;return Math.sqrt(sp*(sp-a)*(sp-b)*(sp-c))}
   return g("f_base",60)*g("f_triH",40)/2;
  }
+ var polyN={penta:5,hexa:6,octa:8}[LAND_SHAPE];
+ if(polyN){var side=g("f_sidePoly",40);return polyN*side*side/(4*Math.tan(Math.PI/polyN))}
  if(LAND_SHAPE==="circle"){
   var r=g("f_radius");if(!(r>0))r=g("f_dia",40)/2;
   return Math.PI*r*r;
@@ -439,9 +456,10 @@ function fieldHtml(f,val){
  if(f[4]){var opts=f[4],disp=val;
   opts.forEach(function(o){if(String(o[0])===String(val))disp=o[2]!=null?o[2]:o[0]});
   if(f[0]==="woodType"&&WOOD_TYPED_NAME)disp=WOOD_TYPED_NAME;
-  var typed=f[0]==="woodType"?"woodTyped(this.value)":"filterCsel('"+id+"',this.value);recalc()";
+  if(f[0]==="dwType"&&DW_TYPED_NAME)disp=DW_TYPED_NAME;
+  var typed=f[0]==="woodType"?"woodTyped(this.value)":f[0]==="dwType"?"dwTyped(this.value)":"filterCsel('"+id+"',this.value);recalc()";
   return '<div class="field"><label>'+esc(f[1])+'</label><div class="inp">'
-  +cselHtml(id,opts,disp,f[0]==="woodType"?"setWoodType":"recalc",f[0],typed,!!NUM_OPTS[f[0]])
+  +cselHtml(id,opts,disp,f[0]==="woodType"?"setWoodType":f[0]==="dwType"?"setDwType":"recalc",f[0],typed,!!NUM_OPTS[f[0]])
   +(f[3]?'<span>'+esc(f[3])+'</span>':"")+'</div></div>'}
  var note=(f[0]==="rate"||f[0]==="rate2")&&BYID[current]?'<div class="note">'+rateNote(BYID[current])+'</div>':"";
  var isText=f[5]==="text",isMoney=f[0]==="rate"||f[0]==="rate2";
@@ -518,6 +536,9 @@ function render(){
         +fieldHtml(["sideA","বাহু ১ (থাকলে)",0,"ফুট"],0)+fieldHtml(["sideB","বাহু ২ (থাকলে)",0,"ফুট"],0)
         +fieldHtml(["sideC","বাহু ৩ (থাকলে)",0,"ফুট"],0)
         +'<div class="note" style="grid-column:1/-1">তিন বাহুর মাপ দিলে ওইটা দিয়েই হিসাব হবে; না দিলে ভূমি × উচ্চতা ÷ ২।</div>'
+      : ["penta","hexa","octa"].indexOf(LAND_SHAPE)>=0
+      ? fieldHtml(["sidePoly","এক বাহুর মাপ",40,"ফুট"],40)
+        +'<div class="note" style="grid-column:1/-1">সব বাহু সমান ধরে হিসাব হবে — এক বাহুর মাপ দিলেই ক্ষেত্রফল অটো।</div>'
       : LAND_SHAPE==="circle"
       ? fieldHtml(["dia","ব্যাস",40,"ফুট"],40)+fieldHtml(["radius","ব্যাসার্ধ (থাকলে)",0,"ফুট"],0)
         +'<div class="note" style="grid-column:1/-1">ব্যাসার্ধ দিলে ওইটা দিয়েই হিসাব হবে; না দিলে ব্যাস থেকে অটো।</div>'
@@ -537,6 +558,9 @@ function render(){
   var fields=m.fields.map(function(f){
    var val=f[4]?f[4][0][0]:f[2];
    if(f[0]==="woodType")val=WOOD_TYPE;
+   if(f[0]==="dwType")val=DW_TYPE;
+   if(m.id==="doorwin"&&f[0]==="W")val=DW_SIZES[DW_TYPE][0];
+   if(m.id==="doorwin"&&f[0]==="H")val=DW_SIZES[DW_TYPE][1];
    if(m.id==="rebar"&&f[0]==="dia")val="8";
    if(f[0]==="rate"&&m.id==="doorwin")val=WOOD_RATES[WOOD_TYPE];
    else if(f[0]==="rate"&&PWD_RATES[m.id])val=PWD_RATES[m.id][pwdZone()];
