@@ -204,6 +204,31 @@ var MODULES=[
   formula:"ক্ষেত্রফল = দৈর্ঘ্য × প্রস্থ<br>খরচ = ক্ষেত্রফল × প্রতি বর্গফুট rate"}}}
 ];
 var BYID={};MODULES.forEach(function(m){BYID[m.id]=m});
+/* সরকারি PWD Schedule of Rates 2022 (2nd Revised), effective 22 Jan 2026 (ss.pwd.gov.bd/sor).
+   Zone ক্রম: ঢাকা/ময়মনসিংহ, চট্টগ্রাম/সিলেট, খুলনা/বরিশাল/গোপালগঞ্জ, রাজশাহী/রংপুর। */
+var ZONES=["ঢাকা/ময়মনসিংহ","চট্টগ্রাম/সিলেট","খুলনা/বরিশাল/গোপালগঞ্জ","রাজশাহী/রংপুর"];
+var PWD_RATES={
+ earth:[4.9,4.79,4.47,4.47],
+ piling:[913,918,874,859],
+ rcc:[436,440,413,402],
+ brick:[13,13,12.5,12.5],
+ plaster:[30.1,29.9,28.3,28.3],
+ tiles:[158,157,155,155],
+ doorwin:[240,240,240,240],
+ rebar:[87,87,87,87],
+ road:[57,57,56,56]
+};
+var ZONE=2;try{ZONE=Math.min(3,Math.max(0,parseInt(localStorage.getItem("site-estimator-zone")||"2",10)||0))}catch(e){}
+function setZone(z){ZONE=+z;try{localStorage.setItem("site-estimator-zone",String(ZONE))}catch(e){}render()}
+function zoneHtml(){
+ return '<div class="field" style="grid-column:1/-1"><label>এলাকা (সরকারি rate-এর zone)</label><div class="inp"><select onchange="setZone(this.value)">'
+  +ZONES.map(function(z,i){return '<option value="'+i+'"'+(i===ZONE?" selected":"")+'>'+esc(z)+'</option>'}).join("")
+  +'</select></div><div class="note">সরকারি PWD rate (2022 2nd Revised) — এলাকা অনুযায়ী কম-বেশি হতে পারে।</div></div>';
+}
+function rateNote(m){
+ if(PWD_RATES[m.id])return "সরকারি PWD rate (2022 2nd Revised) — কম-বেশি হতে পারে। নিজের এলাকার rate বসাতে চাইলে edit করে বদলে নাও; না বসালে সরকারিটাই থাকবে।";
+ return "এই rate সরকারি বইতে যাচাই হয়নি — আনুমানিক। কম-বেশি হতে পারে; edit করে নিজের এলাকার rate বসাও, না বসালে এইটাই থাকবে।";
+}
 
 var view="home",current=null,query="";
 var saved=[];try{saved=JSON.parse(localStorage.getItem("site-estimator-saved")||"[]")}catch(e){saved=[]}
@@ -239,7 +264,8 @@ function fieldHtml(f,val){
  if(f[4]){return '<div class="field"><label>'+esc(f[1])+'</label><div class="inp"><select id="'+id+'" onchange="recalc()">'
   +f[4].map(function(o){return '<option value="'+o[0]+'"'+(String(val)===o[0]?" selected":"")+'>'+esc(o[1])+'</option>'}).join("")
   +'</select>'+(f[3]?'<span>'+esc(f[3])+'</span>':"")+'</div></div>'}
- return '<div class="field"><label>'+esc(f[1])+'</label><div class="inp"><input id="'+id+'" type="number" inputmode="decimal" min="0" value="'+val+'" oninput="recalc()"><span>'+esc(f[3])+'</span></div></div>';
+ var note=(f[0]==="rate"||f[0]==="rate2")&&BYID[current]?'<div class="note">'+rateNote(BYID[current])+'</div>':"";
+ return '<div class="field"><label>'+esc(f[1])+'</label><div class="inp"><input id="'+id+'" type="number" inputmode="decimal" min="0" value="'+val+'" oninput="recalc()"><span>'+esc(f[3])+'</span></div>'+note+'</div>';
 }
 function readVals(m){var v={};m.fields.forEach(function(f){var el=document.getElementById("f_"+f[0]);
  v[f[0]]=f[4]?(isNaN(parseFloat(el.value))?el.value:parseFloat(el.value)):num(el.value,f[2])});return v}
@@ -248,8 +274,8 @@ function resultHtml(m,r){
  return '<div class="card"><h3>মোট আনুমানিক খরচ</h3><div class="total">'+taka(r.cost)+'</div>'
   +'<div class="note">'+words(r.cost)+'</div>'
   +r.lines.map(function(l){return '<div class="rline"><span>'+esc(l[0])+'</span><b>'+esc(l[1])+'</b></div>'}).join("")
-  +'<div class="formula"><b>সূত্র:</b><br>'+r.formula+'</div>'
-  +'<div class="warn">এটা আনুমানিক হিসাব। সরকারি (PWD/LGED) rate এখানে বসানো নাই — নিজের এলাকার বাজারদর অনুযায়ী rate বদলে নাও।</div>'
+  +'<div class="formula"><b>সূত্র:</b><br>'+r.formula+'<br>'+rateNote(m)+'</div>'
+  +'<div class="warn">rate কম-বেশি হতে পারে — এটা সরকারি PWD rate (2022 2nd Revised), যেখানে যাচাই হয়নি সেখানে আনুমানিক। নিজের এলাকার rate edit করে বসাতে পারো; না বসালে সরকারিটাই থাকবে।</div>'
   +'<button class="btn" onclick="addSaved()">হিসাবে যোগ করো</button></div>';
 }
 var lastResult=null;
@@ -290,7 +316,7 @@ function render(){
  var app=document.getElementById("app");
  if(view==="home"){
   header("সাইট এস্টিমেটর","মাপ দিলেই হিসাব বের হবে","🏗️",false);
-  app.innerHTML=homeBanners()+'<h2>সব মডিউল</h2><div class="grid" id="grid"></div>'
+  app.innerHTML=homeBanners()+'<div class="card"><div class="frow">'+zoneHtml()+'</div></div><h2>সব মডিউল</h2><div class="grid" id="grid"></div>'
    +'';
   renderGrid();return;
  }
@@ -298,7 +324,8 @@ function render(){
   var m=BYID[current]||MODULES[0];current=m.id;
   header(m.name,m.sub,m.icon,true);
   if(m.custom){
-   app.innerHTML='<div class="card"><h3>১. জমির মাপ</h3><div class="frow">'
+   app.innerHTML='<div class="card"><div class="frow">'+zoneHtml()+'</div></div>'
+    +'<div class="card"><h3>১. জমির মাপ</h3><div class="frow">'
     +fieldHtml(["L","দৈর্ঘ্য",60,"ফুট"],60)+fieldHtml(["W","প্রস্থ",40,"ফুট"],40)+'</div></div>'
     +'<div class="card"><h3>২. জমি কতটুকু? (অটো)</h3><div class="auto3" id="landAuto"></div>'
     +'<div class="note">হাতে লিখতে হবে না — মাপ দিলেই অটো বসবে</div></div>'
@@ -311,8 +338,11 @@ function render(){
    /* land fields use f_L/f_W/f_cov/f_rate ids expected by recalcLand */
    recalcLand();return;
   }
-  var fields=m.fields.map(function(f){return fieldHtml(f,f[4]?f[4][0][0]:f[2])}).join("");
-  app.innerHTML='<div class="card"><h3>মাপ দাও</h3><div class="frow">'+fields+'</div>'
+  var fields=m.fields.map(function(f){
+   var val=f[4]?f[4][0][0]:f[2];
+   if(f[0]==="rate"&&PWD_RATES[m.id])val=PWD_RATES[m.id][ZONE];
+   return fieldHtml(f,val)}).join("");
+  app.innerHTML='<div class="card"><h3>মাপ দাও</h3><div class="frow">'+zoneHtml()+fields+'</div>'
    +'<div class="note">সূত্র ভেতরে অটো বসানো আছে — শুধু মাপ দিলেই হিসাব বের হবে।</div></div><div id="result"></div>';
   recalc();return;
  }
@@ -352,7 +382,7 @@ function render(){
   +'<div class="rline"><span>ভার্সন</span><b>'+bn(APP_VERSION)+'</b></div>'
   +'<div class="rline"><span>যোগ করা হিসাব</span><b>'+fmt(saved.length)+' টা</b></div>'
   +'<div class="note">সব মডিউলে সূত্র ভেতরে অটো বসানো — শুধু মাপ দিলেই হিসাব বের হয়, আর প্রতিটা ফলাফলের নিচে সূত্র দেখানো হয়।</div>'
-  +'<div class="warn">সব rate আনুমানিক, সরকারি (PWD/LGED) rate নয়। কাজ শুরুর আগে নিজের এলাকার বাজারদর যাচাই করে rate বদলে নাও। এই হিসাব দিয়ে কাঠামোর নকশা (structural design) হয় না।</div>'
+  +'<div class="warn">rate সরকারি PWD Schedule of Rates 2022 (2nd Revised) অনুযায়ী, zone অনুযায়ী কম-বেশি হতে পারে; যেখানে যাচাই হয়নি সেখানে আনুমানিক। নিজের এলাকার rate edit করে বসাতে পারো, না বসালে সরকারিটাই থাকবে। এই হিসাব দিয়ে কাঠামোর নকশা (structural design) হয় না।</div>'
   +'<button class="btn" onclick="go(\'support\')">Support</button>'
   +'<button class="btn ghost" onclick="go(adminToken()?\'admin\':\'adminLogin\')">অ্যাডমিন</button>'
   +'<button class="btn ghost small" onclick="clearSaved()">সব হিসাব মুছে ফেলো</button></div>';
