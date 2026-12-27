@@ -49,6 +49,16 @@ label{font-size:14.5px;color:var(--mut);display:block;margin-bottom:6px}
 .inp input,.inp select{border:0;outline:0;background:transparent;flex:1;min-width:0;width:100%;padding:13px 0;font:inherit;font-size:18px;font-weight:700;color:var(--ink)}
 .inp span{color:var(--mut);font-size:14px;flex:none}
 .field{min-width:0;margin-bottom:12px}
+.csel{position:relative;flex:1;min-width:0}
+.csel-btn{width:100%;border:0;background:transparent;font:inherit;font-size:18px;font-weight:700;color:var(--ink);padding:13px 0;text-align:left;cursor:pointer;display:flex;justify-content:space-between;gap:8px;align-items:center}
+.csel-btn .cl{min-width:0;overflow-wrap:anywhere}
+.csel-btn .car{flex:none;color:var(--mut);font-size:14px}
+.csel-list{display:none;position:absolute;left:-12px;right:-12px;top:calc(100% + 8px);background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 32px rgba(10,40,50,.22);z-index:50;max-height:320px;overflow:auto;padding:6px}
+.csel.open .csel-list{display:block}
+.csel-opt{display:flex;justify-content:space-between;gap:10px;width:100%;border:0;background:#fff;font:inherit;font-size:17px;color:var(--ink);text-align:left;padding:13px 12px;border-radius:10px;cursor:pointer}
+.csel-opt:active{background:var(--soft)}
+.csel-opt.sel{font-weight:800;color:var(--teal)}
+.csel-opt .ck{color:var(--green);font-weight:900;flex:none}
 .auto3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .auto3 .box,.autobox{min-width:0;background:var(--soft);border-radius:14px;padding:14px 4px;text-align:center}
 .auto3 .v{font-size:21px;font-weight:800;color:var(--green);overflow-wrap:anywhere}
@@ -240,19 +250,50 @@ var ZONE=3;try{var dv=localStorage.getItem("site-estimator-division");
   if(oz!==null)dv=String([0,1,3,4][Math.min(3,Math.max(0,parseInt(oz,10)||0))])}
  if(dv!==null)ZONE=Math.min(7,Math.max(0,parseInt(dv,10)||0))}catch(e){}
 var ZONE_MANUAL=false,ZONE_MANUAL_NAME="";
+/* Keyboard fix (Emon phone-e ashe nai): native select dialog bondho howar por
+   change handler theke programmatic focus dile Android WebView keyboard tole na.
+   Tai sob select ekhon custom option list - option-e tap-er sorasori click handler
+   thekei synchronous focus hoy (kono setTimeout delay na), scroll pore. */
 function focusManual(id){var el=document.getElementById(id);if(!el)return;
- try{el.focus({preventScroll:true})}catch(e){el.focus()}
- try{el.select()}catch(e){}
- try{el.scrollIntoView({behavior:"smooth",block:"center"})}catch(e){el.scrollIntoView()}
- setTimeout(function(){try{el.scrollIntoView({behavior:"smooth",block:"center"})}catch(e){}},350)}
-function setZone(z){if(z==="manual"){ZONE_MANUAL=true;var f=document.getElementById("field_zoneManual");if(f)f.style.display="";if(current)recalc();focusManual("f_zoneManual");return}
+ try{el.scrollIntoView({block:"center"})}catch(e){}
+ try{el.focus({preventScroll:true})}catch(e){try{el.focus()}catch(e2){}}
+ try{el.click()}catch(e){}
+ try{if(el.select)el.select()}catch(e){}
+ setTimeout(function(){if(document.activeElement===el){try{el.scrollIntoView({block:"center"})}catch(e){}}},350)}
+function closeCsels(){var l=document.querySelectorAll(".csel.open");for(var i=0;i<l.length;i++)l[i].classList.remove("open")}
+document.addEventListener("click",function(){closeCsels()});
+function toggleCsel(ev,id){ev.stopPropagation();var w=document.getElementById("csel_"+id);if(!w)return;
+ var was=w.classList.contains("open");closeCsels();if(!was)w.classList.add("open")}
+function pickCsel(ev,id,btn,handler,key){ev.stopPropagation();var v=btn.getAttribute("data-v");
+ var hid=document.getElementById(id);if(hid)hid.value=v;
+ var lab=document.getElementById("cl_"+id);if(lab)lab.textContent=btn.querySelector("span").textContent;
+ var opts=btn.parentNode.querySelectorAll(".csel-opt");
+ for(var i=0;i<opts.length;i++){var o=opts[i],ck=o.querySelector(".ck");if(ck)ck.remove();
+  if(o===btn){o.classList.add("sel");var s2=document.createElement("span");s2.className="ck";s2.textContent="✓";o.appendChild(s2)}
+  else o.classList.remove("sel")}
+ closeCsels();
+ /* eki tap gesture-er bhetore synchronous handler - manual hoile ekhan thekei focus */
+ if(handler==="setZone")setZone(v);
+ else if(handler==="setQuality")setQuality(v);
+ else if(handler==="setWoodType")setWoodType(v);
+ else setManualSelect(key,v)}
+function cselHtml(id,opts,sel,handler,key){
+ var label=opts.length?opts[0][1]:"";
+ opts.forEach(function(o){if(String(o[0])===String(sel))label=o[1]});
+ return '<div class="csel" id="csel_'+id+'"><input type="hidden" id="'+id+'" value="'+esc(sel)+'">'
+  +'<button type="button" class="csel-btn" onclick="toggleCsel(event,\''+id+'\')"><span class="cl" id="cl_'+id+'">'+esc(label)+'</span><span class="car">▾</span></button>'
+  +'<div class="csel-list">'
+  +opts.map(function(o){var on=String(o[0])===String(sel);
+    return '<button type="button" class="csel-opt'+(on?" sel":"")+'" data-v="'+esc(o[0])+'" onclick="pickCsel(event,\''+id+'\',this,\''+handler+'\',\''+(key||"")+'\')"><span>'+esc(o[1])+'</span>'+(on?'<span class="ck">✓</span>':"")+'</button>'}).join("")
+  +'</div></div>'}
+function setZone(z){if(z==="manual"){ZONE_MANUAL=true;var f=document.getElementById("field_zoneManual");if(f)f.style.display="";focusManual("f_zoneManual");if(current)recalc();return}
  ZONE_MANUAL=false;ZONE=+z;try{localStorage.setItem("site-estimator-division",String(ZONE))}catch(e){}render()}
 function setManualZoneName(v){ZONE_MANUAL_NAME=v;if(current)recalc()}
 function zoneHtml(){
- return '<div class="field" style="grid-column:1/-1"><label>এলাকা (বিভাগ)</label><div class="inp"><select onchange="setZone(this.value)">'
-  +ZONES.map(function(z,i){return '<option value="'+i+'"'+(!ZONE_MANUAL&&i===ZONE?" selected":"")+'>'+esc(z)+'</option>'}).join("")
-  +'<option value="manual"'+(ZONE_MANUAL?" selected":"")+'>নিজে লেখা</option>'
-  +'</select></div><div class="note">সরকারি PWD rate (2022 2nd Revised) — এলাকা অনুযায়ী কম-বেশি হতে পারে।</div></div>'
+ var zopts=ZONES.map(function(z,i){return [String(i),z]});zopts.push(["manual","নিজে লেখা"]);
+ return '<div class="field" style="grid-column:1/-1"><label>এলাকা (বিভাগ)</label><div class="inp">'
+  +cselHtml("f_zoneSel",zopts,ZONE_MANUAL?"manual":String(ZONE),"setZone","")
+  +'</div><div class="note">সরকারি PWD rate (2022 2nd Revised) — এলাকা অনুযায়ী কম-বেশি হতে পারে।</div></div>'
   +'<div class="field" id="field_zoneManual" style="grid-column:1/-1;'+(ZONE_MANUAL?"":"display:none")+'"><label>নিজে লেখা এলাকার নাম</label><div class="inp"><input id="f_zoneManual" type="text" value="'+esc(ZONE_MANUAL_NAME)+'" placeholder="এলাকার নাম লেখো" oninput="setManualZoneName(this.value)"></div><div class="note">নিজের এলাকার rate নিচে edit করে বসাও; না বসালে আগের অটো rate-ই থাকবে।</div></div>';
 }
 function rateNote(m){
@@ -270,21 +311,22 @@ function landRate(q){return Math.round(QUALITY_RATES[q||QUALITY]*ZONE_FACTORS[ZO
 var QUALITY="medium";try{var q0=localStorage.getItem("site-estimator-quality");if(QUALITY_RATES[q0])QUALITY=q0}catch(e){}
 var QUALITY_MANUAL=false,QUALITY_MANUAL_NAME="",QUALITY_MANUAL_RATE=null;
 function setQuality(q){var f=document.getElementById("field_qualityManual");
- if(q==="manual"){QUALITY_MANUAL=true;if(f)f.style.display="";var r0=document.getElementById("f_rate");if(r0)QUALITY_MANUAL_RATE=num(r0.value,landRate());recalc();focusManual("f_qualityManual");return}
+ if(q==="manual"){QUALITY_MANUAL=true;if(f)f.style.display="";focusManual("f_qualityManual");var r0=document.getElementById("f_rate");if(r0)QUALITY_MANUAL_RATE=num(r0.value,landRate());recalc();return}
  if(!QUALITY_RATES[q])q="medium";QUALITY_MANUAL=false;if(f)f.style.display="none";QUALITY=q;try{localStorage.setItem("site-estimator-quality",q)}catch(e){}
  var r=document.getElementById("f_rate");if(r)r.value=landRate(q);recalc()}
 function setManualQualityName(v){QUALITY_MANUAL_NAME=v;recalc()}
 function setWoodType(t){var f=document.getElementById("field_woodTypeManual");
- if(t==="manual"){if(f)f.style.display="";recalc();focusManual("f_woodTypeManual");return}
+ if(t==="manual"){if(f)f.style.display="";focusManual("f_woodTypeManual");recalc();return}
  if(f)f.style.display="none";if(!WOOD_RATES[t])t="mehogoni";WOOD_TYPE=t;try{localStorage.setItem("site-estimator-wood",t)}catch(e){}
  var r=document.getElementById("f_rate");if(r)r.value=WOOD_RATES[t];recalc()}
-function setManualSelect(key,v){var f=document.getElementById("field_"+key+"Manual");if(f)f.style.display=v==="manual"?"":"none";recalc();if(v==="manual")focusManual("f_"+key+"Manual")}
+function setManualSelect(key,v){var f=document.getElementById("field_"+key+"Manual");if(f)f.style.display=v==="manual"?"":"none";if(v==="manual")focusManual("f_"+key+"Manual");recalc()}
 function setRebarDia(v){setManualSelect("dia",v)}
 function qualityHtml(){
- return '<div class="field"><label>বাড়ি কিরকম বানাবে? (মান)</label><div class="inp"><select id="f_quality" onchange="setQuality(this.value)">'
-  +Object.keys(QUALITY_RATES).map(function(k){return '<option value="'+k+'"'+(!QUALITY_MANUAL&&k===QUALITY?" selected":"")+'>'+QUALITY_LABELS[k]+' ('+fmt(landRate(k))+' টাকা)</option>'}).join("")
-  +'<option value="manual"'+(QUALITY_MANUAL?" selected":"")+'>নিজে লেখা</option>'
-  +'</select></div></div>'
+ var qopts=Object.keys(QUALITY_RATES).map(function(k){return [k,QUALITY_LABELS[k]+' ('+fmt(landRate(k))+' টাকা)']});
+ qopts.push(["manual","নিজে লেখা"]);
+ return '<div class="field"><label>বাড়ি কিরকম বানাবে? (মান)</label><div class="inp">'
+  +cselHtml("f_quality",qopts,QUALITY_MANUAL?"manual":QUALITY,"setQuality","")
+  +'</div></div>'
   +'<div class="field" id="field_qualityManual"'+(QUALITY_MANUAL?"":' style="display:none"')+'><label>নিজে লেখা বাড়ির মান</label><div class="inp"><input id="f_qualityManual" type="text" value="'+esc(QUALITY_MANUAL_NAME)+'" placeholder="মান লেখো" oninput="setManualQualityName(this.value)"></div><div class="note">প্রতি স্কয়ার ফুট rate নিচে নিজে edit করে বসাও।</div></div>';
 }
 
@@ -320,9 +362,9 @@ function renderGrid(){
 function fieldHtml(f,val){
  var id="f_"+f[0];
  if(f[4]){var opts=f[4].slice();if(!opts.some(function(o){return o[0]==="manual"}))opts.push(["manual","নিজে লেখা"]);
-  return '<div class="field"><label>'+esc(f[1])+'</label><div class="inp"><select id="'+id+'" onchange="'+(f[0]==="woodType"?"setWoodType(this.value)":"setManualSelect('"+f[0]+"',this.value)")+'">'
-  +opts.map(function(o){return '<option value="'+o[0]+'"'+(String(val)===o[0]?" selected":"")+'>'+esc(o[1])+'</option>'}).join("")
-  +'</select>'+(f[3]?'<span>'+esc(f[3])+'</span>':"")+'</div></div>'}
+  return '<div class="field"><label>'+esc(f[1])+'</label><div class="inp">'
+  +cselHtml(id,opts,val,f[0]==="woodType"?"setWoodType":"setManualSelect",f[0])
+  +(f[3]?'<span>'+esc(f[3])+'</span>':"")+'</div></div>'}
  var note=(f[0]==="rate"||f[0]==="rate2")&&BYID[current]?'<div class="note">'+rateNote(BYID[current])+'</div>':"";
  var isManual=f[0].slice(-6)==="Manual",isText=f[5]==="text";
  return '<div class="field" id="field_'+f[0]+'"'+(isManual?' style="display:none"':"")+'><label>'+esc(f[1])+'</label><div class="inp"><input id="'+id+'" type="'+(isText?"text":"number")+'"'+(isText?"":' inputmode="decimal" min="0"')+' value="'+esc(val)+'" oninput="recalc()"><span>'+esc(f[3])+'</span></div>'+note+'</div>';
