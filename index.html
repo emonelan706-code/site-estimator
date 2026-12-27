@@ -129,7 +129,7 @@ function num(v,d){var x=parseFloat(v);return isFinite(x)&&x>=0?x:(d||0)}
 
 /* ---- সূত্র (ভেতরে অটো বসানো) ---- */
 var CALC={
- land:function(v){var sqft=v.L*v.W,per=sqft*v.cov/100,tot=per*v.floors,cost=tot*v.rate;
+ land:function(v){var sqft=v.sqft!=null?v.sqft:v.L*v.W,per=sqft*v.cov/100,tot=per*v.floors,cost=tot*v.rate;
   return{sqft:sqft,decimal:sqft/435.6,katha:sqft/720,perFloor:per,totalFloor:tot,cost:cost,
    foundation:cost*.20,structure:cost*.45,finishing:cost*.35}},
  earth:function(v){var cft=v.L*v.W*v.D;return{cft:cft,cum:cft/35.315,cost:cft*v.rate}},
@@ -233,21 +233,26 @@ var MODULES=[
   formula:"ক্ষেত্রফল = দৈর্ঘ্য × প্রস্থ<br>খরচ = ক্ষেত্রফল × প্রতি বর্গফুট rate"}}}
 ];
 var BYID={};MODULES.forEach(function(m){BYID[m.id]=m});
-/* সরকারি PWD Schedule of Rates 2022 (2nd Revised), effective 22 Jan 2026 (ss.pwd.gov.bd/sor).
+/* সরকারি PWD Schedule of Rates 2026 Civil Works (17th Edition), effective 19 Nov 2026 (ss.pwd.gov.bd/sor).
+   যাচাই করা item: মাটি PWD02.1.2 (228/225/212/212 cum), পাইলিং PWD09.1.1 বোরিং+PWD09.4 কংক্রিট
+   (400mm dia ধরে রানিং ফুটে), RCC PWD07.3 1:1.5:3 (16909/17062/16092/15713 cum),
+   ইট basic 154 (13000/13000/12500/12500 প্রতি 1000), প্লাস্টার PWD15.1.1 (343/340/326/326 sqm),
+   টাইলস PWD06.1.4 (1879/1875/1848/1848 sqm), রড basic 295 Grade 500 (89000/টন),
+   রাস্তা PWD24.21.2 38mm carpeting (1169/1162/1150/1138 sqm)। cum→ঘনফুট ÷35.3147, sqm→বর্গফুট ÷10.7639।
    এলাকা select = ৮ বিভাগ (Emon 27 Dec); সরকারি rate-এ বিভাগ অনুযায়ী তার PWD zone-এর rate:
    ঢাকা/ময়মনসিংহ=A(0), চট্টগ্রাম/সিলেট=B(1), খুলনা/বরিশাল=C(2), রাজশাহী/রংপুর=D(3)। */
 var ZONES=["ঢাকা","চট্টগ্রাম","খুলনা","বরিশাল","রাজশাহী","রংপুর","সিলেট","ময়মনসিংহ"];
 var DIV_PWD_ZONE=[0,1,2,2,3,3,1,0];
 function pwdZone(){return DIV_PWD_ZONE[ZONE]}
 var PWD_RATES={
- earth:[4.9,4.79,4.47,4.47],
- piling:[913,918,874,859],
- rcc:[436,440,413,402],
+ earth:[6.46,6.37,6,6],
+ piling:[976,981,936,919],
+ rcc:[479,483,456,445],
  brick:[13,13,12.5,12.5],
- plaster:[30.1,29.9,28.3,28.3],
- tiles:[158,157,155,155],
- rebar:[87,87,87,87],
- road:[57,57,56,56]
+ plaster:[31.9,31.6,30.3,30.3],
+ tiles:[175,174,172,172],
+ rebar:[89,89,89,89],
+ road:[109,108,107,106]
 };
 var ZONE=3;try{var dv=localStorage.getItem("site-estimator-division");
  if(dv===null){var oz=localStorage.getItem("site-estimator-zone");
@@ -280,6 +285,7 @@ function pickCsel(ev,id,btn,handler,key){ev.stopPropagation();var v=btn.getAttri
  if(handler==="setZone")setZone(v);
  else if(handler==="setQuality")setQuality(v);
  else if(handler==="setWoodType")setWoodType(v);
+ else if(handler==="setLandShape")setLandShape(v);
  else recalc()}
 function cselHtml(id,opts,display,handler,key,typedFn,isNum){
  return '<div class="csel" id="csel_'+id+'">'
@@ -337,11 +343,11 @@ function zoneHtml(){
  var zopts=ZONES.map(function(z,i){return [String(i),z,z]});
  return '<div class="field" style="grid-column:1/-1"><label>এলাকা (বিভাগ)</label><div class="inp">'
   +cselHtml("f_zoneSel",zopts,ZONE_MANUAL?ZONE_MANUAL_NAME:ZONES[ZONE],"setZone","","zoneTyped(this.value)",false)
-  +'</div><div class="note">সরকারি PWD rate (2022 2nd Revised) — এলাকা অনুযায়ী কম-বেশি হতে পারে। নিজের এলাকার নাম লিখলে rate নিচে edit করে বসাও; না বসালে আগের অটো rate-ই থাকবে।</div></div>';
+  +'</div><div class="note">সরকারি PWD rate 2026 — এলাকা অনুযায়ী কম-বেশি হতে পারে। নিজের এলাকার নাম লিখলে rate নিচে edit করে বসাও; না বসালে আগের অটো rate-ই থাকবে।</div></div>';
 }
 function rateNote(m){
  if(m.id==="land")return "এলাকা (বিভাগ) অনুযায়ী rate কম-বেশি — ঢাকায় বেশি। এই rate আনুমানিক; edit করে নিজের এলাকার rate বসাও, না বসালে এইটাই থাকবে।";
- if(PWD_RATES[m.id])return "সরকারি PWD rate (2022 2nd Revised) — কম-বেশি হতে পারে। নিজের এলাকার rate বসাতে চাইলে edit করে বদলে নাও; না বসালে সরকারিটাই থাকবে।";
+ if(PWD_RATES[m.id])return "সরকারি PWD rate 2026 — কম-বেশি হতে পারে। নিজের এলাকার rate বসাতে চাইলে edit করে বদলে নাও; না বসালে সরকারিটাই থাকবে।";
  return "এই rate সরকারি বইতে যাচাই হয়নি — আনুমানিক। কম-বেশি হতে পারে; edit করে নিজের এলাকার rate বসাও, না বসালে এইটাই থাকবে।";
 }
 /* বাড়ির মান অনুযায়ী প্রতি স্কয়ার ফুট rate (Emon 27 Dec) — খুলনা ভিত্তি,
@@ -362,6 +368,29 @@ var WOOD_TYPED_NAME="";
 function setWoodType(t){if(!WOOD_RATES[t])t="mehogoni";WOOD_TYPE=t;WOOD_TYPED_NAME="";try{localStorage.setItem("site-estimator-wood",t)}catch(e){}
  var r=document.getElementById("f_rate");if(r)r.value=WOOD_RATES[t];recalc()}
 function woodTyped(v){WOOD_TYPED_NAME=v;filterCsel("f_woodType",v);recalc()}
+var LAND_SHAPE="rect";try{var ls0=localStorage.getItem("site-estimator-landshape");if(["rect","tri","circle"].indexOf(ls0)>=0)LAND_SHAPE=ls0}catch(e){}
+var LAND_SHAPE_LABELS={rect:"চারকোনা",tri:"ত্রিভুজাকার",circle:"গোলাকার"};
+function setLandShape(v){if(!LAND_SHAPE_LABELS[v])v="rect";LAND_SHAPE=v;try{localStorage.setItem("site-estimator-landshape",v)}catch(e){}render()}
+function landShapeTyped(v){filterCsel("f_landShape",v);
+ var t=v.trim();for(var k in LAND_SHAPE_LABELS){if(LAND_SHAPE_LABELS[k]===t&&k!==LAND_SHAPE){setLandShape(k);return}}}
+function landShapeHtml(){
+ var opts=Object.keys(LAND_SHAPE_LABELS).map(function(k){return [k,LAND_SHAPE_LABELS[k],LAND_SHAPE_LABELS[k]]});
+ return '<div class="field" style="grid-column:1/-1"><label>জমির আকার</label><div class="inp">'
+  +cselHtml("f_landShape",opts,LAND_SHAPE_LABELS[LAND_SHAPE],"setLandShape","","landShapeTyped(this.value)",false)+'</div></div>';
+}
+function landSqft(){
+ function g(id,d){var e=document.getElementById(id);return e?num(e.value,d||0):(d||0)}
+ if(LAND_SHAPE==="tri"){
+  var a=g("f_sideA"),b=g("f_sideB"),c=g("f_sideC");
+  if(a>0&&b>0&&c>0&&a+b>c&&a+c>b&&b+c>a){var sp=(a+b+c)/2;return Math.sqrt(sp*(sp-a)*(sp-b)*(sp-c))}
+  return g("f_base",60)*g("f_triH",40)/2;
+ }
+ if(LAND_SHAPE==="circle"){
+  var r=g("f_radius");if(!(r>0))r=g("f_dia",40)/2;
+  return Math.PI*r*r;
+ }
+ return g("f_L",60)*g("f_W",40);
+}
 function qualityHtml(){
  var qopts=Object.keys(QUALITY_RATES).map(function(k){return [k,QUALITY_LABELS[k]+' ('+fmt(landRate(k))+' টাকা)',QUALITY_LABELS[k]]});
  return '<div class="field"><label>বাড়ি কিরকম বানাবে? (মান)</label><div class="inp">'
@@ -425,7 +454,7 @@ function resultHtml(m,r){
   +(ZONE_MANUAL?'<div class="rline"><span>এলাকা</span><b>'+esc(ZONE_MANUAL_NAME.trim())+'</b></div>':"")
   +r.lines.map(function(l){return '<div class="rline"><span>'+esc(l[0])+'</span><b>'+esc(l[1])+'</b></div>'}).join("")
   +'<div class="formula">'+rateNote(m)+'</div>'
-  +'<div class="warn">rate কম-বেশি হতে পারে — এটা সরকারি PWD rate (2022 2nd Revised), যেখানে যাচাই হয়নি সেখানে আনুমানিক। নিজের এলাকার rate edit করে বসাতে পারো; না বসালে সরকারিটাই থাকবে।</div>'
+  +'<div class="warn">rate কম-বেশি হতে পারে — এটা সরকারি PWD rate 2026, যেখানে যাচাই হয়নি সেখানে আনুমানিক। নিজের এলাকার rate edit করে বসাতে পারো; না বসালে সরকারিটাই থাকবে।</div>'
   +'<button class="btn" onclick="addSaved()">হিসাবে যোগ করো</button></div>';
 }
 var lastResult=null;
@@ -436,7 +465,7 @@ function recalc(){
  document.getElementById("result").innerHTML=resultHtml(m,r);
 }
 function recalcLand(){
- var v={L:num(document.getElementById("f_L").value,60),W:num(document.getElementById("f_W").value,40),
+ var v={sqft:landSqft(),
   floors:Math.max(0,num(document.getElementById("f_floors").value,5)),
   cov:num(document.getElementById("f_cov").value,80),rate:num(document.getElementById("f_rate").value,landRate())};
  var r=CALC.land(v);if(QUALITY_MANUAL)QUALITY_MANUAL_RATE=v.rate;
@@ -446,7 +475,7 @@ function recalcLand(){
   +'<div class="box"><div class="v">'+fmt(r.katha,2)+'</div><div class="u">কাঠা</div></div>';
  document.getElementById("perFloor").value=fmt(r.perFloor);
  document.getElementById("landNote").textContent="ছাড় বাদ দিয়ে জমির "+fmt(v.cov)+"% ধরে অটো বসেছে। মোট ফ্লোর: "+fmt(r.totalFloor)+" স্কয়ার ফুট";
- var lines=[["জমি",fmt(r.sqft)+" স্কয়ার ফুট = "+fmt(r.decimal,2)+" শতাংশ = "+fmt(r.katha,2)+" কাঠা"],
+ var lines=[["জমির আকার",LAND_SHAPE_LABELS[LAND_SHAPE]],["জমি",fmt(r.sqft)+" স্কয়ার ফুট = "+fmt(r.decimal,2)+" শতাংশ = "+fmt(r.katha,2)+" কাঠা"],
   ["প্রতি তলা (অটো)",fmt(r.perFloor)+" স্কয়ার ফুট"],["মোট ফ্লোর",fmt(r.totalFloor)+" স্কয়ার ফুট"],
   ["বাড়ির মান",(QUALITY_MANUAL?QUALITY_MANUAL_NAME.trim():QUALITY_LABELS[QUALITY])+" ("+(ZONE_MANUAL?ZONE_MANUAL_NAME.trim():ZONES[ZONE])+") — প্রতি স্কয়ার ফুট "+fmt(v.rate)+" টাকা"],
   ["ফাউন্ডেশন (২০%)",taka(r.foundation)],["কাঠামো (৪৫%)",taka(r.structure)],["ফিনিশিং (৩৫%)",taka(r.finishing)],["সিমেন্ট (আনুমানিক)",fmt(r.totalFloor*0.4)+" ব্যাগ"],["রড (আনুমানিক)",fmt(r.totalFloor*3.5)+" কেজি = "+fmt(r.totalFloor*3.5/1000,1)+" টন"],["ইট (আনুমানিক)",fmt(r.totalFloor*8)+" টা"],["বালু (আনুমানিক)",fmt(r.totalFloor*1.0)+" ঘনফুট"],["পাথর/খোয়া (আনুমানিক)",fmt(r.totalFloor*0.8)+" ঘনফুট"]];
@@ -476,8 +505,17 @@ function render(){
   header(m.name,m.sub,m.icon,true);
   if(m.custom){
    app.innerHTML='<div class="card"><div class="frow">'+zoneHtml()+'</div></div>'
-    +'<div class="card"><h3>১. জমির মাপ</h3><div class="frow">'
-    +fieldHtml(["L","দৈর্ঘ্য",60,"ফুট"],60)+fieldHtml(["W","প্রস্থ",40,"ফুট"],40)+'</div></div>'
+    +'<div class="card"><h3>১. জমির মাপ</h3><div class="frow">'+landShapeHtml()
+    +(LAND_SHAPE==="tri"
+      ? fieldHtml(["base","ভূমি",60,"ফুট"],60)+fieldHtml(["triH","উচ্চতা",40,"ফুট"],40)
+        +fieldHtml(["sideA","বাহু ১ (থাকলে)",0,"ফুট"],0)+fieldHtml(["sideB","বাহু ২ (থাকলে)",0,"ফুট"],0)
+        +fieldHtml(["sideC","বাহু ৩ (থাকলে)",0,"ফুট"],0)
+        +'<div class="note" style="grid-column:1/-1">তিন বাহুর মাপ দিলে ওইটা দিয়েই হিসাব হবে; না দিলে ভূমি × উচ্চতা ÷ ২।</div>'
+      : LAND_SHAPE==="circle"
+      ? fieldHtml(["dia","ব্যাস",40,"ফুট"],40)+fieldHtml(["radius","ব্যাসার্ধ (থাকলে)",0,"ফুট"],0)
+        +'<div class="note" style="grid-column:1/-1">ব্যাসার্ধ দিলে ওইটা দিয়েই হিসাব হবে; না দিলে ব্যাস থেকে অটো।</div>'
+      : fieldHtml(["L","দৈর্ঘ্য",60,"ফুট"],60)+fieldHtml(["W","প্রস্থ",40,"ফুট"],40))
+    +'</div></div>'
     +'<div class="card"><h3>২. জমি কতটুকু? (অটো)</h3><div class="auto3" id="landAuto"></div>'
     +'<div class="note">হাতে লিখতে হবে না — মাপ দিলেই অটো বসবে</div></div>'
     +'<div class="card"><h3>৩. বাড়ি কয় তলা?</h3><div class="frow">'
