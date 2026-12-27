@@ -205,8 +205,11 @@ var MODULES=[
 ];
 var BYID={};MODULES.forEach(function(m){BYID[m.id]=m});
 /* সরকারি PWD Schedule of Rates 2022 (2nd Revised), effective 22 Jan 2026 (ss.pwd.gov.bd/sor).
-   Zone ক্রম (label ছোট, Emon 27 Dec): ঢাকা, চট্টগ্রাম, খুলনা/বরিশাল, রাজশাহী — rate mapping আগের zone ক্রমেই। */
-var ZONES=["ঢাকা","চট্টগ্রাম","খুলনা/বরিশাল","রাজশাহী"];
+   এলাকা select = ৮ বিভাগ (Emon 27 Dec); সরকারি rate-এ বিভাগ অনুযায়ী তার PWD zone-এর rate:
+   ঢাকা/ময়মনসিংহ=A(0), চট্টগ্রাম/সিলেট=B(1), খুলনা/বরিশাল=C(2), রাজশাহী/রংপুর=D(3)। */
+var ZONES=["ঢাকা","চট্টগ্রাম","খুলনা","বরিশাল","রাজশাহী","রংপুর","সিলেট","ময়মনসিংহ"];
+var DIV_PWD_ZONE=[0,1,2,2,3,3,1,0];
+function pwdZone(){return DIV_PWD_ZONE[ZONE]}
 var PWD_RATES={
  earth:[4.9,4.79,4.47,4.47],
  piling:[913,918,874,859],
@@ -218,23 +221,27 @@ var PWD_RATES={
  rebar:[87,87,87,87],
  road:[57,57,56,56]
 };
-var ZONE=2;try{ZONE=Math.min(3,Math.max(0,parseInt(localStorage.getItem("site-estimator-zone")||"2",10)||0))}catch(e){}
-function setZone(z){ZONE=+z;try{localStorage.setItem("site-estimator-zone",String(ZONE))}catch(e){}render()}
+var ZONE=3;try{var dv=localStorage.getItem("site-estimator-division");
+ if(dv===null){var oz=localStorage.getItem("site-estimator-zone");
+  if(oz!==null)dv=String([0,1,3,4][Math.min(3,Math.max(0,parseInt(oz,10)||0))])}
+ if(dv!==null)ZONE=Math.min(7,Math.max(0,parseInt(dv,10)||0))}catch(e){}
+function setZone(z){ZONE=+z;try{localStorage.setItem("site-estimator-division",String(ZONE))}catch(e){}render()}
 function zoneHtml(){
- return '<div class="field" style="grid-column:1/-1"><label>এলাকা (সরকারি rate-এর zone)</label><div class="inp"><select onchange="setZone(this.value)">'
+ return '<div class="field" style="grid-column:1/-1"><label>এলাকা (বিভাগ)</label><div class="inp"><select onchange="setZone(this.value)">'
   +ZONES.map(function(z,i){return '<option value="'+i+'"'+(i===ZONE?" selected":"")+'>'+esc(z)+'</option>'}).join("")
   +'</select></div><div class="note">সরকারি PWD rate (2022 2nd Revised) — এলাকা অনুযায়ী কম-বেশি হতে পারে।</div></div>';
 }
 function rateNote(m){
- if(m.id==="land")return "এলাকা (zone) অনুযায়ী rate কম-বেশি — ঢাকায় বেশি। এই rate আনুমানিক; edit করে নিজের এলাকার rate বসাও, না বসালে এইটাই থাকবে।";
+ if(m.id==="land")return "এলাকা (বিভাগ) অনুযায়ী rate কম-বেশি — ঢাকায় বেশি। এই rate আনুমানিক; edit করে নিজের এলাকার rate বসাও, না বসালে এইটাই থাকবে।";
  if(PWD_RATES[m.id])return "সরকারি PWD rate (2022 2nd Revised) — কম-বেশি হতে পারে। নিজের এলাকার rate বসাতে চাইলে edit করে বদলে নাও; না বসালে সরকারিটাই থাকবে।";
  return "এই rate সরকারি বইতে যাচাই হয়নি — আনুমানিক। কম-বেশি হতে পারে; edit করে নিজের এলাকার rate বসাও, না বসালে এইটাই থাকবে।";
 }
-/* বাড়ির মান অনুযায়ী প্রতি স্কয়ার ফুট rate (Emon 27 Dec) — খুলনা/বরিশাল ভিত্তি,
-   zone গুণক: ঢাকা +9%, চট্টগ্রাম +8%, খুলনা/বরিশাল 0%, রাজশাহী -2% */
+/* বাড়ির মান অনুযায়ী প্রতি স্কয়ার ফুট rate (Emon 27 Dec) — খুলনা ভিত্তি,
+   বিভাগ গুণক (খোঁজ অনুযায়ী): ঢাকা +9%, চট্টগ্রাম +8%, খুলনা 0%, বরিশাল -1%,
+   রাজশাহী -2%, রংপুর -3%, সিলেট +6%, ময়মনসিংহ 0% */
 var QUALITY_RATES={normal:2200,medium:2400,good:2800};
 var QUALITY_LABELS={normal:"সাধারণ মানের",medium:"মিডিয়াম মানের",good:"ভালো মানের"};
-var ZONE_FACTORS=[1.09,1.08,1,0.98];
+var ZONE_FACTORS=[1.09,1.08,1,0.99,0.98,0.97,1.06,1];
 function landRate(q){return Math.round(QUALITY_RATES[q||QUALITY]*ZONE_FACTORS[ZONE])}
 var QUALITY="medium";try{var q0=localStorage.getItem("site-estimator-quality");if(QUALITY_RATES[q0])QUALITY=q0}catch(e){}
 function setQuality(q){if(!QUALITY_RATES[q])q="medium";QUALITY=q;try{localStorage.setItem("site-estimator-quality",q)}catch(e){}
@@ -356,7 +363,7 @@ function render(){
   }
   var fields=m.fields.map(function(f){
    var val=f[4]?f[4][0][0]:f[2];
-   if(f[0]==="rate"&&PWD_RATES[m.id])val=PWD_RATES[m.id][ZONE];
+   if(f[0]==="rate"&&PWD_RATES[m.id])val=PWD_RATES[m.id][pwdZone()];
    return fieldHtml(f,val)}).join("");
   app.innerHTML='<div class="card"><h3>মাপ দাও</h3><div class="frow">'+zoneHtml()+fields+'</div>'
    +'</div><div id="result"></div>';
@@ -398,7 +405,7 @@ function render(){
   +'<div class="rline"><span>ভার্সন</span><b>'+bn(APP_VERSION)+'</b></div>'
   +'<div class="rline"><span>যোগ করা হিসাব</span><b>'+fmt(saved.length)+' টা</b></div>'
   +'<div class="note">শুধু মাপ দিলেই হিসাব বের হয়।</div>'
-  +'<div class="warn">rate সরকারি PWD Schedule of Rates 2022 (2nd Revised) অনুযায়ী, zone অনুযায়ী কম-বেশি হতে পারে; যেখানে যাচাই হয়নি সেখানে আনুমানিক। নিজের এলাকার rate edit করে বসাতে পারো, না বসালে সরকারিটাই থাকবে। এই হিসাব দিয়ে কাঠামোর নকশা (structural design) হয় না।</div>'
+  +'<div class="warn">rate সরকারি PWD Schedule of Rates 2022 (2nd Revised) অনুযায়ী, এলাকা অনুযায়ী কম-বেশি হতে পারে; যেখানে যাচাই হয়নি সেখানে আনুমানিক। নিজের এলাকার rate edit করে বসাতে পারো, না বসালে সরকারিটাই থাকবে। এই হিসাব দিয়ে কাঠামোর নকশা (structural design) হয় না।</div>'
   +'<button class="btn" onclick="go(\'support\')">Support</button>'
   +'<button class="btn ghost" onclick="go(adminToken()?\'admin\':\'adminLogin\')">অ্যাডমিন</button>'
   +'<button class="btn ghost small" onclick="clearSaved()">সব হিসাব মুছে ফেলো</button></div>';
