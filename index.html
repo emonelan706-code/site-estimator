@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>সাইট এস্টিমেটর — বাড়ি নির্মাণ খরচ ও জমির হিসাব</title>
+<meta name="description" content="সাইট এস্টিমেটর দিয়ে সহজে বাড়ি নির্মাণ খরচ, জমির হিসাব, শতাংশ কাঠা, RCC হিসাব, ইটের হিসাব, প্লাস্টার, টাইলস, রডের হিসাব করুন। মাপ দিলেই হিসাব বের হবে, সূত্র ভেতরে অটো বসানো।">
+<meta name="keywords" content="সাইট এস্টিমেটর, বাড়ি নির্মাণ খরচ, জমির হিসাব, শতাংশ কাঠা, কাঠা হিসাব, শতাংশ হিসাব, RCC হিসাব, ইটের হিসাব, প্লাস্টার হিসাব, টাইলস হিসাব, রডের হিসাব, মাটি কাটার হিসাব, পাইলিং হিসাব, নির্মাণ খরচ, বাড়ি বানানোর খরচ, site estimator, building cost calculator, construction estimate, land measurement, brick calculation, rebar calculation, civil estimate, estimate calculator">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://emonelan706-code.github.io/site-estimator/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="সাইট এস্টিমেটর — বাড়ি নির্মাণ খরচ ও জমির হিসাব">
+<meta property="og:description" content="মাপ দিলেই হিসাব বের হবে — জমি, বাড়ির খরচ, RCC, ইট, প্লাস্টার, টাইলস, রডসহ সব সাইটের এস্টিমেট এক অ্যাপে।">
+<meta property="og:url" content="https://emonelan706-code.github.io/site-estimator/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="সাইট এস্টিমেটর — বাড়ি নির্মাণ খরচ ও জমির হিসাব">
+<meta name="twitter:description" content="মাপ দিলেই হিসাব বের হবে — জমি, বাড়ির খরচ, RCC, ইট, প্লাস্টার, টাইলস, রডসহ সব সাইটের এস্টিমেট এক অ্যাপে।">
+<meta name="theme-color" content="#074f47">
+<link rel="icon" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--teal:#074f47;--teal2:#0a6b5e;--green:#0a7a45;--bg:#e8eff2;--ink:#12303c;--mut:#5c7180;--card:#fff;--soft:#dff2e6;--line:#cfdde3}
+body{margin:0;font-family:"Noto Sans Bengali","Hind Siliguri",system-ui,sans-serif;background:var(--bg);color:var(--ink);padding-bottom:86px}
+header{background:linear-gradient(160deg,#063f39,#0a6b5e);color:#fff;padding:22px 18px 20px;border-radius:0 0 22px 22px}
+.hrow{display:flex;gap:14px;align-items:center}
+.logo{width:58px;height:58px;background:#fff;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:32px;flex:none}
+h1{margin:0;font-size:27px;line-height:1.15}
+.sub{opacity:.88;margin-top:3px;font-size:15px}
+.search{margin-top:16px;background:#fff;border-radius:999px;display:flex;align-items:center;padding:0 16px;gap:8px}
+.search input{border:0;outline:0;flex:1;padding:14px 0;font:inherit;font-size:16px;background:transparent;color:var(--ink)}
+main{max-width:640px;margin:0 auto;padding:18px 14px}
+h2{font-size:21px;margin:4px 2px 14px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.mod{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px 6px 14px;text-align:center;cursor:pointer;font:inherit;color:var(--ink)}
+.mod:active{transform:scale(.98)}
+.mod .ic{width:56px;height:56px;margin:0 auto 10px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:28px}
+.mod .nm{font-weight:700;font-size:15.5px;line-height:1.3}
+.card{background:var(--card);border-radius:20px;padding:18px;margin-bottom:14px;box-shadow:0 1px 4px rgba(10,40,50,.06)}
+.card h3{margin:0 0 14px;font-size:19px}
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.frow.one{grid-template-columns:1fr}
+label{font-size:14.5px;color:var(--mut);display:block;margin-bottom:6px}
+.inp{display:flex;align-items:center;background:#f2f7f8;border:1.5px solid var(--line);border-radius:12px;padding:0 12px}
+.inp input,.inp select{border:0;outline:0;background:transparent;flex:1;min-width:0;padding:13px 0;font:inherit;font-size:18px;font-weight:700;color:var(--ink)}
+.inp span{color:var(--mut);font-size:14px;flex:none}
+.field{margin-bottom:12px}
+.auto3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.auto3 .box,.autobox{background:var(--soft);border-radius:14px;padding:14px 4px;text-align:center}
+.auto3 .v{font-size:21px;font-weight:800;color:var(--green)}
+.auto3 .u{color:var(--green);font-size:14px;font-weight:600}
+.note{color:var(--mut);font-size:14.5px;margin-top:10px;line-height:1.5}
+.btn{display:block;width:100%;border:0;border-radius:14px;background:var(--green);color:#fff;font:inherit;font-size:18px;font-weight:800;padding:16px;cursor:pointer;margin-top:6px}
+.btn.ghost{background:#fff;color:var(--teal);border:1.5px solid var(--teal2)}
+.btn.small{padding:12px;font-size:16px}
+.back{background:#fff;color:var(--teal);border:0;border-radius:999px;font:inherit;font-weight:700;padding:8px 16px;cursor:pointer;margin-top:14px}
+.total{font-size:31px;font-weight:900;color:var(--green);line-height:1.2;word-break:break-word}
+.rline{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px dashed var(--line);font-size:16px}
+.rline:last-child{border-bottom:0}
+.rline b{text-align:right}
+.formula{background:#f2f7f8;border-radius:12px;padding:12px 14px;margin-top:12px;font-size:14px;color:var(--mut);line-height:1.7}
+.formula b{color:var(--teal)}
+.warn{font-size:13.5px;color:#9a6a00;background:#fff7e0;border-radius:10px;padding:10px 12px;margin-top:12px;line-height:1.6}
+nav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);padding:8px 6px calc(8px + env(safe-area-inset-bottom));z-index:5}
+nav button{border:0;background:transparent;font:inherit;color:var(--mut);font-size:14.5px;font-weight:600;padding:7px 0;border-radius:14px;cursor:pointer}
+nav button .ni{display:block;font-size:22px;line-height:1.2}
+nav button.on{background:var(--soft);color:var(--teal);font-weight:800}
+.empty{text-align:center;color:var(--mut);padding:34px 10px;line-height:1.7}
+.del{border:0;background:#fdecec;color:#c62828;border-radius:10px;font:inherit;font-weight:700;padding:6px 12px;cursor:pointer}
+.toast{position:fixed;left:50%;bottom:104px;transform:translateX(-50%);background:#12303c;color:#fff;padding:11px 20px;border-radius:999px;font-size:15px;opacity:0;pointer-events:none;transition:opacity .25s;z-index:9;max-width:90vw;text-align:center}
+.toast.show{opacity:1}
+@media(max-width:380px){.grid{grid-template-columns:repeat(2,1fr)}h1{font-size:24px}}
+@media print{nav,.btn,.back,.search{display:none}body{padding:0;background:#fff}}
+</style>
+</head>
+<body>
+<noscript><p style="padding:16px">সাইট এস্টিমেটর — বাড়ি নির্মাণ খরচ, জমির হিসাব (শতাংশ/কাঠা), RCC হিসাব, ইটের হিসাব, প্লাস্টার, টাইলস ও রডের হিসাব। মাপ দিলেই হিসাব বের হবে। হিসাব করতে JavaScript চালু করুন।</p></noscript>
+<header id="hdr"></header>
+<main id="app"></main>
+<nav id="nav"></nav>
+<div class="toast" id="toast"></div>
+<script>
+"use strict";
+var APP_VERSION="1.0";
+var BN="০১২৩৪৫৬৭৮৯";
+function bn(s){return String(s).replace(/[0-9]/g,function(d){return BN[+d]})}
+function grp(n){n=Math.round(n);var s=String(Math.abs(n));if(s.length>3){var last=s.slice(-3),rest=s.slice(0,-3).replace(/\B(?=(\d{2})+(?!\d))/g,",");s=rest+","+last}return (n<0?"-":"")+s}
+function fmt(n,d){if(!isFinite(n))n=0;if(d){var p=n.toFixed(d).split(".");return bn(grp(+p[0]))+"."+bn(p[1])}return bn(grp(n))}
+function taka(n){return "৳ "+fmt(n)}
+function words(n){n=Math.round(n);if(n>=10000000){var c=n/10000000;return fmt(c,c%1?2:0)+" কোটি টাকা"}if(n>=100000){var l=n/100000;return fmt(l,l%1?2:0)+" লাখ টাকা"}if(n>=1000)return fmt(n/1000,(n/1000)%1?1:0)+" হাজার টাকা";return fmt(n)+" টাকা"}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function num(v,d){var x=parseFloat(v);return isFinite(x)&&x>=0?x:(d||0)}
+
+/* ---- সূত্র (ভেতরে অটো বসানো) ---- */
+var CALC={
+ land:function(v){var sqft=v.L*v.W,per=sqft*v.cov/100,tot=per*v.floors,cost=tot*v.rate;
+  return{sqft:sqft,decimal:sqft/435.6,katha:sqft/720,perFloor:per,totalFloor:tot,cost:cost,
+   foundation:cost*.20,structure:cost*.45,finishing:cost*.35}},
+ earth:function(v){var cft=v.L*v.W*v.D;return{cft:cft,cum:cft/35.315,cost:cft*v.rate}},
+ piling:function(v){var rft=v.depth*v.count,vol=Math.PI*Math.pow(v.dia/24,2)*v.depth*v.count;
+  return{rft:rft,vol:vol,cost:rft*v.rate}},
+ rcc:function(v){var wet=v.L*v.W*v.H*v.count,dry=wet*1.54,parts=v.cem+v.sand+v.stone;
+  return{wet:wet,dry:dry,cementBags:dry*(v.cem/parts)/1.25,sand:dry*(v.sand/parts),
+   stone:dry*(v.stone/parts),cost:wet*v.rate}},
+ brick:function(v){var area=Math.max(0,v.L*v.H-v.open),per=v.thick>=10?11:5.5;
+  var bricks=area*per*1.05;return{area:area,per:per,bricks:bricks,cost:bricks*v.rate}},
+ plaster:function(v){var area=v.L*v.H*v.sides,vol=area*(v.thick/304.8),dry=vol*1.33;
+  return{area:area,cementBags:dry*(1/5)/1.25,sand:dry*(4/5),cost:area*v.rate}},
+ tiles:function(v){var area=v.L*v.W,need=area*1.10;return{area:area,tiles:Math.ceil(need/v.tile),
+  boxes:Math.ceil(Math.ceil(need/v.tile)/Math.max(1,v.perBox)),cost:area*v.rate}},
+ doorwin:function(v){var area=v.W*v.H*v.count;return{area:area,cost:area*v.rate}},
+ paint:function(v){var area=v.L*v.H;return{area:area,litre:area*v.coats/100,cost:area*v.coats/100*v.rate}},
+ sanitary:function(v){return{cost:v.bath*v.rate+v.kitchen*v.rate2}},
+ electric:function(v){var pts=v.light+v.fan+v.socket;return{points:pts,cost:pts*v.rate}},
+ rebar:function(v){var lenM=v.len*0.3048*v.count,kg=v.dia*v.dia/162*lenM;
+  return{lenM:lenM,kg:kg,ton:kg/1000,cost:kg*v.rate}},
+ road:function(v){var area=v.L*v.W,vol=area*(v.thick/12);return{area:area,vol:vol,cost:area*v.rate}}
+};
+
+var MODULES=[
+{id:"land",icon:"🏠",bg:"#dff2e6",name:"জমি ও বাড়ির খরচ",sub:"জমির মাপ আর তলা দিলেই খরচ বের হবে",custom:true},
+{id:"earth",icon:"⛏️",bg:"#e3f2e4",name:"মাটি কাটা/ভরাট",sub:"মাপ দিলেই পরিমাণ বের হবে",
+ fields:[["L","দৈর্ঘ্য",60,"ফুট"],["W","প্রস্থ",40,"ফুট"],["D","গভীরতা/উচ্চতা",5,"ফুট"],["rate","প্রতি ঘনফুট rate",25,"টাকা"]],
+ calc:function(v){var r=CALC.earth(v);return{cost:r.cost,lines:[["মাটির পরিমাণ",fmt(r.cft)+" ঘনফুট"],["ঘনমিটারে",fmt(r.cum,2)+" ঘনমিটার"]],
+  formula:"পরিমাণ = দৈর্ঘ্য × প্রস্থ × গভীরতা<br>খরচ = পরিমাণ × প্রতি ঘনফুট rate"}}},
+{id:"piling",icon:"🕳️",bg:"#e1f0fb",name:"পাইলিং",sub:"পাইলের মাপ দিলেই হিসাব বের হবে",
+ fields:[["dia","পাইলের ব্যাস (ডায়া)",16,"ইঞ্চি"],["depth","প্রতি পাইলের গভীরতা",60,"ফুট"],["count","পাইলের সংখ্যা",20,"টা"],["rate","প্রতি রানিং ফুট rate",1800,"টাকা"]],
+ calc:function(v){var r=CALC.piling(v);return{cost:r.cost,lines:[["মোট রানিং ফুট",fmt(r.rft)+" ফুট"],["কংক্রিট লাগবে",fmt(r.vol)+" ঘনফুট"]],
+  formula:"মোট ফুট = গভীরতা × পাইলের সংখ্যা<br>খরচ = মোট ফুট × প্রতি ফুট rate"}}},
+{id:"rcc",icon:"🏢",bg:"#f3e5f5",name:"RCC কলাম-বিম-স্ল্যাব",sub:"কংক্রিটের মালামাল অটো বের হবে",
+ fields:[["L","দৈর্ঘ্য",10,"ফুট"],["W","প্রস্থ",1,"ফুট"],["H","উচ্চতা/পুরুত্ব",1,"ফুট"],["count","সংখ্যা",10,"টা"],
+  ["mix","মিক্স রেশিও",0,"",[["1:1.5:3","১ : ১.৫ : ৩"],["1:2:4","১ : ২ : ৪"],["1:3:6","১ : ৩ : ৬"]]],
+  ["rate","প্রতি ঘনফুট rate",650,"টাকা"]],
+ calc:function(v){var p=String(v.mix||"1:1.5:3").split(":").map(Number);
+  var r=CALC.rcc({L:v.L,W:v.W,H:v.H,count:v.count,cem:p[0],sand:p[1],stone:p[2],rate:v.rate});
+  return{cost:r.cost,lines:[["কংক্রিট (ভেজা)",fmt(r.wet,1)+" ঘনফুট"],["সিমেন্ট",fmt(r.cementBags,1)+" ব্যাগ"],
+   ["বালু",fmt(r.sand,1)+" ঘনফুট"],["পাথর/খোয়া",fmt(r.stone,1)+" ঘনফুট"]],
+  formula:"আয়তন = দৈর্ঘ্য × প্রস্থ × উচ্চতা × সংখ্যা<br>শুকনো আয়তন = ভেজা আয়তন × ১.৫৪<br>সিমেন্ট ব্যাগ = শুকনো আয়তন × সিমেন্টের ভাগ ÷ ১.২৫"}}},
+{id:"brick",icon:"🧱",bg:"#fde8e8",name:"ইটের গাঁথুনি",sub:"দেয়ালের মাপ দিলেই ইট বের হবে",
+ fields:[["L","দেয়ালের দৈর্ঘ্য",20,"ফুট"],["H","দেয়ালের উচ্চতা",10,"ফুট"],
+  ["thick","দেয়ালের পুরুত্ব",0,"",[["5","৫ ইঞ্চি"],["10","১০ ইঞ্চি"]]],
+  ["open","দরজা-জানালার জায়গা বাদ",20,"বর্গফুট"],["rate","প্রতি ইটের দাম",12,"টাকা"]],
+ calc:function(v){var r=CALC.brick(v);return{cost:r.cost,lines:[["দেয়ালের ক্ষেত্রফল",fmt(r.area)+" বর্গফুট"],
+   ["ইট লাগবে (৫% বাড়তি সহ)",fmt(r.bricks)+" টা"]],
+  formula:"ক্ষেত্রফল = দৈর্ঘ্য × উচ্চতা − দরজা-জানালা<br>ইট = ক্ষেত্রফল × "+fmt(r.per,1)+" (প্রতি বর্গফুটে) + ৫% বাড়তি"}}},
+{id:"plaster",icon:"🪣",bg:"#fff3d6",name:"প্লাস্টার",sub:"দেয়ালের মাপ দিলেই হিসাব বের হবে",
+ fields:[["L","দেয়ালের দৈর্ঘ্য",20,"ফুট"],["H","দেয়ালের উচ্চতা",10,"ফুট"],
+  ["sides","কয় পাশে প্লাস্টার",0,"",[["1","১ পাশ"],["2","২ পাশ"]]],
+  ["thick","পুরুত্ব",0,"",[["12","১২ মিমি"],["20","২০ মিমি"]]],
+  ["rate","প্রতি বর্গফুট rate",45,"টাকা"]],
+ calc:function(v){var r=CALC.plaster(v);return{cost:r.cost,lines:[["প্লাস্টারের ক্ষেত্রফল",fmt(r.area)+" বর্গফুট"],
+   ["সিমেন্ট",fmt(r.cementBags,1)+" ব্যাগ"],["বালু",fmt(r.sand,1)+" ঘনফুট"]],
+  formula:"ক্ষেত্রফল = দৈর্ঘ্য × উচ্চতা × পাশ<br>মসলা ১:৪ — শুকনো আয়তন = ভেজা × ১.৩৩<br>খরচ = ক্ষেত্রফল × প্রতি বর্গফুট rate"}}},
+{id:"tiles",icon:"⬜",bg:"#e0f2f1",name:"ফ্লোরিং/টাইলস",sub:"মেঝের মাপ দিলেই টাইলস বের হবে",
+ fields:[["L","মেঝের দৈর্ঘ্য",12,"ফুট"],["W","মেঝের প্রস্থ",10,"ফুট"],
+  ["tile","টাইলসের সাইজ",0,"",[["1","১২×১২ ইঞ্চি"],["2","২৪×১২ ইঞ্চি"],["4","২৪×২৪ ইঞ্চি"]]],
+  ["perBox","এক বাক্সে টাইলস",4,"টা"],["rate","প্রতি বর্গফুট rate",180,"টাকা"]],
+ calc:function(v){var r=CALC.tiles(v);return{cost:r.cost,lines:[["মেঝের ক্ষেত্রফল",fmt(r.area)+" বর্গফুট"],
+   ["টাইলস লাগবে (১০% বাড়তি সহ)",fmt(r.tiles)+" টা"],["বাক্স লাগবে",fmt(r.boxes)+" বাক্স"]],
+  formula:"ক্ষেত্রফল = দৈর্ঘ্য × প্রস্থ<br>টাইলস = ক্ষেত্রফল × ১.১০ ÷ এক টাইলসের ক্ষেত্রফল"}}},
+{id:"doorwin",icon:"🚪",bg:"#efe6da",name:"দরজা-জানালা",sub:"মাপ দিলেই খরচ বের হবে",
+ fields:[["W","প্রস্থ",3,"ফুট"],["H","উচ্চতা",7,"ফুট"],["count","সংখ্যা",5,"টা"],["rate","প্রতি বর্গফুট rate",850,"টাকা"]],
+ calc:function(v){var r=CALC.doorwin(v);return{cost:r.cost,lines:[["মোট ক্ষেত্রফল",fmt(r.area)+" বর্গফুট"]],
+  formula:"ক্ষেত্রফল = প্রস্থ × উচ্চতা × সংখ্যা<br>খরচ = ক্ষেত্রফল × প্রতি বর্গফুট rate"}}},
+{id:"paint",icon:"🎨",bg:"#fce4ec",name:"রং",sub:"দেয়ালের মাপ দিলেই রং বের হবে",
+ fields:[["L","দেয়ালের দৈর্ঘ্য",40,"ফুট"],["H","দেয়ালের উচ্চতা",10,"ফুট"],["coats","কয় কোট রং",2,"কোট"],["rate","প্রতি লিটার রঙের দাম",650,"টাকা"]],
+ calc:function(v){var r=CALC.paint(v);return{cost:r.cost,lines:[["দেয়ালের ক্ষেত্রফল",fmt(r.area)+" বর্গফুট"],
+   ["রং লাগবে",fmt(r.litre,1)+" লিটার"]],
+  formula:"রং (লিটার) = ক্ষেত্রফল × কোট ÷ ১০০<br>(১ লিটারে ১ কোটে প্রায় ১০০ বর্গফুট)"}}},
+{id:"sanitary",icon:"🚿",bg:"#e1f5fe",name:"স্যানিটারি",sub:"বাথরুমের সংখ্যা দিলেই খরচ বের হবে",
+ fields:[["bath","বাথরুমের সংখ্যা",2,"টা"],["rate","প্রতি বাথরুমের খরচ",45000,"টাকা"],
+  ["kitchen","রান্নাঘরের সংখ্যা",1,"টা"],["rate2","প্রতি রান্নাঘরের খরচ",15000,"টাকা"]],
+ calc:function(v){var r=CALC.sanitary(v);return{cost:r.cost,lines:[["বাথরুম",fmt(v.bath)+" টা"],["রান্নাঘর",fmt(v.kitchen)+" টা"]],
+  formula:"খরচ = বাথরুম × প্রতি বাথরুমের খরচ + রান্নাঘর × প্রতি রান্নাঘরের খরচ"}}},
+{id:"electric",icon:"💡",bg:"#fff8e1",name:"ইলেকট্রিক",sub:"পয়েন্টের সংখ্যা দিলেই খরচ বের হবে",
+ fields:[["light","লাইট পয়েন্ট",10,"টা"],["fan","ফ্যান পয়েন্ট",4,"টা"],["socket","সকেট পয়েন্ট",8,"টা"],["rate","প্রতি পয়েন্টের খরচ",1200,"টাকা"]],
+ calc:function(v){var r=CALC.electric(v);return{cost:r.cost,lines:[["মোট পয়েন্ট",fmt(r.points)+" টা"]],
+  formula:"মোট পয়েন্ট = লাইট + ফ্যান + সকেট<br>খরচ = মোট পয়েন্ট × প্রতি পয়েন্টের খরচ"}}},
+{id:"rebar",icon:"🔗",bg:"#eceff1",name:"রড (bar bending)",sub:"রডের মাপ দিলেই ওজন বের হবে",
+ fields:[["dia","রডের ব্যাস (ডায়া)",0,"মিমি",[["8","৮ মিমি"],["10","১০ মিমি"],["12","১২ মিমি"],["16","১৬ মিমি"],["20","২০ মিমি"],["25","২৫ মিমি"]]],
+  ["len","প্রতি রডের দৈর্ঘ্য",40,"ফুট"],["count","রডের সংখ্যা",50,"টা"],["rate","প্রতি কেজি রডের দাম",95,"টাকা"]],
+ calc:function(v){var r=CALC.rebar(v);return{cost:r.cost,lines:[["মোট দৈর্ঘ্য",fmt(r.lenM,1)+" মিটার"],
+   ["রডের ওজন",fmt(r.kg)+" কেজি"],["টনে",fmt(r.ton,2)+" টন"]],
+  formula:"ওজন (কেজি) = ডায়া² ÷ ১৬২ × দৈর্ঘ্য (মিটার)<br>খরচ = ওজন × প্রতি কেজির দাম"}}},
+{id:"road",icon:"🛣️",bg:"#e8eaf6",name:"রাস্তা/ড্রেন",sub:"মাপ দিলেই খরচ বের হবে",
+ fields:[["L","দৈর্ঘ্য",100,"ফুট"],["W","প্রস্থ",10,"ফুট"],["thick","পুরুত্ব",6,"ইঞ্চি"],["rate","প্রতি বর্গফুট rate",350,"টাকা"]],
+ calc:function(v){var r=CALC.road(v);return{cost:r.cost,lines:[["ক্ষেত্রফল",fmt(r.area)+" বর্গফুট"],
+   ["আয়তন",fmt(r.vol)+" ঘনফুট"]],
+  formula:"ক্ষেত্রফল = দৈর্ঘ্য × প্রস্থ<br>খরচ = ক্ষেত্রফল × প্রতি বর্গফুট rate"}}}
+];
+var BYID={};MODULES.forEach(function(m){BYID[m.id]=m});
+
+var view="home",current=null,query="";
+var saved=[];try{saved=JSON.parse(localStorage.getItem("site-estimator-saved")||"[]")}catch(e){saved=[]}
+if(!Array.isArray(saved))saved=[];
+function persist(){try{localStorage.setItem("site-estimator-saved",JSON.stringify(saved))}catch(e){}}
+var toastT=null;
+function toast(msg){var t=document.getElementById("toast");t.textContent=msg;t.classList.add("show");
+ clearTimeout(toastT);toastT=setTimeout(function(){t.classList.remove("show")},2200)}
+
+function header(title,sub,icon,back){
+ document.getElementById("hdr").innerHTML='<div class="hrow"><div class="logo">'+icon+'</div><div><h1>'+esc(title)+'</h1><div class="sub">'+esc(sub)+'</div></div></div>'
+  +(back?'<button class="back" onclick="go(\'home\')">&lt; ফিরে যান</button>'
+        :'<div class="search">🔍<input id="q" placeholder="কোন কাজের হিসাব করবেন?" value="'+esc(query)+'" oninput="query=this.value;renderGrid()"></div>');
+}
+function nav(){
+ var items=[["home","🏠","হোম"],["hisab","🧮","হিসাব"],["report","📄","রিপোর্ট"],["settings","⚙️","সেটিং"]];
+ document.getElementById("nav").innerHTML=items.map(function(i){
+  var on=(view===i[0]||(view==="module"&&i[0]==="home"))?" on":"";
+  return '<button class="'+on.trim()+'" onclick="go(\''+i[0]+'\')"><span class="ni">'+i[1]+'</span>'+i[2]+'</button>'}).join("");
+}
+function go(v){if(["home","hisab","report","settings"].indexOf(v)<0)v="home";view=v;current=null;render();window.scrollTo(0,0)}
+function openMod(id){if(!BYID[id]){go("home");return}view="module";current=id;render();window.scrollTo(0,0)}
+
+function renderGrid(){
+ var el=document.getElementById("grid");if(!el)return;
+ var list=MODULES.filter(function(m){return !query||m.name.indexOf(query)>=0});
+ el.innerHTML=list.length?list.map(function(m){
+  return '<button class="mod" onclick="openMod(\''+m.id+'\')"><div class="ic" style="background:'+m.bg+'">'+m.icon+'</div><div class="nm">'+esc(m.name)+'</div></button>'}).join("")
+  :'<div class="empty" style="grid-column:1/-1">এই নামে কোনো হিসাব পাওয়া যায়নি।</div>';
+}
+function fieldHtml(f,val){
+ var id="f_"+f[0];
+ if(f[4]){return '<div class="field"><label>'+esc(f[1])+'</label><div class="inp"><select id="'+id+'" onchange="recalc()">'
+  +f[4].map(function(o){return '<option value="'+o[0]+'"'+(String(val)===o[0]?" selected":"")+'>'+esc(o[1])+'</option>'}).join("")
+  +'</select>'+(f[3]?'<span>'+esc(f[3])+'</span>':"")+'</div></div>'}
+ return '<div class="field"><label>'+esc(f[1])+'</label><div class="inp"><input id="'+id+'" type="number" inputmode="decimal" min="0" value="'+val+'" oninput="recalc()"><span>'+esc(f[3])+'</span></div></div>';
+}
+function readVals(m){var v={};m.fields.forEach(function(f){var el=document.getElementById("f_"+f[0]);
+ v[f[0]]=f[4]?(isNaN(parseFloat(el.value))?el.value:parseFloat(el.value)):num(el.value,f[2])});return v}
+
+function resultHtml(m,r){
+ return '<div class="card"><h3>মোট আনুমানিক খরচ</h3><div class="total">'+taka(r.cost)+'</div>'
+  +'<div class="note">'+words(r.cost)+'</div>'
+  +r.lines.map(function(l){return '<div class="rline"><span>'+esc(l[0])+'</span><b>'+esc(l[1])+'</b></div>'}).join("")
+  +'<div class="formula"><b>সূত্র:</b><br>'+r.formula+'</div>'
+  +'<div class="warn">এটা আনুমানিক হিসাব। সরকারি (PWD/LGED) rate এখানে বসানো নাই — নিজের এলাকার বাজারদর অনুযায়ী rate বদলে নাও।</div>'
+  +'<button class="btn" onclick="addSaved()">হিসাবে যোগ করো</button></div>';
+}
+var lastResult=null;
+function recalc(){
+ var m=BYID[current];if(!m)return;
+ if(m.custom){recalcLand();return}
+ var v=readVals(m),r=m.calc(v);lastResult={name:m.name,cost:r.cost,lines:r.lines};
+ document.getElementById("result").innerHTML=resultHtml(m,r);
+}
+function recalcLand(){
+ var v={L:num(document.getElementById("f_L").value,60),W:num(document.getElementById("f_W").value,40),
+  floors:Math.max(0,num(document.getElementById("f_floors").value,5)),
+  cov:num(document.getElementById("f_cov").value,80),rate:num(document.getElementById("f_rate").value,2800)};
+ var r=CALC.land(v);
+ document.getElementById("landAuto").innerHTML=
+  '<div class="box"><div class="v">'+fmt(r.sqft)+'</div><div class="u">স্কয়ার ফুট</div></div>'
+  +'<div class="box"><div class="v">'+fmt(r.decimal,2)+'</div><div class="u">শতাংশ</div></div>'
+  +'<div class="box"><div class="v">'+fmt(r.katha,2)+'</div><div class="u">কাঠা</div></div>';
+ document.getElementById("perFloor").value=fmt(r.perFloor);
+ document.getElementById("landNote").textContent="ছাড় বাদ দিয়ে জমির "+fmt(v.cov)+"% ধরে অটো বসেছে। মোট ফ্লোর: "+fmt(r.totalFloor)+" স্কয়ার ফুট";
+ var lines=[["জমি",fmt(r.sqft)+" স্কয়ার ফুট = "+fmt(r.decimal,2)+" শতাংশ = "+fmt(r.katha,2)+" কাঠা"],
+  ["প্রতি তলা (অটো)",fmt(r.perFloor)+" স্কয়ার ফুট"],["মোট ফ্লোর",fmt(r.totalFloor)+" স্কয়ার ফুট"],
+  ["ফাউন্ডেশন (২০%)",taka(r.foundation)],["কাঠামো (৪৫%)",taka(r.structure)],["ফিনিশিং (৩৫%)",taka(r.finishing)]];
+ lastResult={name:"জমি ও বাড়ির খরচ ("+fmt(v.floors)+" তলা)",cost:r.cost,lines:lines};
+ document.getElementById("result").innerHTML=resultHtml(BYID.land,{cost:r.cost,lines:lines,
+  formula:"জমি (স্কয়ার ফুট) = দৈর্ঘ্য × প্রস্থ<br>শতাংশ = স্কয়ার ফুট ÷ ৪৩৫.৬ &nbsp;|&nbsp; কাঠা = স্কয়ার ফুট ÷ ৭২০<br>প্রতি তলা = জমি × "+fmt(v.cov)+"% (ছাড় বাদে)<br>মোট খরচ = প্রতি তলা × তলা × প্রতি স্কয়ার ফুট rate"});
+}
+function addSaved(){
+ if(!lastResult)return;
+ saved.push({name:lastResult.name,cost:Math.round(lastResult.cost),lines:lastResult.lines,at:Date.now()});
+ persist();toast("হিসাবে যোগ হয়েছে ✅");
+}
+function delSaved(i){saved.splice(i,1);persist();render()}
+function clearSaved(){saved=[];persist();render();toast("সব হিসাব মুছে গেছে")}
+
+function render(){
+ nav();
+ var app=document.getElementById("app");
+ if(view==="home"){
+  header("সাইট এস্টিমেটর","মাপ দিলেই হিসাব বের হবে","🏗️",false);
+  app.innerHTML='<h2>সব মডিউল</h2><div class="grid" id="grid"></div>'
+   +'<div class="warn" style="margin-top:16px">সব হিসাব আনুমানিক। সূত্র অ্যাপের ভেতরে অটো বসানো — শুধু মাপ দাও। rate নিজের এলাকার বাজারদর অনুযায়ী বদলে নাও।</div>';
+  renderGrid();return;
+ }
+ if(view==="module"){
+  var m=BYID[current]||MODULES[0];current=m.id;
+  header(m.name,m.sub,m.icon,true);
+  if(m.custom){
+   app.innerHTML='<div class="card"><h3>১. জমির মাপ</h3><div class="frow">'
+    +fieldHtml(["L","দৈর্ঘ্য",60,"ফুট"],60)+fieldHtml(["W","প্রস্থ",40,"ফুট"],40)+'</div></div>'
+    +'<div class="card"><h3>২. জমি কতটুকু? (অটো)</h3><div class="auto3" id="landAuto"></div>'
+    +'<div class="note">হাতে লিখতে হবে না — মাপ দিলেই অটো বসবে</div></div>'
+    +'<div class="card"><h3>৩. বাড়ি কয় তলা?</h3><div class="frow">'
+    +'<div class="field"><label>তলার সংখ্যা</label><div class="inp"><input id="f_floors" type="number" inputmode="numeric" min="0" value="5" oninput="recalc()"><span>তলা</span></div></div>'
+    +'<div class="field"><label>প্রতি তলা (অটো)</label><div class="inp" style="background:var(--soft);border-color:var(--green)"><input id="perFloor" readonly value=""><span>স্কয়ার ফুট</span></div></div></div>'
+    +'<div class="frow">'+fieldHtml(["cov","জমির কত % জুড়ে বাড়ি",80,"%"],80)
+    +fieldHtml(["rate","প্রতি স্কয়ার ফুট rate",2800,"টাকা"],2800)+'</div>'
+    +'<div class="note" id="landNote"></div></div><div id="result"></div>';
+   /* land fields use f_L/f_W/f_cov/f_rate ids expected by recalcLand */
+   recalcLand();return;
+  }
+  var fields=m.fields.map(function(f){return fieldHtml(f,f[4]?f[4][0][0]:f[2])}).join("");
+  app.innerHTML='<div class="card"><h3>মাপ দাও</h3><div class="frow">'+fields+'</div>'
+   +'<div class="note">সূত্র ভেতরে অটো বসানো আছে — শুধু মাপ দিলেই হিসাব বের হবে।</div></div><div id="result"></div>';
+  recalc();return;
+ }
+ if(view==="hisab"){
+  header("হিসাব","যোগ করা সব হিসাব","🧮",true);
+  if(!saved.length){app.innerHTML='<div class="card empty">এখনো কোনো হিসাব যোগ হয়নি।<br>যেকোনো মডিউলে হিসাব করে “হিসাবে যোগ করো” চাপ দাও।</div>';return}
+  var tot=saved.reduce(function(s,x){return s+x.cost},0);
+  app.innerHTML=saved.map(function(x,i){
+   return '<div class="card"><div class="rline"><span><b>'+esc(x.name)+'</b></span><b>'+taka(x.cost)+'</b></div>'
+    +(x.lines||[]).map(function(l){return '<div class="rline"><span>'+esc(l[0])+'</span><b>'+esc(l[1])+'</b></div>'}).join("")
+    +'<div style="margin-top:10px;text-align:right"><button class="del" onclick="delSaved('+i+')">মুছে ফেলো</button></div></div>'}).join("")
+   +'<div class="card"><h3>সব মিলিয়ে মোট</h3><div class="total">'+taka(tot)+'</div><div class="note">'+words(tot)+'</div>'
+   +'<button class="btn ghost small" onclick="clearSaved()">সব হিসাব মুছে ফেলো</button></div>';
+  return;
+ }
+ if(view==="report"){
+  header("রিপোর্ট","হিসাবের সারাংশ","📄",true);
+  if(!saved.length){app.innerHTML='<div class="card empty">রিপোর্ট বানাতে আগে হিসাব যোগ করো।</div>';return}
+  var tot2=saved.reduce(function(s,x){return s+x.cost},0);
+  app.innerHTML='<div class="card"><h3>এস্টিমেট রিপোর্ট</h3>'
+   +saved.map(function(x,i){return '<div class="rline"><span>'+bn(i+1)+'. '+esc(x.name)+'</span><b>'+taka(x.cost)+'</b></div>'}).join("")
+   +'<div class="rline" style="font-size:18px"><span><b>মোট আনুমানিক খরচ</b></span><b>'+taka(tot2)+'</b></div>'
+   +'<div class="note">'+words(tot2)+'। এটা আনুমানিক হিসাব — rate এলাকার বাজারদর অনুযায়ী বদলে নিতে হবে।</div>'
+   +'<button class="btn" onclick="copyReport()">রিপোর্ট কপি করো</button>'
+   +'<button class="btn ghost" onclick="window.print()">প্রিন্ট / PDF</button></div>';
+  return;
+ }
+ /* settings */
+ header("সেটিং","অ্যাপ সম্পর্কে","⚙️",true);
+ app.innerHTML='<div class="card"><h3>সাইট এস্টিমেটর</h3>'
+  +'<div class="rline"><span>ভার্সন</span><b>'+bn(APP_VERSION)+'</b></div>'
+  +'<div class="rline"><span>যোগ করা হিসাব</span><b>'+fmt(saved.length)+' টা</b></div>'
+  +'<div class="note">সব মডিউলে সূত্র ভেতরে অটো বসানো — শুধু মাপ দিলেই হিসাব বের হয়, আর প্রতিটা ফলাফলের নিচে সূত্র দেখানো হয়।</div>'
+  +'<div class="warn">সব rate আনুমানিক, সরকারি (PWD/LGED) rate নয়। কাজ শুরুর আগে নিজের এলাকার বাজারদর যাচাই করে rate বদলে নাও। এই হিসাব দিয়ে কাঠামোর নকশা (structural design) হয় না।</div>'
+  +'<button class="btn ghost small" onclick="clearSaved()">সব হিসাব মুছে ফেলো</button></div>';
+}
+function copyReport(){
+ var tot=saved.reduce(function(s,x){return s+x.cost},0);
+ var txt="এস্টিমেট রিপোর্ট\n"+saved.map(function(x,i){return bn(i+1)+". "+x.name+" — "+taka(x.cost)}).join("\n")
+  +"\nমোট আনুমানিক খরচ: "+taka(tot)+" ("+words(tot)+")";
+ function done(){toast("রিপোর্ট কপি হয়েছে ✅")}
+ if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(done,function(){fallback()})}
+ else fallback();
+ function fallback(){var ta=document.createElement("textarea");ta.value=txt;document.body.appendChild(ta);
+  ta.select();try{document.execCommand("copy");done()}catch(e){toast("কপি করা যায়নি")}ta.remove()}
+}
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://emonelan706-code.github.io/site-estimator/sitemap.xml
