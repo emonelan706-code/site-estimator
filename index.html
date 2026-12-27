@@ -229,6 +229,17 @@ function rateNote(m){
  if(PWD_RATES[m.id])return "সরকারি PWD rate (2022 2nd Revised) — কম-বেশি হতে পারে। নিজের এলাকার rate বসাতে চাইলে edit করে বদলে নাও; না বসালে সরকারিটাই থাকবে।";
  return "এই rate সরকারি বইতে যাচাই হয়নি — আনুমানিক। কম-বেশি হতে পারে; edit করে নিজের এলাকার rate বসাও, না বসালে এইটাই থাকবে।";
 }
+/* বাড়ির মান অনুযায়ী প্রতি স্কয়ার ফুট rate (Emon 27 Dec) */
+var QUALITY_RATES={normal:2200,medium:2400,good:2800};
+var QUALITY_LABELS={normal:"সাধারণ মানের",medium:"মিডিয়াম মানের",good:"ভালো মানের"};
+var QUALITY="medium";try{var q0=localStorage.getItem("site-estimator-quality");if(QUALITY_RATES[q0])QUALITY=q0}catch(e){}
+function setQuality(q){if(!QUALITY_RATES[q])q="medium";QUALITY=q;try{localStorage.setItem("site-estimator-quality",q)}catch(e){}
+ var r=document.getElementById("f_rate");if(r)r.value=QUALITY_RATES[q];recalc()}
+function qualityHtml(){
+ return '<div class="field"><label>বাড়ি কিরকম বানাবে? (মান)</label><div class="inp"><select id="f_quality" onchange="setQuality(this.value)">'
+  +Object.keys(QUALITY_RATES).map(function(k){return '<option value="'+k+'"'+(k===QUALITY?" selected":"")+'>'+QUALITY_LABELS[k]+' ('+fmt(QUALITY_RATES[k])+' টাকা)</option>'}).join("")
+  +'</select></div></div>';
+}
 
 var view="home",current=null,query="";
 var saved=[];try{saved=JSON.parse(localStorage.getItem("site-estimator-saved")||"[]")}catch(e){saved=[]}
@@ -274,7 +285,7 @@ function resultHtml(m,r){
  return '<div class="card"><h3>মোট আনুমানিক খরচ</h3><div class="total">'+taka(r.cost)+'</div>'
   +'<div class="note">'+words(r.cost)+'</div>'
   +r.lines.map(function(l){return '<div class="rline"><span>'+esc(l[0])+'</span><b>'+esc(l[1])+'</b></div>'}).join("")
-  +'<div class="formula"><b>সূত্র:</b><br>'+r.formula+'<br>'+rateNote(m)+'</div>'
+  +'<div class="formula">'+rateNote(m)+'</div>'
   +'<div class="warn">rate কম-বেশি হতে পারে — এটা সরকারি PWD rate (2022 2nd Revised), যেখানে যাচাই হয়নি সেখানে আনুমানিক। নিজের এলাকার rate edit করে বসাতে পারো; না বসালে সরকারিটাই থাকবে।</div>'
   +'<button class="btn" onclick="addSaved()">হিসাবে যোগ করো</button></div>';
 }
@@ -288,7 +299,7 @@ function recalc(){
 function recalcLand(){
  var v={L:num(document.getElementById("f_L").value,60),W:num(document.getElementById("f_W").value,40),
   floors:Math.max(0,num(document.getElementById("f_floors").value,5)),
-  cov:num(document.getElementById("f_cov").value,80),rate:num(document.getElementById("f_rate").value,2800)};
+  cov:num(document.getElementById("f_cov").value,80),rate:num(document.getElementById("f_rate").value,QUALITY_RATES[QUALITY])};
  var r=CALC.land(v);
  document.getElementById("landAuto").innerHTML=
   '<div class="box"><div class="v">'+fmt(r.sqft)+'</div><div class="u">স্কয়ার ফুট</div></div>'
@@ -298,6 +309,7 @@ function recalcLand(){
  document.getElementById("landNote").textContent="ছাড় বাদ দিয়ে জমির "+fmt(v.cov)+"% ধরে অটো বসেছে। মোট ফ্লোর: "+fmt(r.totalFloor)+" স্কয়ার ফুট";
  var lines=[["জমি",fmt(r.sqft)+" স্কয়ার ফুট = "+fmt(r.decimal,2)+" শতাংশ = "+fmt(r.katha,2)+" কাঠা"],
   ["প্রতি তলা (অটো)",fmt(r.perFloor)+" স্কয়ার ফুট"],["মোট ফ্লোর",fmt(r.totalFloor)+" স্কয়ার ফুট"],
+  ["বাড়ির মান",QUALITY_LABELS[QUALITY]+" — প্রতি স্কয়ার ফুট "+fmt(v.rate)+" টাকা"],
   ["ফাউন্ডেশন (২০%)",taka(r.foundation)],["কাঠামো (৪৫%)",taka(r.structure)],["ফিনিশিং (৩৫%)",taka(r.finishing)]];
  lastResult={name:"জমি ও বাড়ির খরচ ("+fmt(v.floors)+" তলা)",cost:r.cost,lines:lines};
  document.getElementById("result").innerHTML=resultHtml(BYID.land,{cost:r.cost,lines:lines,
@@ -332,8 +344,8 @@ function render(){
     +'<div class="card"><h3>৩. বাড়ি কয় তলা?</h3><div class="frow">'
     +'<div class="field"><label>তলার সংখ্যা</label><div class="inp"><input id="f_floors" type="number" inputmode="numeric" min="0" value="5" oninput="recalc()"><span>তলা</span></div></div>'
     +'<div class="field"><label>প্রতি তলা (অটো)</label><div class="inp" style="background:var(--soft);border-color:var(--green)"><input id="perFloor" readonly value=""><span>স্কয়ার ফুট</span></div></div></div>'
-    +'<div class="frow">'+fieldHtml(["cov","জমির কত % জুড়ে বাড়ি",80,"%"],80)
-    +fieldHtml(["rate","প্রতি স্কয়ার ফুট rate",2800,"টাকা"],2800)+'</div>'
+    +'<div class="frow">'+fieldHtml(["cov","জমির কত % জুড়ে বাড়ি",80,"%"],80)+qualityHtml()+'</div>'
+    +'<div class="frow">'+fieldHtml(["rate","প্রতি স্কয়ার ফুট rate",QUALITY_RATES[QUALITY],"টাকা"],QUALITY_RATES[QUALITY])+'</div>'
     +'<div class="note" id="landNote"></div></div><div id="result"></div>';
    /* land fields use f_L/f_W/f_cov/f_rate ids expected by recalcLand */
    recalcLand();return;
@@ -343,7 +355,7 @@ function render(){
    if(f[0]==="rate"&&PWD_RATES[m.id])val=PWD_RATES[m.id][ZONE];
    return fieldHtml(f,val)}).join("");
   app.innerHTML='<div class="card"><h3>মাপ দাও</h3><div class="frow">'+zoneHtml()+fields+'</div>'
-   +'<div class="note">সূত্র ভেতরে অটো বসানো আছে — শুধু মাপ দিলেই হিসাব বের হবে।</div></div><div id="result"></div>';
+   +'</div><div id="result"></div>';
   recalc();return;
  }
  if(view==="hisab"){
@@ -381,7 +393,7 @@ function render(){
  app.innerHTML='<div class="card"><h3>সাইট এস্টিমেটর</h3>'
   +'<div class="rline"><span>ভার্সন</span><b>'+bn(APP_VERSION)+'</b></div>'
   +'<div class="rline"><span>যোগ করা হিসাব</span><b>'+fmt(saved.length)+' টা</b></div>'
-  +'<div class="note">সব মডিউলে সূত্র ভেতরে অটো বসানো — শুধু মাপ দিলেই হিসাব বের হয়, আর প্রতিটা ফলাফলের নিচে সূত্র দেখানো হয়।</div>'
+  +'<div class="note">শুধু মাপ দিলেই হিসাব বের হয়।</div>'
   +'<div class="warn">rate সরকারি PWD Schedule of Rates 2022 (2nd Revised) অনুযায়ী, zone অনুযায়ী কম-বেশি হতে পারে; যেখানে যাচাই হয়নি সেখানে আনুমানিক। নিজের এলাকার rate edit করে বসাতে পারো, না বসালে সরকারিটাই থাকবে। এই হিসাব দিয়ে কাঠামোর নকশা (structural design) হয় না।</div>'
   +'<button class="btn" onclick="go(\'support\')">Support</button>'
   +'<button class="btn ghost" onclick="go(adminToken()?\'admin\':\'adminLogin\')">অ্যাডমিন</button>'
