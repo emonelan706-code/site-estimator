@@ -124,7 +124,8 @@ var CALC={
   return{area:area,cementBags:dry*(1/5)/1.25,sand:dry*(4/5),cost:area*v.rate}},
  tiles:function(v){var area=v.L*v.W,need=area*(1+(v.waste==null?10:v.waste)/100),dryBed=area*(1/12)*1.33;return{area:area,tiles:Math.ceil(need/v.tile),cementBags:dryBed*(1/5)/1.25,sand:dryBed*(4/5),
   boxes:Math.ceil(Math.ceil(need/v.tile)/Math.max(1,v.perBox)),cost:area*v.rate}},
- doorwin:function(v){var area=v.W*v.H*v.count;return{area:area,cost:area*v.rate}},
+ doorwin:function(v){var area=v.W*v.H*v.count,woodVol=area*(v.wood||0);
+  return{area:area,woodVol:woodVol,cost:woodVol*v.rate}},
  paint:function(v){var area=v.L*v.H,cov=v.coverage||100;return{area:area,litre:area*v.coats/cov,primer:area/cov,putty:area*0.1,cost:area*v.coats/cov*v.rate}},
  sanitary:function(v){return{cost:v.bath*v.rate+v.kitchen*v.rate2}},
  electric:function(v){var pts=v.light+v.fan+v.socket;return{points:pts,cost:pts*v.rate}},
@@ -133,6 +134,10 @@ var CALC={
  road:function(v){var area=v.L*v.W,vol=area*(v.thick/12);return{area:area,vol:vol,cost:area*v.rate}}
 };
 
+/* দরজা-জানালার কাঠের বাজারদর (টাকা/ঘনফুট, Emon 27 Dec খোঁজ অনুযায়ী) */
+var WOOD_RATES={segun:3500,chittagongSegun:3500,gorjon:2200,shilKoroi:1800,gamari:1350,mehogoni:1000,kerosin:1200,aam:700};
+var WOOD_LABELS={segun:"সেগুন",chittagongSegun:"চিটাগাং সেগুন",gorjon:"গর্জন",shilKoroi:"শীল কড়ই",gamari:"গামারি",mehogoni:"মেহগনি",kerosin:"কেরোসিন",aam:"আম"};
+var WOOD_TYPE="mehogoni";try{var wt0=localStorage.getItem("site-estimator-wood");if(WOOD_RATES[wt0])WOOD_TYPE=wt0}catch(e){}
 var MODULES=[
 {id:"land",icon:"🏠",bg:"#dff2e6",name:"জমি ও বাড়ির খরচ",sub:"জমির মাপ আর তলা দিলেই খরচ বের হবে",custom:true},
 {id:"earth",icon:"⛏️",bg:"#e3f2e4",name:"মাটি কাটা/ভরাট",sub:"মাপ দিলেই পরিমাণ বের হবে",
@@ -175,9 +180,11 @@ var MODULES=[
    ["টাইলস লাগবে (বাড়তি সহ)",fmt(r.tiles)+" টা"],["বাক্স লাগবে",fmt(r.boxes)+" বাক্স"],["বিছানার সিমেন্ট (আনুমানিক)",fmt(r.cementBags,1)+" ব্যাগ"],["বিছানার বালু (আনুমানিক)",fmt(r.sand,1)+" ঘনফুট"]],
   formula:"ক্ষেত্রফল = দৈর্ঘ্য × প্রস্থ<br>টাইলস = ক্ষেত্রফল × ১.১০ ÷ এক টাইলসের ক্ষেত্রফল"}}},
 {id:"doorwin",icon:"🚪",bg:"#efe6da",name:"দরজা-জানালা",sub:"মাপ দিলেই খরচ বের হবে",
- fields:[["W","প্রস্থ",3,"ফুট"],["H","উচ্চতা",7,"ফুট"],["count","সংখ্যা",5,"টা"],["wood","প্রতি বর্গফুটে কাঠ (অটো, বদলানো যাবে)",0.15,"ঘনফুট"],["rate","প্রতি বর্গফুট rate",850,"টাকা"]],
- calc:function(v){var r=CALC.doorwin(v);return{cost:r.cost,lines:[["দরজা-জানালা",fmt(v.count)+" টা"],["মোট ক্ষেত্রফল",fmt(r.area)+" বর্গফুট"],["কাঠ লাগবে (আনুমানিক)",fmt(r.area*(v.wood||0),1)+" ঘনফুট"]],
-  formula:"ক্ষেত্রফল = প্রস্থ × উচ্চতা × সংখ্যা<br>খরচ = ক্ষেত্রফল × প্রতি বর্গফুট rate"}}},
+ fields:[["W","প্রস্থ",3,"ফুট"],["H","উচ্চতা",7,"ফুট"],["count","সংখ্যা",5,"টা"],
+  ["woodType","কাঠের ধরন",0,"",[["segun","সেগুন (৩,৫০০ টাকা/ঘনফুট)"],["chittagongSegun","চিটাগাং সেগুন (৩,৫০০ টাকা/ঘনফুট)"],["gorjon","গর্জন (২,২০০ টাকা/ঘনফুট)"],["shilKoroi","শীল কড়ই (১,৮০০ টাকা/ঘনফুট)"],["gamari","গামারি (১,৩৫০ টাকা/ঘনফুট)"],["mehogoni","মেহগনি (১,০০০ টাকা/ঘনফুট)"],["kerosin","কেরোসিন (১,২০০ টাকা/ঘনফুট)"],["aam","আম (৭০০ টাকা/ঘনফুট)"]]],
+  ["wood","প্রতি বর্গফুটে কাঠ (অটো, বদলানো যাবে)",0.15,"ঘনফুট"],["rate","প্রতি ঘনফুট কাঠের দাম",1000,"টাকা"]],
+ calc:function(v){var r=CALC.doorwin(v);return{cost:r.cost,lines:[["দরজা-জানালা",fmt(v.count)+" টা"],["মোট ক্ষেত্রফল",fmt(r.area)+" বর্গফুট"],["কাঠের ধরন",WOOD_LABELS[v.woodType]||WOOD_LABELS[WOOD_TYPE]],["কাঠ লাগবে (আনুমানিক)",fmt(r.woodVol,1)+" ঘনফুট"]],
+  formula:"ক্ষেত্রফল = প্রস্থ × উচ্চতা × সংখ্যা<br>কাঠ = ক্ষেত্রফল × প্রতি বর্গফুটে কাঠ<br>খরচ = কাঠ (ঘনফুট) × প্রতিঘনফুটকাঠেরদাম"}}},
 {id:"paint",icon:"🎨",bg:"#fce4ec",name:"রং",sub:"দেয়ালের মাপ দিলেই রং বের হবে",
  fields:[["L","দেয়ালের দৈর্ঘ্য",40,"ফুট"],["H","দেয়ালের উচ্চতা",10,"ফুট"],["coats","কয় কোট রং",2,"কোট"],["coverage","১ লিটারে ১ কোট (অটো, বদলানো যাবে)",100,"বর্গফুট"],["rate","প্রতি লিটার রঙের দাম",650,"টাকা"]],
  calc:function(v){var r=CALC.paint(v);return{cost:r.cost,lines:[["দেয়ালের ক্ষেত্রফল",fmt(r.area)+" বর্গফুট"],
@@ -218,7 +225,6 @@ var PWD_RATES={
  brick:[13,13,12.5,12.5],
  plaster:[30.1,29.9,28.3,28.3],
  tiles:[158,157,155,155],
- doorwin:[240,240,240,240],
  rebar:[87,87,87,87],
  road:[57,57,56,56]
 };
@@ -247,6 +253,8 @@ function landRate(q){return Math.round(QUALITY_RATES[q||QUALITY]*ZONE_FACTORS[ZO
 var QUALITY="medium";try{var q0=localStorage.getItem("site-estimator-quality");if(QUALITY_RATES[q0])QUALITY=q0}catch(e){}
 function setQuality(q){if(!QUALITY_RATES[q])q="medium";QUALITY=q;try{localStorage.setItem("site-estimator-quality",q)}catch(e){}
  var r=document.getElementById("f_rate");if(r)r.value=landRate(q);recalc()}
+function setWoodType(t){if(!WOOD_RATES[t])t="mehogoni";WOOD_TYPE=t;try{localStorage.setItem("site-estimator-wood",t)}catch(e){}
+ var r=document.getElementById("f_rate");if(r)r.value=WOOD_RATES[t];recalc()}
 function qualityHtml(){
  return '<div class="field"><label>বাড়ি কিরকম বানাবে? (মান)</label><div class="inp"><select id="f_quality" onchange="setQuality(this.value)">'
   +Object.keys(QUALITY_RATES).map(function(k){return '<option value="'+k+'"'+(k===QUALITY?" selected":"")+'>'+QUALITY_LABELS[k]+' ('+fmt(landRate(k))+' টাকা)</option>'}).join("")
@@ -284,7 +292,7 @@ function renderGrid(){
 }
 function fieldHtml(f,val){
  var id="f_"+f[0];
- if(f[4]){return '<div class="field"><label>'+esc(f[1])+'</label><div class="inp"><select id="'+id+'" onchange="recalc()">'
+ if(f[4]){return '<div class="field"><label>'+esc(f[1])+'</label><div class="inp"><select id="'+id+'" onchange="'+(f[0]==="woodType"?"setWoodType(this.value)":"recalc()")+'">'
   +f[4].map(function(o){return '<option value="'+o[0]+'"'+(String(val)===o[0]?" selected":"")+'>'+esc(o[1])+'</option>'}).join("")
   +'</select>'+(f[3]?'<span>'+esc(f[3])+'</span>':"")+'</div></div>'}
  var note=(f[0]==="rate"||f[0]==="rate2")&&BYID[current]?'<div class="note">'+rateNote(BYID[current])+'</div>':"";
@@ -364,7 +372,9 @@ function render(){
   }
   var fields=m.fields.map(function(f){
    var val=f[4]?f[4][0][0]:f[2];
-   if(f[0]==="rate"&&PWD_RATES[m.id])val=PWD_RATES[m.id][pwdZone()];
+   if(f[0]==="woodType")val=WOOD_TYPE;
+   if(f[0]==="rate"&&m.id==="doorwin")val=WOOD_RATES[WOOD_TYPE];
+   else if(f[0]==="rate"&&PWD_RATES[m.id])val=PWD_RATES[m.id][pwdZone()];
    return fieldHtml(f,val)}).join("");
   app.innerHTML='<div class="card"><h3>মাপ দাও</h3><div class="frow">'+zoneHtml()+fields+'</div>'
    +'</div><div id="result"></div>';
