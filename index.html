@@ -312,6 +312,7 @@ function pickCsel(ev,id,btn,handler,key){ev.stopPropagation();var v=btn.getAttri
  else if(handler==="setWoodType")setWoodType(v);
  else if(handler==="setDwType")setDwType(v);
  else if(handler==="setLandShape")setLandShape(v);
+ else if(handler==="setUnit")setUnit(v);
  else recalc()}
 function cselHtml(id,opts,display,handler,key,typedFn,isNum){
  return '<div class="csel" id="csel_'+id+'">'
@@ -371,6 +372,49 @@ function zoneHtml(){
   +cselHtml("f_zoneSel",zopts,ZONE_MANUAL?ZONE_MANUAL_NAME:ZONES[ZONE],"setZone","","zoneTyped(this.value)",false)
   +'</div><div class="note">সরকারি PWD rate 2026 — এলাকা অনুযায়ী কম-বেশি হতে পারে। নিজের এলাকার নাম লিখলে rate নিচে edit করে বসাও; না বসালে আগের অটো rate-ই থাকবে।</div></div>';
 }
+/* একক বাছা (Emon 27 Dec রাত ৮টা ৫৭): স্কয়ার ফুট (default) / মিটার,
+   রাস্তা module-এ কিলোমিটারও। মাপ বাছা এককে লেখা যায়, হিসাব ভিতরে
+   ফুট/স্কয়ার ফুটেই থাকে। */
+var UNIT="sqft";try{var u0=localStorage.getItem("site-estimator-unit");if(["sqft","m","km"].indexOf(u0)>=0)UNIT=u0}catch(e){}
+function effUnit(mid){return UNIT==="km"&&mid!=="road"?"m":UNIT}
+function unitFactor(mid,key,kind,unit){unit=unit||effUnit(mid);
+ if(kind==="area")return unit==="sqft"?1:10.7639;
+ if(unit==="km")return key==="L"?3280.84:3.28084;
+ return unit==="m"?3.28084:1}
+function fieldKind(f){return f[3]==="ফুট"?"len":f[3]==="বর্গফুট"?"area":null}
+function unitLabel(mid,key,kind){var u=effUnit(mid);
+ if(u==="sqft")return kind==="area"?"বর্গফুট":"ফুট";
+ if(u==="km"&&kind==="len"&&key==="L")return "কিলোমিটার";
+ return kind==="area"?"বর্গমিটার":"মিটার"}
+function dispNum(x){return Math.round(x*10000)/10000}
+function unitHtml(mid){
+ var opts=[["sqft","স্কয়ার ফুট","স্কয়ার ফুট"],["m","মিটার","মিটার"]];
+ if(mid==="road")opts.push(["km","কিলোমিটার","কিলোমিটার"]);
+ var cur=effUnit(mid),disp=cur==="km"?"কিলোমিটার":cur==="m"?"মিটার":"স্কয়ার ফুট";
+ return '<div class="field"><label>একক</label><div class="inp">'
+  +cselHtml("f_unitSel",opts,disp,"setUnit","","filterCsel('f_unitSel',this.value)",false)+'</div></div>';
+}
+function setUnit(v){if(["sqft","m","km"].indexOf(v)<0)v="sqft";
+ var mid=current,oldU=effUnit(mid);
+ UNIT=v;try{localStorage.setItem("site-estimator-unit",v)}catch(e){}
+ var newU=effUnit(mid);if(oldU===newU){recalc();return}
+ function conv(el,key,kind){if(!el)return;var x=parseFloat(el.value);
+  if(isFinite(x))el.value=dispNum(x*unitFactor(mid,key,kind,oldU)/unitFactor(mid,key,kind,newU))}
+ var m=BYID[mid];
+ if(m&&m.custom){
+  ["f_L","f_W","f_base","f_triH","f_sideA","f_sideB","f_sideC","f_sidePoly","f_dia","f_radius"].forEach(function(id){
+   var el=document.getElementById(id);conv(el,id,"len");
+   if(el&&el.nextElementSibling)el.nextElementSibling.textContent=unitLabel(mid,id,"len")});
+  var pf=document.getElementById("perFloor");conv(pf,"perFloor","area");
+  if(pf&&pf.nextElementSibling)pf.nextElementSibling.textContent=effUnit(mid)==="sqft"?"স্কয়ার ফুট":"বর্গমিটার";
+  var ls=document.getElementById("landSqftIn");conv(ls,"landSqft","area");
+  if(ls&&ls.nextElementSibling)ls.nextElementSibling.textContent=effUnit(mid)==="sqft"?"স্কয়ার ফুট":"বর্গমিটার";
+ }else if(m){
+  m.fields.forEach(function(f){var kind=fieldKind(f);if(!kind||f[4])return;
+   var el=document.getElementById("f_"+f[0]);conv(el,f[0],kind);
+   if(el&&el.nextElementSibling&&el.nextElementSibling.tagName==="SPAN")el.nextElementSibling.textContent=unitLabel(mid,f[0],kind)});
+ }
+ recalc()}
 function rateNote(m){
  if(m.id==="land")return "এলাকা (বিভাগ) অনুযায়ী rate কম-বেশি — ঢাকায় বেশি। এই rate আনুমানিক; edit করে নিজের এলাকার rate বসাও, না বসালে এইটাই থাকবে।";
  if(PWD_RATES[m.id])return "সরকারি PWD rate 2026 — কম-বেশি হতে পারে। নিজের এলাকার rate বসাতে চাইলে edit করে বদলে নাও; না বসালে সরকারিটাই থাকবে।";
@@ -425,10 +469,17 @@ function landShapeHtml(){
   +cselHtml("f_landShape",opts,landShapeLabel(),"setLandShape","","landShapeTyped(this.value)",false)+'</div></div>';
 }
 function landFieldEdit(id){if(["f_L","f_W","f_base","f_triH","f_sideA","f_sideB","f_sideC","f_sidePoly","f_dia","f_radius"].indexOf(id)>=0){LAND_MANUAL_SQFT=null;PERFLOOR_MANUAL=null}if(id==="f_cov")PERFLOOR_MANUAL=null}
-function landDirect(kind,val){var x=parseFloat(val);if(!isFinite(x)||x<0)return;LAND_MANUAL_SQFT=kind==="sqft"?x:kind==="decimal"?x*435.6:x*720;PERFLOOR_MANUAL=null;recalcLand(kind)}
-function perFloorDirect(val){var x=parseFloat(val);if(!isFinite(x)||x<0)return;PERFLOOR_MANUAL=x;recalcLand("perFloor")}
+function landDirect(kind,val){var x=parseFloat(val);if(!isFinite(x)||x<0)return;
+ LAND_MANUAL_SQFT=kind==="sqft"?x*unitFactor("land","landSqft","area"):kind==="decimal"?x*435.6:x*720;
+ PERFLOOR_MANUAL=null;recalcLand(kind)}
+function perFloorDirect(val){var x=parseFloat(val);if(!isFinite(x)||x<0)return;
+ x=x*unitFactor("land","perFloor","area");PERFLOOR_MANUAL=x;
+ var covEl=document.getElementById("f_cov"),cov=covEl?num(covEl.value,80):80;
+ if(cov>0)LAND_MANUAL_SQFT=x*100/cov;
+ recalcLand("perFloor")}
 function landSqft(){if(LAND_MANUAL_SQFT!=null)return LAND_MANUAL_SQFT;
- function g(id,d){var e=document.getElementById(id);return e?num(e.value,d||0):(d||0)}
+ function g(id,d){var e=document.getElementById(id);var x=e?num(e.value,d||0):(d||0);
+  return e?x*unitFactor("land",id,"len"):x}
  if(LAND_SHAPE==="tri"){
   var a=g("f_sideA"),b=g("f_sideB"),c=g("f_sideC");
   if(a>0&&b>0&&c>0&&a+b>c&&a+c>b&&b+c>a){var sp=(a+b+c)/2;return Math.sqrt(sp*(sp-a)*(sp-b)*(sp-c))}
@@ -493,14 +544,16 @@ function fieldHtml(f,val){
   +(f[3]?'<span>'+esc(f[3])+'</span>':"")+'</div></div>'}
  var note=(f[0]==="rate"||f[0]==="rate2")&&BYID[current]?'<div class="note">'+rateNote(BYID[current])+'</div>':"";
  var isText=f[5]==="text",isMoney=f[0]==="rate"||f[0]==="rate2";
- return '<div class="field" id="field_'+f[0]+'"'+(f[5]==="wide"?' style="grid-column:1/-1"':"")+'><label>'+esc(f[1])+'</label><div class="inp"><input id="'+id+'" type="'+(isText?"text":"number")+'"'+(isText?"":' inputmode="decimal" min="0"')+' value="'+esc(val)+'" oninput="landFieldEdit(\''+id+'\');recalc()"><span>'+esc(f[3])+'</span>'
+ var kind=fieldKind(f),uLabel=f[3],uVal=val;
+ if(kind&&isFinite(parseFloat(val))){uVal=dispNum(parseFloat(val)/unitFactor(current,f[0],kind));uLabel=unitLabel(current,f[0],kind)}
+ return '<div class="field" id="field_'+f[0]+'"'+(f[5]==="wide"?' style="grid-column:1/-1"':"")+'><label>'+esc(f[1])+'</label><div class="inp"><input id="'+id+'" type="'+(isText?"text":"number")+'"'+(isText?"":' inputmode="decimal" min="0"')+' value="'+esc(uVal)+'" oninput="landFieldEdit(\''+id+'\');recalc()"><span>'+esc(uLabel)+'</span>'
   +(isMoney?'<button type="button" class="calcbtn" aria-label="ক্যালকুলেটর" onclick="openCalc(\''+id+'\')">🧮</button>':"")
   +'</div>'+note+'</div>';
 }
 function readVals(m){var v={};m.fields.forEach(function(f){var el=document.getElementById("f_"+f[0]);
  if(!el){v[f[0]]=f[2];return}
  if(f[4])v[f[0]]=NUM_OPTS[f[0]]?num(el.value,f[2]):el.value;
- else v[f[0]]=f[5]==="text"?el.value:num(el.value,f[2])});return v}
+ else{var kind=fieldKind(f);v[f[0]]=f[5]==="text"?el.value:(kind?num(el.value,f[2]/unitFactor(m.id,f[0],kind))*unitFactor(m.id,f[0],kind):num(el.value,f[2]))}});return v}
 
 function resultTopHtml(m,r){
  return '<div class="card"><h3>মোট আনুমানিক খরচ</h3><div class="total">'+taka(r.cost)+'</div>'
@@ -516,7 +569,7 @@ function resultHtml(m,r){
 }
 function setResult(m,r){
  var t=document.getElementById("resultTop");if(t)t.innerHTML=resultTopHtml(m,r);
- setResult(m,r);
+ var b=document.getElementById("result");if(b)b.innerHTML=resultHtml(m,r);
 }
 var lastResult=null;
 function recalc(){
@@ -533,13 +586,13 @@ function recalcLand(keep){
  if(PERFLOOR_MANUAL!=null){r.perFloor=PERFLOOR_MANUAL;r.totalFloor=PERFLOOR_MANUAL*v.floors;r.cost=r.totalFloor*v.rate;r.foundation=r.cost*.20;r.structure=r.cost*.45;r.finishing=r.cost*.35}
  var la=document.getElementById("landAuto");
  if(!la.querySelector("input")){la.innerHTML=
-  '<div class="box"><input id="landSqftIn" type="number" inputmode="decimal" min="0" oninput="landDirect(\'sqft\',this.value)"><div class="u">স্কয়ার ফুট</div></div>'
+  '<div class="box"><input id="landSqftIn" type="number" inputmode="decimal" min="0" oninput="landDirect(\'sqft\',this.value)"><div class="u">'+(effUnit("land")==="sqft"?"স্কয়ার ফুট":"বর্গমিটার")+'</div></div>'
   +'<div class="box"><input id="landDecIn" type="number" inputmode="decimal" min="0" oninput="landDirect(\'decimal\',this.value)"><div class="u">শতাংশ</div></div>'
   +'<div class="box"><input id="landKathaIn" type="number" inputmode="decimal" min="0" oninput="landDirect(\'katha\',this.value)"><div class="u">কাঠা</div></div>'}
- if(keep!=="sqft")document.getElementById("landSqftIn").value=Math.round(r.sqft*100)/100;
+ if(keep!=="sqft")document.getElementById("landSqftIn").value=dispNum(r.sqft/unitFactor("land","landSqft","area"));
  if(keep!=="decimal")document.getElementById("landDecIn").value=Math.round(r.decimal*100)/100;
  if(keep!=="katha")document.getElementById("landKathaIn").value=Math.round(r.katha*100)/100;
- if(keep!=="perFloor")document.getElementById("perFloor").value=Math.round(r.perFloor*100)/100;
+ if(keep!=="perFloor")document.getElementById("perFloor").value=dispNum(r.perFloor/unitFactor("land","perFloor","area"));
  document.getElementById("landNote").textContent="ছাড় বাদ দিয়ে জমির "+fmt(v.cov)+"% ধরে অটো বসেছে। মোট ফ্লোর: "+fmt(r.totalFloor)+" স্কয়ার ফুট";
  var lines=[["জমির আকার",landShapeLabel()],["জমি",fmt(r.sqft)+" স্কয়ার ফুট = "+fmt(r.decimal,2)+" শতাংশ = "+fmt(r.katha,2)+" কাঠা"],
   ["প্রতি তলা",fmt(r.perFloor)+" স্কয়ার ফুট"],["মোট ফ্লোর",fmt(r.totalFloor)+" স্কয়ার ফুট"],
@@ -572,7 +625,7 @@ function render(){
   header(m.name,m.sub,m.icon,true);
   if(m.custom){
    app.innerHTML='<div class="stickyTotal" id="resultTop"></div>'
-    +'<div class="card"><div class="frow">'+zoneHtml()+'</div></div>'
+    +'<div class="card"><div class="frow">'+zoneHtml()+unitHtml("land")+'</div></div>'
     +'<div class="card"><h3>১. জমির মাপ</h3><div class="frow">'+landShapeHtml()
     +(LAND_SHAPE==="tri"
       ? fieldHtml(["base","ভূমি",60,"ফুট"],60)+fieldHtml(["triH","উচ্চতা",40,"ফুট"],40)
@@ -592,7 +645,7 @@ function render(){
     +'<div class="note">মাপ দিলেই অটো বসবে — সরাসরি স্কয়ার ফুট, শতাংশ বা কাঠা লিখলেও বাকিগুলো অটো বদলে যাবে</div></div>'
     +'<div class="card"><h3>৩. বাড়ি কয় তলা?</h3><div class="frow">'
     +'<div class="field"><label>তলার সংখ্যা</label><div class="inp"><input id="f_floors" type="number" inputmode="numeric" min="0" value="5" oninput="recalc()"><span>তলা</span></div></div>'
-    +'<div class="field"><label>প্রতি তলা (অটো, বদলানো যাবে)</label><div class="inp" style="background:var(--soft);border-color:var(--green)"><input id="perFloor" type="number" inputmode="decimal" min="0" value="" oninput="perFloorDirect(this.value)"><span>স্কয়ার ফুট</span></div></div></div>'
+    +'<div class="field"><label>প্রতি তলা (অটো, বদলানো যাবে)</label><div class="inp" style="background:var(--soft);border-color:var(--green)"><input id="perFloor" type="number" inputmode="decimal" min="0" value="" oninput="perFloorDirect(this.value)"><span>'+(effUnit("land")==="sqft"?"স্কয়ার ফুট":"বর্গমিটার")+'</span></div></div></div>'
     +'<div class="frow">'+fieldHtml(["cov","জমির কত % জুড়ে বাড়ি",80,"%"],80)+qualityHtml()+'</div>'
     +'<div class="frow">'+fieldHtml(["rate","প্রতি স্কয়ার ফুট rate",QUALITY_MANUAL&&QUALITY_MANUAL_RATE!=null?QUALITY_MANUAL_RATE:landRate(),"টাকা"],QUALITY_MANUAL&&QUALITY_MANUAL_RATE!=null?QUALITY_MANUAL_RATE:landRate())+'</div>'
     +'<div class="note" id="landNote"></div></div><div id="result"></div>';
@@ -607,7 +660,7 @@ function render(){
    else if(f[0]==="rate"&&PWD_RATES[m.id])val=PWD_RATES[m.id][pwdZone()];
    return fieldHtml(f,val)}).join("");
   app.innerHTML='<div class="stickyTotal" id="resultTop"></div>'
-   +'<div class="card"><h3>মাপ দাও</h3><div class="frow">'+zoneHtml()+fields+'</div>'
+   +'<div class="card"><h3>মাপ দাও</h3><div class="frow">'+zoneHtml()+unitHtml(m.id)+fields+'</div>'
    +'</div><div id="result"></div>';
   recalc();return;
  }
