@@ -50,13 +50,13 @@ h2{font-size:21px;margin:4px 2px 14px}
 .frow:last-child{margin-bottom:0}
 .frow.one{grid-template-columns:minmax(0,1fr)}
 label{font-size:14.5px;color:var(--mut);display:block;margin-bottom:6px;line-height:1.35}
-.field>label{min-height:40px;display:flex;align-items:flex-end}
+.field>label{min-height:40px;display:flex;align-items:flex-end;overflow-wrap:anywhere}
 .inp{width:100%;max-width:100%;min-width:0;height:56px;display:flex;align-items:center;background:var(--field);border:1.5px solid var(--line);border-radius:12px;padding:0 12px}
 .inp input,.inp select{border:0;outline:0;background:transparent;flex:1;min-width:0;width:100%;height:100%;padding:0;font:inherit;font-size:18px;font-weight:700;color:var(--ink)}
 .inp span{color:var(--mut);font-size:14px;flex:none}
 .field{min-width:0;margin-bottom:12px}
 .frow>.field{margin-bottom:0}
-.frow>.note{margin-top:0}
+.frow>.note{margin-top:0;grid-column:1/-1}
 .csel{position:relative;flex:1;min-width:0;display:flex;align-items:center}
 .csel{height:100%}
 .csel input{border:0;outline:0;background:transparent;flex:1;min-width:0;width:100%;height:100%;padding:0;font:inherit;font-size:18px;font-weight:700;color:var(--ink)}
@@ -197,17 +197,17 @@ var WOOD_TYPE="mehogoni";try{var wt0=localStorage.getItem("site-estimator-wood")
 var MODULES=[
 {id:"land",icon:"🏠",bg:"#dff2e6",name:"জমি ও বাড়ির খরচ",sub:"জমির মাপ আর তলা দিলেই খরচ বের হবে",custom:true},
 {id:"earth",icon:"⛏️",bg:"#e3f2e4",name:"মাটি কাটা/ভরাট",sub:"মাপ দিলেই পরিমাণ বের হবে",
- fields:[["L","দৈর্ঘ্য",60,"ফুট"],["W","প্রস্থ",40,"ফুট"],["D","গভীরতা/উচ্চতা",5,"ফুট"],["truck","এক ট্রাকে মাটি (অটো, বদলানো যাবে)",100,"ঘনফুট"],["rate","প্রতি ঘনফুট rate",25,"টাকা"]],
+ fields:[["L","দৈর্ঘ্য",60,"ফুট"],["W","প্রস্থ",40,"ফুট"],["D","গভীরতা/উচ্চতা",5,"ফুট"],["truck","এক ট্রাকে মাটি",100,"ঘনফুট"],["rate","প্রতি ঘনফুট rate",25,"টাকা"]],
  calc:function(v){var r=CALC.earth(v);return{cost:r.cost,lines:[["মাটির পরিমাণ",fmt(r.cft)+" ঘনফুট"],["ঘনমিটারে",fmt(r.cum,2)+" ঘনমিটার"],["ট্রাক লাগবে (আনুমানিক)",fmt(Math.ceil(r.cft/Math.max(1,v.truck||100)))+" ট্রাক"]],
   formula:"পরিমাণ = দৈর্ঘ্য × প্রস্থ × গভীরতা<br>খরচ = পরিমাণ × প্রতি ঘনফুট rate"}}},
 {id:"piling",icon:"🕳️",bg:"#e1f0fb",name:"পাইলিং",sub:"পাইলের মাপ দিলেই হিসাব বের হবে",
- fields:[["dia","পাইলের ব্যাস (ডায়া)",16,"ইঞ্চি"],["depth","প্রতি পাইলের গভীরতা",60,"ফুট"],["count","পাইলের সংখ্যা",20,"টা"],["steel","প্রতি ফুটে রড (অটো, বদলানো যাবে)",5,"কেজি"],["rate","প্রতি রানিং ফুট rate",1800,"টাকা"]],
+ fields:[["dia","পাইলের ব্যাস (ডায়া)",16,"ইঞ্চি"],["depth","প্রতি পাইলের গভীরতা",60,"ফুট"],["count","পাইলের সংখ্যা",20,"টা"],["steel","প্রতি ফুটে রড",5,"কেজি"],["rate","প্রতি রানিং ফুট rate",1800,"টাকা"]],
  calc:function(v){var r=CALC.piling(v);return{cost:r.cost,lines:[["পাইল",fmt(v.count)+" টা"],["মোট রানিং ফুট",fmt(r.rft)+" ফুট"],["কংক্রিট লাগবে",fmt(r.vol)+" ঘনফুট"],["সিমেন্ট (আনুমানিক)",fmt(r.vol*1.54*(1/5.5)/1.25,1)+" ব্যাগ"],["বালু (আনুমানিক)",fmt(r.vol*1.54*(1.5/5.5),1)+" ঘনফুট"],["পাথর/খোয়া (আনুমানিক)",fmt(r.vol*1.54*(3/5.5),1)+" ঘনফুট"],["রড (আনুমানিক)",fmt(r.rft*(v.steel||5))+" কেজি = "+fmt(r.rft*(v.steel||5)/1000,2)+" টন"]],
   formula:"মোট ফুট = গভীরতা × পাইলের সংখ্যা<br>খরচ = মোট ফুট × প্রতি ফুট rate"}}},
 {id:"rcc",icon:"🏢",bg:"#f3e5f5",name:"RCC কলাম-বিম-স্ল্যাব",sub:"কংক্রিটের মালামাল অটো বের হবে",
  fields:[["L","দৈর্ঘ্য",10,"ফুট"],["W","প্রস্থ",1,"ফুট"],["H","উচ্চতা/পুরুত্ব",1,"ফুট"],["count","সংখ্যা",10,"টা"],
   ["mix","মিক্স রেশিও","1:1.5:3","",[["1:1.5:3","১ : ১.৫ : ৩"],["1:2:4","১ : ২ : ৪"],["1:3:6","১ : ৩ : ৬"],["1:4:8","১ : ৪ : ৮"]]],
-  ["steel","প্রতি ঘনফুটে রড (অটো, বদলানো যাবে)",2.5,"কেজি"],["rate","প্রতি ঘনফুট rate",650,"টাকা"]],
+  ["steel","প্রতি ঘনফুটে রড",2.5,"কেজি"],["rate","প্রতি ঘনফুট rate",650,"টাকা"]],
  calc:function(v){var mixText=String(v.mix||"1:1.5:3").replace(/[০-৯]/g,function(d){return "০১২৩৪৫৬৭৮৯".indexOf(d)});var p=mixText.split(":").map(Number);if(p.length!==3||p.some(function(x){return !isFinite(x)||x<=0})){p=[1,1.5,3];mixText="1:1.5:3"}
   var r=CALC.rcc({L:v.L,W:v.W,H:v.H,count:v.count,cem:p[0],sand:p[1],stone:p[2],rate:v.rate});
   return{cost:r.cost,lines:[["মিক্স রেশিও",bn(mixText)],["কংক্রিট (ভেজা)",fmt(r.wet,1)+" ঘনফুট"],["সিমেন্ট",fmt(r.cementBags,1)+" ব্যাগ"],
@@ -216,7 +216,7 @@ var MODULES=[
 {id:"brick",icon:"🧱",bg:"#fde8e8",name:"ইটের গাঁথুনি",sub:"দেয়ালের মাপ দিলেই ইট বের হবে",
  fields:[["L","দেয়ালের দৈর্ঘ্য",20,"ফুট"],["H","দেয়ালের উচ্চতা",10,"ফুট"],
   ["thick","দেয়ালের পুরুত্ব",5,"ইঞ্চি",[["5","৫ ইঞ্চি"],["10","১০ ইঞ্চি"],["7.5","৭.৫ ইঞ্চি"]]],
-  ["open","দরজা-জানালার জায়গা বাদ",20,"বর্গফুট"],["waste","বাড়তি/ভাঙা ইট (অটো, বদলানো যাবে)",5,"%"],["rate","প্রতি ইটের দাম (অটো, বদলানো যাবে)",11,"টাকা"]],
+  ["open","দরজা-জানালার জায়গা বাদ",20,"বর্গফুট"],["waste","বাড়তি/ভাঙা ইট",5,"%"],["rate","প্রতি ইটের দাম",11,"টাকা"]],
  calc:function(v){var thick=v.thick>0?v.thick:5;var r=CALC.brick(Object.assign({},v,{thick:thick}));return{cost:r.cost,lines:[["দেয়ালের পুরুত্ব",fmt(thick,thick%1?1:0)+" ইঞ্চি"],["দেয়ালের ক্ষেত্রফল",fmt(r.area)+" বর্গফুট"],
    ["ইট লাগবে (বাড়তি সহ)",fmt(r.bricks)+" টা"],["গাঁথুনির সিমেন্ট (আনুমানিক)",fmt(r.cementBags,1)+" ব্যাগ"],["গাঁথুনির বালু (আনুমানিক)",fmt(r.sand,1)+" ঘনফুট"]],
   formula:"ক্ষেত্রফল = দৈর্ঘ্য × উচ্চতা − দরজা-জানালা<br>ইট = ক্ষেত্রফল × "+fmt(r.per,1)+" (প্রতি বর্গফুটে) + ৫% বাড়তি"}}},
@@ -224,25 +224,25 @@ var MODULES=[
  fields:[["L","দেয়ালের দৈর্ঘ্য",20,"ফুট"],["H","দেয়ালের উচ্চতা",10,"ফুট"],
   ["sides","কয় পাশে প্লাস্টার",1,"পাশ",[["1","১ পাশ"],["2","২ পাশ"]]],
   ["thick","পুরুত্ব",12,"মিমি",[["12","১২ মিমি"],["20","২০ মিমি"],["15","১৫ মিমি"]]],
-  ["waste","বাড়তি মসলা (অটো, বদলানো যাবে)",10,"%"],["rate","প্রতি বর্গফুট rate",45,"টাকা"]],
+  ["waste","বাড়তি মসলা",10,"%"],["rate","প্রতি বর্গফুট rate",45,"টাকা"]],
  calc:function(v){var sides=v.sides>0?v.sides:1;var thick=v.thick>0?v.thick:12;var r=CALC.plaster(Object.assign({},v,{sides:sides,thick:thick})),wf=1+(v.waste||0)/100;return{cost:r.cost,lines:[["কয় পাশে প্লাস্টার",fmt(sides,sides%1?1:0)+" পাশ"],["পুরুত্ব",fmt(thick,thick%1?1:0)+" মিমি"],["প্লাস্টারের ক্ষেত্রফল",fmt(r.area)+" বর্গফুট"],
    ["সিমেন্ট (বাড়তি সহ)",fmt(r.cementBags*wf,1)+" ব্যাগ"],["বালু (বাড়তি সহ)",fmt(r.sand*wf,1)+" ঘনফুট"]],
   formula:"ক্ষেত্রফল = দৈর্ঘ্য × উচ্চতা × পাশ<br>মসলা ১:৪ — শুকনো আয়তন = ভেজা × ১.৩৩<br>খরচ = ক্ষেত্রফল × প্রতি বর্গফুট rate"}}},
 {id:"tiles",icon:"⬜",bg:"#e0f2f1",name:"ফ্লোরিং/টাইলস",sub:"মেঝের মাপ দিলেই টাইলস বের হবে",
  fields:[["L","মেঝের দৈর্ঘ্য",12,"ফুট"],["W","মেঝের প্রস্থ",10,"ফুট"],
   ["tile","এক টাইলসের ক্ষেত্রফল",1,"বর্গফুট",[["1","১২×১২ ইঞ্চি (১ বর্গফুট)"],["2","২৪×১২ ইঞ্চি (২ বর্গফুট)"],["4","২৪×২৪ ইঞ্চি (৪ বর্গফুট)"],["2.25","১৮×১৮ ইঞ্চি (২.২৫ বর্গফুট)"]]],
-  ["perBox","এক বাক্সে টাইলস",4,"টা"],["waste","বাড়তি/ভাঙা টাইলস (অটো, বদলানো যাবে)",10,"%"],["rate","প্রতি বর্গফুট rate",180,"টাকা"]],
+  ["perBox","এক বাক্সে টাইলস",4,"টা"],["waste","বাড়তি/ভাঙা টাইলস",10,"%"],["rate","প্রতি বর্গফুট rate",180,"টাকা"]],
  calc:function(v){var tile=v.tile>0?v.tile:1;var r=CALC.tiles(Object.assign({},v,{tile:tile}));return{cost:r.cost,lines:[["এক টাইলসের ক্ষেত্রফল",fmt(tile,tile%1?2:0)+" বর্গফুট"],["মেঝের ক্ষেত্রফল",fmt(r.area)+" বর্গফুট"],
    ["টাইলস লাগবে (বাড়তি সহ)",fmt(r.tiles)+" টা"],["বাক্স লাগবে",fmt(r.boxes)+" বাক্স"],["বিছানার সিমেন্ট (আনুমানিক)",fmt(r.cementBags,1)+" ব্যাগ"],["বিছানার বালু (আনুমানিক)",fmt(r.sand,1)+" ঘনফুট"]],
   formula:"ক্ষেত্রফল = দৈর্ঘ্য × প্রস্থ<br>টাইলস = ক্ষেত্রফল × ১.১০ ÷ এক টাইলসের ক্ষেত্রফল"}}},
 {id:"doorwin",icon:"🚪",bg:"#efe6da",name:"দরজা-জানালা",sub:"কয়টা করে দিলেই খরচ বের হবে",
- fields:[["mainCount","মেইন দরজা কয়টা (আদর্শ ৩.৫ × ৭ ফুট)",1,"টা"],["mainW","মেইন দরজা প্রস্থ",3.5,"ফুট"],["mainH","মেইন দরজা উচ্চতা",7,"ফুট"],
-  ["roomCount","রুমের দরজা কয়টা (আদর্শ ৩ × ৭ ফুট)",1,"টা"],["roomW","রুমের দরজা প্রস্থ",3,"ফুট"],["roomH","রুমের দরজা উচ্চতা",7,"ফুট"],
-  ["bathCount","বাথরুমের দরজা কয়টা (আদর্শ ২.৫ × ৭ ফুট)",1,"টা"],["bathW","বাথরুমের দরজা প্রস্থ",2.5,"ফুট"],["bathH","বাথরুমের দরজা উচ্চতা",7,"ফুট"],
-  ["winCount","জানালা কয়টা (আদর্শ ৪ × ৪.৫ ফুট)",1,"টা"],["winW","জানালা প্রস্থ",4,"ফুট"],["winH","জানালা উচ্চতা",4.5,"ফুট"],
-  ["winSmallCount","ছোট জানালা কয়টা (আদর্শ ৩ × ৪ ফুট)",1,"টা"],["winSmallW","ছোট জানালা প্রস্থ",3,"ফুট"],["winSmallH","ছোট জানালা উচ্চতা",4,"ফুট"],
+ fields:[["mainCount","মেইন দরজা (৩.৫×৭)",1,"টা"],["mainW","মেইন দরজা প্রস্থ",3.5,"ফুট"],["mainH","মেইন দরজা উচ্চতা",7,"ফুট"],
+  ["roomCount","রুমের দরজা (৩×৭)",1,"টা"],["roomW","রুমের দরজা প্রস্থ",3,"ফুট"],["roomH","রুমের দরজা উচ্চতা",7,"ফুট"],
+  ["bathCount","বাথরুম দরজা (২.৫×৭)",1,"টা"],["bathW","বাথরুমের দরজা প্রস্থ",2.5,"ফুট"],["bathH","বাথরুমের দরজা উচ্চতা",7,"ফুট"],
+  ["winCount","জানালা (৪×৪.৫)",1,"টা"],["winW","জানালা প্রস্থ",4,"ফুট"],["winH","জানালা উচ্চতা",4.5,"ফুট"],
+  ["winSmallCount","ছোট জানালা (৩×৪)",1,"টা"],["winSmallW","ছোট জানালা প্রস্থ",3,"ফুট"],["winSmallH","ছোট জানালা উচ্চতা",4,"ফুট"],
   ["woodType","কাঠের ধরন","মেহগনি","",[["segun","সেগুন (৩,৫০০ টাকা/ঘনফুট)","সেগুন"],["chittagongSegun","চিটাগাং সেগুন (৩,৫০০ টাকা/ঘনফুট)","চিটাগাং সেগুন"],["gorjon","গর্জন (২,২০০ টাকা/ঘনফুট)","গর্জন"],["shilKoroi","শীল কড়ই (১,৮০০ টাকা/ঘনফুট)","শীল কড়ই"],["gamari","গামারি (১,৩৫০ টাকা/ঘনফুট)","গামারি"],["mehogoni","মেহগনি (১,০০০ টাকা/ঘনফুট)","মেহগনি"],["kerosin","কেরোসিন (১,২০০ টাকা/ঘনফুট)","কেরোসিন"],["aam","আম (৭০০ টাকা/ঘনফুট)","আম"]]],
-  ["wood","প্রতি বর্গফুটে কাঠ (অটো, বদলানো যাবে)",0.15,"ঘনফুট"],["rate","প্রতি ঘনফুট কাঠের দাম",1000,"টাকা"]],
+  ["wood","প্রতি বর্গফুটে কাঠ",0.15,"ঘনফুট"],["rate","প্রতি ঘনফুট কাঠের দাম",1000,"টাকা"]],
  calc:function(v){var items=[["মেইন দরজা",v.mainCount,v.mainW,v.mainH],["রুমের দরজা",v.roomCount,v.roomW,v.roomH],
    ["বাথরুমের দরজা",v.bathCount,v.bathW,v.bathH],["জানালা",v.winCount,v.winW,v.winH],["ছোট জানালা",v.winSmallCount,v.winSmallW,v.winSmallH]];
   var r=CALC.doorwin({items:items.map(function(it){return{count:it[1],W:it[2],H:it[3]}}),wood:v.wood,rate:v.rate});
@@ -253,27 +253,27 @@ var MODULES=[
   return{cost:r.cost,lines:lines,
   formula:"ক্ষেত্রফল = প্রস্থ × উচ্চতা × সংখ্যা (সব ধরন যোগ)<br>কাঠ = ক্ষেত্রফল × প্রতি বর্গফুটে কাঠ<br>খরচ = কাঠ (ঘনফুট) × প্রতি ঘনফুট কাঠের দাম"}}},
 {id:"paint",icon:"🎨",bg:"#fce4ec",name:"রং",sub:"দেয়ালের মাপ দিলেই রং বের হবে",
- fields:[["L","দেয়ালের দৈর্ঘ্য",40,"ফুট"],["H","দেয়ালের উচ্চতা",10,"ফুট"],["coats","কয় কোট রং",2,"কোট"],["coverage","১ লিটারে ১ কোট (অটো, বদলানো যাবে)",100,"বর্গফুট"],["rate","প্রতি লিটার রঙের দাম",650,"টাকা"]],
+ fields:[["L","দেয়ালের দৈর্ঘ্য",40,"ফুট"],["H","দেয়ালের উচ্চতা",10,"ফুট"],["coats","কয় কোট রং",2,"কোট"],["coverage","১ লিটারে ১ কোট",100,"বর্গফুট"],["rate","প্রতি লিটার রঙের দাম",650,"টাকা"]],
  calc:function(v){var r=CALC.paint(v);return{cost:r.cost,lines:[["দেয়ালের ক্ষেত্রফল",fmt(r.area)+" বর্গফুট"],
    ["রং লাগবে",fmt(r.litre,1)+" লিটার"],["প্রাইমার (১ কোট, আনুমানিক)",fmt(r.primer,1)+" লিটার"],["পুটি (আনুমানিক)",fmt(r.putty)+" কেজি"]],
   formula:"রং (লিটার) = ক্ষেত্রফল × কোট ÷ ১০০<br>(১ লিটারে ১ কোটে প্রায় ১০০ বর্গফুট)"}}},
 {id:"sanitary",icon:"🚿",bg:"#e1f5fe",name:"স্যানিটারি",sub:"বাথরুমের সংখ্যা দিলেই খরচ বের হবে",
  fields:[["bath","বাথরুমের সংখ্যা",2,"টা"],["rate","প্রতি বাথরুমের খরচ",45000,"টাকা"],
-  ["kitchen","রান্নাঘরের সংখ্যা",1,"টা"],["pipe","প্রতি বাথরুমে পাইপ (অটো, বদলানো যাবে)",30,"ফুট"],["rate2","প্রতি রান্নাঘরের খরচ",15000,"টাকা"]],
+  ["kitchen","রান্নাঘরের সংখ্যা",1,"টা"],["pipe","প্রতি বাথরুমে পাইপ",30,"ফুট"],["rate2","প্রতি রান্নাঘরের খরচ",15000,"টাকা"]],
  calc:function(v){var r=CALC.sanitary(v);return{cost:r.cost,lines:[["বাথরুম",fmt(v.bath)+" টা"],["রান্নাঘর",fmt(v.kitchen)+" টা"],["কমোড/প্যান (আনুমানিক)",fmt(v.bath)+" টা"],["বেসিন (আনুমানিক)",fmt(v.bath)+" টা"],["শাওয়ার (আনুমানিক)",fmt(v.bath)+" টা"],["কল/ট্যাপ (আনুমানিক)",fmt(v.bath*2+v.kitchen)+" টা"],["রান্নাঘরের সিংক (আনুমানিক)",fmt(v.kitchen)+" টা"],["পাইপ (আনুমানিক)",fmt(v.bath*(v.pipe||30)+v.kitchen*15)+" ফুট"]],
   formula:"খরচ = বাথরুম × প্রতি বাথরুমের খরচ + রান্নাঘর × প্রতি রান্নাঘরের খরচ"}}},
 {id:"electric",icon:"💡",bg:"#fff8e1",name:"ইলেকট্রিক",sub:"পয়েন্টের সংখ্যা দিলেই খরচ বের হবে",
- fields:[["light","লাইট পয়েন্ট",10,"টা"],["fan","ফ্যান পয়েন্ট",4,"টা"],["socket","সকেট পয়েন্ট",8,"টা"],["wire","প্রতি পয়েন্টে তার (অটো, বদলানো যাবে)",25,"ফুট"],["rate","প্রতি পয়েন্টের খরচ",1200,"টাকা"]],
+ fields:[["light","লাইট পয়েন্ট",10,"টা"],["fan","ফ্যান পয়েন্ট",4,"টা"],["socket","সকেট পয়েন্ট",8,"টা"],["wire","প্রতি পয়েন্টে তার",25,"ফুট"],["rate","প্রতি পয়েন্টের খরচ",1200,"টাকা"]],
  calc:function(v){var r=CALC.electric(v);return{cost:r.cost,lines:[["লাইট পয়েন্ট",fmt(v.light)+" টা"],["ফ্যান পয়েন্ট",fmt(v.fan)+" টা"],["সকেট পয়েন্ট",fmt(v.socket)+" টা"],["মোট পয়েন্ট",fmt(r.points)+" টা"],["তার (আনুমানিক)",fmt(r.points*(v.wire||25))+" ফুট = "+fmt(r.points*(v.wire||25)/328,1)+" কয়েল"],["সুইচ বোর্ড (আনুমানিক)",fmt(r.points)+" টা"]],
   formula:"মোট পয়েন্ট = লাইট + ফ্যান + সকেট<br>খরচ = মোট পয়েন্ট × প্রতি পয়েন্টের খরচ"}}},
 {id:"rebar",icon:"🔗",bg:"#eceff1",name:"রড (bar bending)",sub:"রডের মাপ দিলেই ওজন বের হবে",
  fields:[["dia","রডের ব্যাস (ডায়া)",8,"মিমি",[["6","৬ মিমি"],["8","৮ মিমি"],["10","১০ মিমি"],["12","১২ মিমি"],["16","১৬ মিমি"],["20","২০ মিমি"],["25","২৫ মিমি"],["28","২৮ মিমি"],["32","৩২ মিমি"]]],
-  ["len","প্রতি রডের দৈর্ঘ্য",40,"ফুট"],["count","রডের সংখ্যা",50,"টা"],["waste","বাড়তি/কাটা রড (অটো, বদলানো যাবে)",5,"%"],["rate","প্রতি কেজি রডের দাম",95,"টাকা"]],
+  ["len","প্রতি রডের দৈর্ঘ্য",40,"ফুট"],["count","রডের সংখ্যা",50,"টা"],["waste","বাড়তি/কাটা রড",5,"%"],["rate","প্রতি কেজি রডের দাম",95,"টাকা"]],
  calc:function(v){var dia=v.dia>0?v.dia:8;var r=CALC.rebar(Object.assign({},v,{dia:dia}));return{cost:r.cost,lines:[["রডের সাইজ",fmt(dia,dia%1?1:0)+" মিমি"],["রড",fmt(v.count)+" টা"],["মোট দৈর্ঘ্য",fmt(r.lenM,1)+" মিটার"],
    ["রডের ওজন",fmt(r.kg)+" কেজি"],["টনে",fmt(r.ton,2)+" টন"]],
   formula:"ওজন (কেজি) = ডায়া² ÷ ১৬২ × দৈর্ঘ্য (মিটার)<br>খরচ = ওজন × প্রতি কেজির দাম"}}},
 {id:"road",icon:"🛣️",bg:"#e8eaf6",name:"রাস্তা/ড্রেন",sub:"মাপ দিলেই খরচ বের হবে",
- fields:[["L","দৈর্ঘ্য",100,"ফুট"],["W","প্রস্থ",10,"ফুট"],["thick","পুরুত্ব",6,"ইঞ্চি"],["bitumen","প্রতি বর্গফুটে বিটুমিন (অটো, বদলানো যাবে)",0.15,"কেজি"],["rate","প্রতি বর্গফুট rate",350,"টাকা"]],
+ fields:[["L","দৈর্ঘ্য",100,"ফুট"],["W","প্রস্থ",10,"ফুট"],["thick","পুরুত্ব",6,"ইঞ্চি"],["bitumen","প্রতি বর্গফুটে বিটুমিন",0.15,"কেজি"],["rate","প্রতি বর্গফুট rate",350,"টাকা"]],
  calc:function(v){var r=CALC.road(v);return{cost:r.cost,lines:[["ক্ষেত্রফল",fmt(r.area)+" বর্গফুট"],
    ["আয়তন/পাথর-খোয়া (আনুমানিক)",fmt(r.vol)+" ঘনফুট"],["বিটুমিন (আনুমানিক)",fmt(r.area*(v.bitumen||0))+" কেজি"]],
   formula:"ক্ষেত্রফল = দৈর্ঘ্য × প্রস্থ<br>খরচ = ক্ষেত্রফল × প্রতি বর্গফুট rate"}}}
@@ -397,7 +397,14 @@ function zoneHtml(){
  var zopts=ZONES.map(function(z,i){return [String(i),z,z]});
  return '<div class="field"><label>এলাকা (বিভাগ)</label><div class="inp">'
   +cselHtml("f_zoneSel",zopts,ZONE_MANUAL?ZONE_MANUAL_NAME:ZONES[ZONE],"setZone","","zoneTyped(this.value)",false)
-  +'</div></div><div class="note" style="grid-column:1/-1">সরকারি PWD rate 2026 — এলাকা অনুযায়ী কম-বেশি হতে পারে। নিজের এলাকার নাম লিখলে rate নিচে edit করে বসাও; না বসালে আগের অটো rate-ই থাকবে।</div>';
+  +'</div></div>';
+}
+function zoneNoteHtml(){
+ return '<div class="note">সরকারি PWD rate 2026 — এলাকা অনুযায়ী কম-বেশি হতে পারে। নিজের এলাকার নাম লিখলে rate নিচে edit করে বসাও; না বসালে আগের অটো rate-ই থাকবে।</div>';
+}
+function rateNotesHtml(m){
+ var has=m.fields&&m.fields.some(function(f){return f[0]==="rate"||f[0]==="rate2"});
+ return has?'<div class="note">'+rateNote(m)+'</div>':"";
 }
 /* একক বাছা (Emon 27 Dec রাত ৮টা ৫৭): স্কয়ার ফুট (default) / মিটার,
    রাস্তা module-এ কিলোমিটারও। মাপ বাছা এককে লেখা যায়, হিসাব ভিতরে
@@ -548,8 +555,25 @@ function nav(){
   var on=(view===i[0]||(view==="module"&&i[0]==="home")||(["support","admin","adminLogin"].indexOf(view)>=0&&i[0]==="settings"))?" on":"";
   return '<button class="'+on.trim()+'" onclick="go(\''+i[0]+'\')"><span class="ni">'+i[1]+'</span>'+i[2]+'</button>'}).join("");
 }
-function go(v){if(["home","hisab","report","settings","support","admin","adminLogin"].indexOf(v)<0)v="home";view=v;current=null;render();window.scrollTo(0,0)}
-function openMod(id){if(!BYID[id]){go("home");return}view="module";current=id;render();window.scrollTo(0,0)}
+function pushNav(){try{history.pushState({se:view,mod:current},"")}catch(e){}}
+function go(v,noPush){if(["home","hisab","report","settings","support","admin","adminLogin"].indexOf(v)<0)v="home";
+ var changed=view!==v||current!==null;view=v;current=null;render();window.scrollTo(0,0);if(changed&&!noPush)pushNav()}
+function openMod(id,noPush){if(!BYID[id]){go("home",noPush);return}
+ var changed=view!=="module"||current!==id;view="module";current=id;render();window.scrollTo(0,0);if(changed&&!noPush)pushNav()}
+/* Back (Emon 27 Dec রাত ৯টা ৩৪): module/অন্য screen-এ back দিলে হোমে যাবে,
+   হোমে back দিলে তখন অ্যাপ থেকে বের হবে। History entry থাকায় পুরনো APK-তেও
+   (অটো-আপডেটে নতুন index পেলে) WebView back হোমে নেবে; নতুন APK native
+   handleAppBack ডাকে। */
+try{history.replaceState({se:"home",mod:null},"")}catch(e){}
+window.addEventListener("popstate",function(e){var st=e.state||{};
+ if(st.se==="module"&&st.mod&&BYID[st.mod])openMod(st.mod,true);
+ else go(st.se||"home",true)});
+window.handleAppBack=function(){
+ var cb=document.getElementById("calcback");
+ if(cb&&cb.classList.contains("open")){closeCalc();return true}
+ if(document.querySelector(".csel.open")){closeCsels();return true}
+ if(view!=="home"){go("home",true);return true}
+ return false};
 
 function renderGrid(){
  var el=document.getElementById("grid");if(!el)return;
@@ -569,13 +593,12 @@ function fieldHtml(f,val){
   return '<div class="field"><label>'+esc(f[1])+'</label><div class="inp">'
   +cselHtml(id,opts,disp,f[0]==="woodType"?"setWoodType":f[0]==="dwType"?"setDwType":"recalc",f[0],typed,!!NUM_OPTS[f[0]])
   +(f[3]?'<span>'+esc(f[3])+'</span>':"")+'</div></div>'}
- var note=(f[0]==="rate"||f[0]==="rate2")&&BYID[current]?'<div class="note">'+rateNote(BYID[current])+'</div>':"";
  var isText=f[5]==="text",isMoney=f[0]==="rate"||f[0]==="rate2";
  var kind=fieldKind(f),uLabel=f[3],uVal=val;
  if(kind&&isFinite(parseFloat(val))){uVal=dispNum(parseFloat(val)/unitFactor(current,f[0],kind));uLabel=unitLabel(current,f[0],kind)}
  return '<div class="field" id="field_'+f[0]+'"><label>'+esc(f[1])+'</label><div class="inp"><input id="'+id+'" type="'+(isText?"text":"number")+'"'+(isText?"":' inputmode="decimal" min="0"')+' value="'+esc(uVal)+'" oninput="landFieldEdit(\''+id+'\');recalc()"><span>'+esc(uLabel)+'</span>'
   +(isMoney?'<button type="button" class="calcbtn" aria-label="ক্যালকুলেটর" onclick="openCalc(\''+id+'\')">🧮</button>':"")
-  +'</div>'+note+'</div>';
+  +'</div></div>';
 }
 function readVals(m){var v={};m.fields.forEach(function(f){var el=document.getElementById("f_"+f[0]);
  if(!el){v[f[0]]=f[2];return}
@@ -649,7 +672,7 @@ function render(){
  var app=document.getElementById("app");
  if(view==="home"){
   header("সাইট এস্টিমেটর","মাপ দিলেই হিসাব বের হবে","🏗️",false);
-  app.innerHTML=homeBanners()+'<div class="card"><div class="frow one">'+zoneHtml()+'</div></div>'
+  app.innerHTML=homeBanners()+'<div class="card"><div class="frow one">'+zoneHtml()+'</div>'+zoneNoteHtml()+'</div>'
    +'<h2>সব মডিউল</h2><div class="grid" id="grid"></div>'
    +'';
   renderGrid();return;
@@ -659,7 +682,7 @@ function render(){
   header(m.name,m.sub,m.icon,true);
   if(m.custom){
    app.innerHTML='<div class="stickyTotal" id="resultTop"></div>'
-    +'<div class="card"><div class="frow">'+zoneHtml()+unitHtml("land")+'</div></div>'
+    +'<div class="card"><div class="frow">'+zoneHtml()+unitHtml("land")+'</div>'+zoneNoteHtml()+'</div>'
     +'<div class="card"><h3>১. জমির মাপ</h3><div class="frow">'+landShapeHtml()
     +(LAND_SHAPE==="tri"
       ? fieldHtml(["base","ভূমি",60,"ফুট"],60)+fieldHtml(["triH","উচ্চতা",40,"ফুট"],40)
@@ -683,7 +706,7 @@ function render(){
     +'<div class="frow">'+fieldHtml(["cov","জমির কত %",80,"%"],80)+qualityHtml()+'</div>'
     +'<div class="frow"><div class="field"><label>ফাউন্ডেশন কয় তলা</label><div class="inp" style="background:var(--soft);border-color:var(--green)"><input id="f_foundationFloors" type="number" inputmode="numeric" min="0" value="5" oninput="recalc()"><span>তলা</span></div></div>'
     +fieldHtml(["rate","প্রতি স্কয়ার ফুট রেট",QUALITY_MANUAL&&QUALITY_MANUAL_RATE!=null?QUALITY_MANUAL_RATE:landRate(),"টাকা"],QUALITY_MANUAL&&QUALITY_MANUAL_RATE!=null?QUALITY_MANUAL_RATE:landRate())+'</div>'
-    +'<div class="note" id="landNote"></div></div><div id="result"></div>';
+    +'<div class="note">'+rateNote(BYID.land)+'</div><div class="note" id="landNote"></div></div><div id="result"></div>';
    /* land fields use f_L/f_W/f_cov/f_rate ids expected by recalcLand */
    recalcLand();return;
   }
@@ -696,7 +719,7 @@ function render(){
    return fieldHtml(f,val)}).join("");
   app.innerHTML='<div class="stickyTotal" id="resultTop"></div>'
    +'<div class="card"><h3>মাপ দাও</h3><div class="frow">'+zoneHtml()+unitHtml(m.id)+fields+'</div>'
-   +'</div><div id="result"></div>';
+   +zoneNoteHtml()+rateNotesHtml(m)+'</div><div id="result"></div>';
   recalc();return;
  }
  if(view==="hisab"){
@@ -947,6 +970,7 @@ function setTheme(t){if(["green","blue","black","sky","white"].indexOf(t)<0)t="g
 function setLang(l){LANG=l==="en"?"en":"bn";try{localStorage.setItem("site-estimator-lang",LANG)}catch(e){}
  document.documentElement.lang=LANG;render()}
 var TR={
+"এক ট্রাকে মাটি":"Earth per truck","প্রতি ফুটে রড":"Rebar per foot","প্রতি ঘনফুটে রড":"Rebar per cft","বাড়তি/ভাঙা ইট":"Extra/broken bricks","প্রতি ইটের দাম":"Price per brick","বাড়তি মসলা":"Extra mortar","বাড়তি/ভাঙা টাইলস":"Extra/broken tiles","মেইন দরজা (৩.৫×৭)":"Main doors (3.5x7)","রুমের দরজা (৩×৭)":"Room doors (3x7)","বাথরুম দরজা (২.৫×৭)":"Bathroom doors (2.5x7)","জানালা (৪×৪.৫)":"Windows (4x4.5)","ছোট জানালা (৩×৪)":"Small windows (3x4)","প্রতি বর্গফুটে কাঠ":"Wood per sq ft","১ লিটারে ১ কোট":"1 coat per litre","প্রতি বাথরুমে পাইপ":"Pipe per bathroom","প্রতি পয়েন্টে তার":"Wire per point","বাড়তি/কাটা রড":"Extra/cut rebar","প্রতি বর্গফুটে বিটুমিন":"Bitumen per sq ft",
 "সাইট এস্টিমেটর অ্যাপটা ব্যবহার করে দেখো":"Try the Site Estimator app",
 "সাইট এস্টিমেটর":"Site Estimator","বাড়ি নির্মাণ খরচ ও জমির হিসাব":"Building cost and land calculation",
 "মাপ দিলেই হিসাব বের হবে":"Enter measurements to get the estimate",
