@@ -549,7 +549,8 @@ function toast(msg){var t=document.getElementById("toast");t.textContent=msg;t.c
  clearTimeout(toastT);toastT=setTimeout(function(){t.classList.remove("show")},2200)}
 
 function header(title,sub,icon,back){
- document.getElementById("hdr").innerHTML='<div class="hrow"><div class="logo">'+icon+'</div><div><h1>'+esc(title)+'</h1><div class="sub">'+esc(sub)+'</div></div></div>'
+ var logoHtml=String(icon||"").indexOf("data:image/")===0?'<img src="'+esc(icon)+'" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:16px">':icon;
+ document.getElementById("hdr").innerHTML='<div class="hrow"><div class="logo">'+logoHtml+'</div><div><h1>'+esc(title)+'</h1><div class="sub">'+esc(sub)+'</div></div></div>'
   +(back?'<button class="back" onclick="go(\'home\')">&lt; ফিরে যান</button>'
         :'<div class="search">🔍<input id="q" placeholder="কোন কাজের হিসাব করবেন?" value="'+esc(query)+'" oninput="query=this.value;renderGrid()"></div>');
 }
@@ -689,7 +690,7 @@ function render(){
  nav();
  var app=document.getElementById("app");
  if(view==="home"){
-  header("সাইট এস্টিমেটর","মাপ দিলেই হিসাব বের হবে","🏗️",false);
+  header(effectiveAppName(),"মাপ দিলেই হিসাব বের হবে",effectiveLogo()||"🏗️",false);
   app.innerHTML=homeBanners()+'<div class="card"><div class="frow one">'+zoneHtml(true)+'</div>'+zoneNoteHtml()+'</div>'
    +'<h2>সব মডিউল</h2><div class="grid" id="grid"></div>'
    +'';
@@ -788,8 +789,20 @@ function render(){
   +'<button class="btn" onclick="go(\'support\')">Support</button>'
   +'<button class="btn ghost small" onclick="clearSaved()">সব হিসাব মুছে ফেলো</button></div>';
 }
-var SHARE_TEXT="সাইট এস্টিমেটর অ্যাপটা ব্যবহার করে দেখো: https://tinyurl.com/siteestimator-emon\nAPK ডাউনলোড: https://github.com/emonelan706-code/site-estimator/releases/download/v1.0/site-estimator.apk";
-function shareApp(){var SHARE_TEXT_L=trText(SHARE_TEXT);
+function referralCode(){var c="";try{c=localStorage.getItem("site-estimator-ref-code")||""}catch(e){}
+ if(!/^SE[A-Z0-9]{6}$/.test(c)){var chars="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";c="SE";
+  for(var i=0;i<6;i++)c+=chars.charAt(Math.floor(Math.random()*chars.length));
+  try{localStorage.setItem("site-estimator-ref-code",c)}catch(e){}}
+ return c}
+function referralLink(){return "https://tinyurl.com/siteestimator-emon?ref="+referralCode()}
+function shareText(){return "সাইট এস্টিমেটর অ্যাপটা ব্যবহার করে দেখো: "+referralLink()+"\nAPK ডাউনলোড: https://tinyurl.com/siteestimator-apk-emon"}
+function copyReferral(){var link=referralLink();
+ function done(){toast("রেফারেল লিংক কপি হয়েছে ✅")}
+ if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(link).then(done,function(){fallback()})}
+ else fallback();
+ function fallback(){var ta=document.createElement("textarea");ta.value=link;document.body.appendChild(ta);
+  ta.select();try{document.execCommand("copy");done()}catch(e){toast("কপি করা যায়নি")}ta.remove()}}
+function shareApp(){var SHARE_TEXT_L=trText(shareText());
  try{if(window.AndroidBridge&&AndroidBridge.shareText){AndroidBridge.shareText(SHARE_TEXT_L);return}}catch(e){}
  if(navigator.share){navigator.share({title:trText("সাইট এস্টিমেটর"),text:SHARE_TEXT_L}).catch(function(){});return}
  function done(){toast("শেয়ার লেখা কপি হয়েছে — পেস্ট করে পাঠাও ✅")}
@@ -821,7 +834,9 @@ function tapVersion(){var now=Date.now();if(now-versionTapAt>3000)versionTaps=0;
 var FIREBASE_CONFIG={"apiKey": "AIzaSyButhHXQrByomq4GaU9DfFCodiDmVOYjdM", "authDomain": "mess-manager-a6974.firebaseapp.com", "projectId": "mess-manager-a6974", "storageBucket": "mess-manager-a6974.firebasestorage.app", "messagingSenderId": "165719444336", "appId": "1:165719444336:web:af7161136b874f485c9db5"};
 var CONFIG_DOC="appConfig/site-estimator";
 var DEFAULT_UPDATE_URL="https://github.com/emonelan706-code/site-estimator/releases/download/v1.0/site-estimator.apk";
-var remoteConfig={noticeText:"",noticeAt:0,updateVersion:"",updateUrl:"",updateAt:0,adminEmail:""};
+var remoteConfig={noticeText:"",noticeAt:0,updateVersion:"",updateUrl:"",updateAt:0,adminEmail:"",appName:"",logo:""};
+function effectiveAppName(){return remoteConfig.appName||"সাইট এস্টিমেটর"}
+function effectiveLogo(){return remoteConfig.logo||""}
 try{var rc=JSON.parse(localStorage.getItem("site-estimator-remote-config")||"null");if(rc)remoteConfig=rc}catch(e){}
 var supportMsgs=[],supportError="",supportLoaded=false;
 var adminData={users:null,usersError:"",threads:[],supportError:"",loaded:false};
@@ -837,7 +852,8 @@ function errText(e){if(!navigator.onLine)return "ইন্টারনেট ন
 function applyRemoteConfig(d){d=d||{};var n=d.notice||{},u=d.update||{};
  remoteConfig={noticeText:String(n.text||d.noticeText||""),noticeAt:+n.updatedAt||+d.noticeAt||0,
   updateVersion:String(u.version||""),updateUrl:String(u.url||""),updateAt:+u.updatedAt||0,
-  adminEmail:String(d.adminEmail||"").trim().toLowerCase()};
+  adminEmail:String(d.adminEmail||"").trim().toLowerCase(),
+  appName:String(d.appName||"").slice(0,40),logo:String(d.logo||"")};
  if(remoteConfig.adminEmail){ADMIN_EMAIL=remoteConfig.adminEmail;try{localStorage.setItem("site-estimator-admin-email",ADMIN_EMAIL)}catch(e){}}
  try{localStorage.setItem("site-estimator-remote-config",JSON.stringify(remoteConfig))}catch(e){}}
 function loadRemoteConfig(){var h={};var t=adminToken();if(t)h.Authorization="Bearer "+t;
@@ -911,6 +927,19 @@ function adminHtml(){if(!adminToken())return '<div class="card"><h3>অ্যা
   +(adminData.usersError?'<div class="err" style="margin-top:12px">'+esc(adminData.usersError)+'</div>':"")
   +'<div class="note">এই অ্যাপে আলাদা user login নাই, তাই সাইট এস্টিমেটরের registered user list নাই। উপরের registered সংখ্যা একই Firebase project-এর (মেস ম্যানেজারসহ)।</div>'
   +'<button class="btn ghost small" onclick="loadAdmin(true)">আবার লোড করো</button></div>';
+ h+='<div class="card"><h3>আমার রেফারেল লিংক</h3><div class="field"><label>ছোট রেফারেল লিংক</label><div class="inp"><input readonly value="'+esc(referralLink())+'"></div></div>'
+  +'<div class="note">রেফারেল কোড: '+esc(referralCode())+' — এই লিংক পাঠালে বন্ধু সরাসরি অ্যাপে আসবে।</div>'
+  +'<button class="btn" onclick="copyReferral()">লিংক কপি করো</button>'
+  +'<button class="btn ghost small" onclick="shareApp()">শেয়ার করো</button></div>';
+ h+='<div class="card"><h3>অ্যাপের নাম বদলাও</h3><div class="field"><label>অ্যাপের নাম</label><div class="inp"><input id="admAppName" maxlength="40" value="'+esc(effectiveAppName())+'"></div></div>'
+  +'<div class="note">নাম বদলালে সবার অ্যাপের হোমে নতুন নাম দেখাবে।</div>'
+  +'<button class="btn" onclick="saveAppName()">নাম সেভ করো</button>'
+  +(remoteConfig.appName?'<button class="btn ghost small" onclick="clearAppName()">আগের নাম ফিরিয়ে আনো</button>':"")+'</div>';
+ h+='<div class="card"><h3>লোগো বদলাও</h3>'
+  +(effectiveLogo()?'<div style="margin-bottom:12px"><img src="'+esc(effectiveLogo())+'" alt="বর্তমান লোগো" style="width:72px;height:72px;object-fit:cover;border-radius:18px"></div>':'<div class="note">এখনকার লোগো 🏗️ — নতুন ছবি দিলে হোমে ওই ছবিই লোগো হবে।</div>')
+  +'<input id="admLogoFile" type="file" accept="image/*" style="display:none" onchange="uploadLogo(this)">'
+  +'<button class="btn" onclick="document.getElementById(\'admLogoFile\').click()">লোগো পরিবর্তন করো</button>'
+  +(remoteConfig.logo?'<button class="btn ghost small" onclick="clearLogo()">আগের লোগো ফিরিয়ে আনো</button>':"")+'</div>';
  h+='<div class="card"><h3>নোটিশ পাঠাও</h3><div class="field"><label>নোটিশ লেখা</label><textarea class="inp2" id="admNotice" maxlength="300" placeholder="সবার হোমে দেখাবে">'+esc(remoteConfig.noticeText)+'</textarea></div>'
   +'<button class="btn" onclick="saveNotice()">নোটিশ সেভ করো</button>'+(remoteConfig.noticeText?'<button class="btn ghost small" onclick="clearNotice()">নোটিশ সরাও</button>':"")+'</div>';
  h+='<div class="card"><h3>আপডেট পাঠাও</h3><div class="frow"><div class="field"><label>নতুন ভার্সন</label><div class="inp"><input id="admUpdVer" value="'+esc(remoteConfig.updateVersion)+'" placeholder="যেমন 1.1"></div></div>'
@@ -963,6 +992,23 @@ function saveConfig(fields,masks,msg){var url=fsUrl(CONFIG_DOC)+"?"+masks.map(fu
 function saveNotice(){var text=document.getElementById("admNotice").value.trim();
  saveConfig({notice:fsEncode({text:text,updatedAt:Date.now()}),updatedBy:fsEncode(ADMIN_EMAIL),updatedAt:fsEncode({__ts:Date.now()})},["notice","updatedBy","updatedAt"],"নোটিশ সেভ হয়েছে ✅")}
 function clearNotice(){saveConfig({notice:fsEncode({text:"",updatedAt:Date.now()}),updatedBy:fsEncode(ADMIN_EMAIL),updatedAt:fsEncode({__ts:Date.now()})},["notice","updatedBy","updatedAt"],"নোটিশ সরানো হয়েছে")}
+function saveAppName(){var name=document.getElementById("admAppName").value.trim().slice(0,40);
+ if(!name){toast("আগে অ্যাপের নাম লিখো");return}
+ saveConfig({appName:fsEncode(name),updatedBy:fsEncode(ADMIN_EMAIL),updatedAt:fsEncode({__ts:Date.now()})},["appName","updatedBy","updatedAt"],"নাম সেভ হয়েছে ✅")}
+function clearAppName(){saveConfig({appName:fsEncode(""),updatedBy:fsEncode(ADMIN_EMAIL),updatedAt:fsEncode({__ts:Date.now()})},["appName","updatedBy","updatedAt"],"আগের নাম ফিরে এসেছে")}
+function clearLogo(){saveConfig({logo:fsEncode(""),updatedBy:fsEncode(ADMIN_EMAIL),updatedAt:fsEncode({__ts:Date.now()})},["logo","updatedBy","updatedAt"],"আগের লোগো ফিরে এসেছে")}
+function uploadLogo(input){var file=input.files&&input.files[0];input.value="";if(!file)return;
+ var reader=new FileReader();
+ reader.onload=function(){var img=new Image();
+  img.onload=function(){var size=256,canvas=document.createElement("canvas");canvas.width=size;canvas.height=size;
+   var ctx=canvas.getContext("2d"),side=Math.min(img.width,img.height);
+   ctx.drawImage(img,(img.width-side)/2,(img.height-side)/2,side,side,0,0,size,size);
+   var dataUrl=canvas.toDataURL("image/jpeg",0.85);
+   saveConfig({logo:fsEncode(dataUrl),updatedBy:fsEncode(ADMIN_EMAIL),updatedAt:fsEncode({__ts:Date.now()})},["logo","updatedBy","updatedAt"],"লোগো সেভ হয়েছে ✅")};
+  img.onerror=function(){toast("ছবিটা পড়া যায়নি — অন্য ছবি দাও")};
+  img.src=reader.result};
+ reader.onerror=function(){toast("ছবিটা পড়া যায়নি — অন্য ছবি দাও")};
+ reader.readAsDataURL(file)}
 function saveUpdate(){var v=document.getElementById("admUpdVer").value.trim(),url=document.getElementById("admUpdUrl").value.trim()||DEFAULT_UPDATE_URL;
  if(!/^\d+(\.\d+)*$/.test(v)){toast("ভার্সন ঠিক করে লিখো, যেমন 1.1");return}
  saveConfig({update:fsEncode({version:v,url:url,updatedAt:Date.now()}),updatedBy:fsEncode(ADMIN_EMAIL),updatedAt:fsEncode({__ts:Date.now()})},["update","updatedBy","updatedAt"],"আপডেট সেভ হয়েছে ✅")}
