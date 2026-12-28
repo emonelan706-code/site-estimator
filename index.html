@@ -107,6 +107,7 @@ label{font-size:14.5px;color:var(--mut);display:block;margin-bottom:6px;line-hei
 .stickyTotal .btn{padding:13px;margin-top:10px}
 .rline{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;min-width:0;padding:9px 0;border-bottom:1px dashed var(--line);font-size:16px}
 .rline:last-child{border-bottom:0}
+.rhead{margin:14px 0 2px;padding:8px 12px;border-radius:10px;background:#074f47;color:#fff;font-weight:700;font-size:16px}
 .rline>span{flex:0 0 auto;white-space:nowrap}
 .rline>b{flex:1 1 auto;min-width:0;overflow-wrap:anywhere;text-align:right;font-size:15px;line-height:1.5}
 .formula{overflow-wrap:anywhere;background:var(--field);border-radius:12px;padding:12px 14px;margin-top:12px;font-size:14px;color:var(--mut);line-height:1.7}
@@ -625,7 +626,7 @@ function resultHtml(m,r){
  return '<button class="btn" style="margin:0 0 14px" onclick="addSaved()">হিসাবে যোগ করো</button>'
   +'<div class="card"><h3>বিবরণ — পরিমাণ, কী কী লাগবে</h3>'
   +(ZONE_MANUAL?'<div class="rline"><span>এলাকা</span><b>'+esc(ZONE_MANUAL_NAME.trim())+'</b></div>':"")
-  +r.lines.map(function(l){return '<div class="rline"><span>'+esc(l[0])+'</span><b>'+esc(l[1])+'</b></div>'}).join("")
+  +r.lines.map(function(l){return l[1]==="__HEAD__"?'<div class="rhead">'+esc(l[0])+'</div>':'<div class="rline"><span>'+esc(l[0])+'</span><b>'+esc(l[1])+'</b></div>'}).join("")
   +'<div class="formula">'+rateNote(m)+'</div>'
   +'<div class="warn">rate কম-বেশি হতে পারে — এটা সরকারি PWD rate 2026, যেখানে যাচাই হয়নি সেখানে আনুমানিক। নিজের এলাকার rate edit করে বসাতে পারো; না বসালে সরকারিটাই থাকবে।</div></div>';
 }
@@ -640,6 +641,10 @@ function recalc(){
  var v=readVals(m),r=m.calc(v);lastResult={name:m.name,cost:r.cost,lines:r.lines};
  setResult(m,r);
 }
+function qtyLines(a){return [["ইট (আনুমানিক)",fmt(a*8)+" টা"],["সিমেন্ট (আনুমানিক)",fmt(a*0.4)+" ব্যাগ"],["রড (আনুমানিক)",fmt(a*3.5)+" কেজি = "+fmt(a*3.5/1000,1)+" টন"],["বালু (আনুমানিক)",fmt(a*1.0)+" ঘনফুট"],["পাথর/খোয়া (আনুমানিক)",fmt(a*0.8)+" ঘনফুট"]]}
+function perFloorQtyLines(r,v){var out=[];if(v.floors>0){out.push(["নিচতলা (ফাউন্ডেশনসহ)","__HEAD__"]);out=out.concat(qtyLines(r.perFloor*(.80+.20*r.foundationFloors)))}
+ if(v.floors>1){out.push(["প্রতি উপরের তলা","__HEAD__"]);out=out.concat(qtyLines(r.perFloor*.80))}
+ out.push(["মোট (সব তলা মিলে)","__HEAD__"]);out=out.concat(qtyLines(r.equivArea));return out}
 function recalcLand(keep){
  var ffEl=document.getElementById("f_foundationFloors");
  var v={sqft:landSqft(),
@@ -666,7 +671,8 @@ function recalcLand(keep){
   ["বাড়ির মান",(QUALITY_MANUAL?QUALITY_MANUAL_NAME.trim():QUALITY_LABELS[QUALITY])+" ("+(ZONE_MANUAL?ZONE_MANUAL_NAME.trim():ZONES[ZONE])+") — প্রতি স্কয়ার ফুট "+fmt(v.rate)+" টাকা"],
   ["ফাউন্ডেশন কয় তলা",fmt(r.foundationFloors)+" তলা"],["কার্যকর রেট","প্রতি স্কয়ার ফুট "+fmt(r.effRate)+" টাকা"]]
   .concat(floorLines)
-  .concat([["ফাউন্ডেশন",taka(r.foundation)],["কাঠামো",taka(r.structure)],["ফিনিশিং",taka(r.finishing)],["সিমেন্ট (আনুমানিক)",fmt(r.equivArea*0.4)+" ব্যাগ"],["রড (আনুমানিক)",fmt(r.equivArea*3.5)+" কেজি = "+fmt(r.equivArea*3.5/1000,1)+" টন"],["ইট (আনুমানিক)",fmt(r.equivArea*8)+" টা"],["বালু (আনুমানিক)",fmt(r.equivArea*1.0)+" ঘনফুট"],["পাথর/খোয়া (আনুমানিক)",fmt(r.equivArea*0.8)+" ঘনফুট"]]);
+  .concat([["ফাউন্ডেশন",taka(r.foundation)],["কাঠামো",taka(r.structure)],["ফিনিশিং",taka(r.finishing)]])
+  .concat(perFloorQtyLines(r,v));
  lastResult={name:"জমি ও বাড়ির খরচ ("+fmt(v.floors)+" তলা)",cost:r.cost,lines:lines};
  setResult(BYID.land,{cost:r.cost,lines:lines,
   formula:"জমি (স্কয়ার ফুট) = দৈর্ঘ্য × প্রস্থ<br>শতাংশ = স্কয়ার ফুট ÷ ৪৩৫.৬ &nbsp;|&nbsp; কাঠা = স্কয়ার ফুট ÷ ৭২০<br>প্রতি তলা = জমি × "+fmt(v.cov)+"% (ছাড় বাদে)<br>মোট খরচ = প্রতি তলা × তলা × প্রতি স্কয়ার ফুট rate"});
@@ -740,7 +746,7 @@ function render(){
   var tot=saved.reduce(function(s,x){return s+x.cost},0);
   app.innerHTML=saved.map(function(x,i){
    return '<div class="card"><div class="rline"><span><b>'+esc(x.name)+'</b></span><b>'+taka(x.cost)+'</b></div>'
-    +(x.lines||[]).map(function(l){return '<div class="rline"><span>'+esc(l[0])+'</span><b>'+esc(l[1])+'</b></div>'}).join("")
+    +(x.lines||[]).map(function(l){return l[1]==="__HEAD__"?'<div class="rhead">'+esc(l[0])+'</div>':'<div class="rline"><span>'+esc(l[0])+'</span><b>'+esc(l[1])+'</b></div>'}).join("")
     +'<div style="margin-top:10px;text-align:right"><button class="del" onclick="delSaved('+i+')">মুছে ফেলো</button></div></div>'}).join("")
    +'<div class="card"><h3>সব মিলিয়ে মোট</h3><div class="total">'+taka(tot)+'</div><div class="note">'+words(tot)+'</div>'
    +'<button class="btn" onclick="go(\'support\')">Support</button>'
@@ -1071,7 +1077,7 @@ var TR={
 "তলার সংখ্যা":"Number of floors","প্রতি তলা (অটো, বদলানো যাবে)":"Per floor (auto, editable)","প্রতি তলা":"Per floor","মোট ফ্লোর":"Total floor area",
 "জমির কত % জুড়ে বাড়ি":"House coverage % of land","বাড়ি কিরকম বানাবে? (মান)":"House quality","বাড়ির মান":"House quality",
 "সাধারণ মানের":"Standard quality","মিডিয়াম মানের":"Medium quality","ভালো মানের":"Good quality","অসাধারণ মানের":"Premium quality",
-"ফাউন্ডেশন কয় তলা":"Foundation for how many floors","নিচতলা (ফাউন্ডেশনসহ)":"Ground floor (with foundation)","প্রতি উপরের তলা":"Each upper floor","কার্যকর রেট":"Effective rate","ফাউন্ডেশন":"Foundation","কাঠামো":"Structure","ফিনিশিং":"Finishing","জমির কত %":"Land coverage %","প্রতি স্কয়ার ফুট রেট":"Rate per square foot","সাধারণ":"Standard","মিডিয়াম":"Medium","ভালো":"Good","অসাধারণ":"Premium","তলার সংখ্যাই এখন কয় তলা বানাবে। ফাউন্ডেশন বেশি তলার হইলে খরচ ওইভাবে আসবে, পরে তলা তুললে ফাউন্ডেশন আবার লাগবে না।":"The number of floors is how many you build now. A foundation for more floors costs accordingly, and later floors will not need the foundation again.",
+"ফাউন্ডেশন কয় তলা":"Foundation for how many floors","নিচতলা (ফাউন্ডেশনসহ)":"Ground floor (with foundation)","প্রতি উপরের তলা":"Each upper floor","মোট (সব তলা মিলে)":"Total (all floors together)","কার্যকর রেট":"Effective rate","ফাউন্ডেশন":"Foundation","কাঠামো":"Structure","ফিনিশিং":"Finishing","জমির কত %":"Land coverage %","প্রতি স্কয়ার ফুট রেট":"Rate per square foot","সাধারণ":"Standard","মিডিয়াম":"Medium","ভালো":"Good","অসাধারণ":"Premium","তলার সংখ্যাই এখন কয় তলা বানাবে। ফাউন্ডেশন বেশি তলার হইলে খরচ ওইভাবে আসবে, পরে তলা তুললে ফাউন্ডেশন আবার লাগবে না।":"The number of floors is how many you build now. A foundation for more floors costs accordingly, and later floors will not need the foundation again.",
 "ছাড় বাদ দিয়ে জমির":"After setback,","% ধরে অটো বসেছে। মোট ফ্লোর:":"% of the land is used automatically. Total floor area:",
 "জমি":"Land","ফাউন্ডেশন (২০%)":"Foundation (20%)","কাঠামো (৪৫%)":"Structure (45%)","ফিনিশিং (৩৫%)":"Finishing (35%)",
 "যোগ করা সব হিসাব":"All added estimates","এখনো কোনো হিসাব যোগ হয়নি।":"No estimate added yet.",
